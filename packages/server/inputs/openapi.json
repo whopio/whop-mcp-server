@@ -163012,7 +163012,7 @@
                                 "available_on": {
                                   "description": "Properties only. The breakdowns this property can ride along with.",
                                   "items": {
-                                    "example": "revenue_line",
+                                    "example": "industry_type",
                                     "type": "string"
                                   },
                                   "type": "array"
@@ -163096,22 +163096,22 @@
                           },
                           "description": {
                             "description": "What the report measures.",
-                            "example": "The revenue lines charged to the businesses a partner business's team referred, with the commission the partner business was paid on each. Lines that share an income source show that source's whole commission. A team member who is not an owner sees only their own line. While a day of the window is still being read, commission and paid are null on every row. A line may be missing. The days fill within minutes.",
+                            "example": "Payments across all of Whop, by business type, industry type, product category, account country or customer country.",
                             "type": "string"
                           },
                           "key": {
                             "description": "The report's key, which is also the last segment of its path.",
-                            "example": "partner_revenue_lines",
+                            "example": "platform_trends",
                             "type": "string"
                           },
                           "path": {
                             "description": "The path that retrieves the report.",
-                            "example": "/api/v1/stats/reports/partner_revenue_lines",
+                            "example": "/api/v1/stats/reports/platform_trends",
                             "type": "string"
                           },
                           "window_field": {
                             "description": "The timestamp a range window filters on, such as `paid_at`.",
-                            "example": "posted_at",
+                            "example": "paid_at",
                             "nullable": true,
                             "type": "string"
                           },
@@ -163522,7 +163522,7 @@
     },
     "/stats/reports/platform_trends": {
       "get": {
-        "description": "Retrieves payments across all of Whop for up to four windows at once. Pass `breakdown_by` to split them by business type, industry type, product category, account country or customer country. The report covers the whole platform, so it takes no `account_id`. Only users with Trends access can read it, from whop.com, the Whop apps, the Whop CLI or the Whop MCP.",
+        "description": "Retrieves payments across all of Whop for up to four windows at once. Pass `breakdown_by` to split them by business type, industry type, product category, account country, or customer country. The report covers the whole platform, so it takes no `account_id`. Public mode requires no authentication.",
         "operationId": "retrievePlatformTrendsReport",
         "parameters": [
           {
@@ -163536,7 +163536,13 @@
                 "industry_type",
                 "product_category",
                 "account_country",
-                "customer_country"
+                "customer_country",
+                "order_value_band",
+                "customer_age_band",
+                "owner_age_band",
+                "business_age_band",
+                "products_per_business_band",
+                "payments_per_customer_band"
               ],
               "type": "string"
             }
@@ -163587,7 +163593,16 @@
                 "new_customers",
                 "avg_business_age",
                 "avg_owner_age",
-                "avg_customer_age"
+                "avg_customer_age",
+                "p10_gross_revenue",
+                "p25_gross_revenue",
+                "p75_gross_revenue",
+                "p90_gross_revenue",
+                "whop_index",
+                "checkouts",
+                "payment_started",
+                "completed_checkouts",
+                "checkout_conversion"
               ],
               "type": "string"
             }
@@ -163942,6 +163957,26 @@
                                       "nullable": true,
                                       "type": "number"
                                     },
+                                    "business_age_band": {
+                                      "nullable": true,
+                                      "properties": {
+                                        "id": {
+                                          "description": "The value's id, such as `options_trading`.",
+                                          "example": "education",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "The value's display name.",
+                                          "example": "Education",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "type": "object"
+                                    },
                                     "business_type": {
                                       "nullable": true,
                                       "properties": {
@@ -163967,6 +164002,41 @@
                                       "example": 3,
                                       "nullable": true,
                                       "type": "integer"
+                                    },
+                                    "checkout_conversion": {
+                                      "description": "Completed checkouts over checkouts, as a fraction.",
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "checkouts": {
+                                      "description": "Checkout sessions opened in the window, by the industry of the business selling.",
+                                      "nullable": true,
+                                      "type": "integer"
+                                    },
+                                    "completed_checkouts": {
+                                      "description": "Of those checkouts, the ones that completed.",
+                                      "nullable": true,
+                                      "type": "integer"
+                                    },
+                                    "customer_age_band": {
+                                      "nullable": true,
+                                      "properties": {
+                                        "id": {
+                                          "description": "The value's id, such as `options_trading`.",
+                                          "example": "education",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "The value's display name.",
+                                          "example": "Education",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "type": "object"
                                     },
                                     "customer_country": {
                                       "nullable": true,
@@ -164024,6 +164094,27 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "industry_type_group": {
+                                      "description": "Slug linking the row's `industry_type` with related industry types under other business types, such as trading courses and trading bots. Rides on `industry_type` rows.",
+                                      "nullable": true,
+                                      "properties": {
+                                        "id": {
+                                          "description": "The value's id, such as `options_trading`.",
+                                          "example": "education",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "The value's display name.",
+                                          "example": "Education",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "type": "object"
+                                    },
                                     "median_gross_revenue": {
                                       "description": "The median paid volume per business that sold.",
                                       "oneOf": [
@@ -164045,10 +164136,119 @@
                                       "nullable": true,
                                       "type": "integer"
                                     },
+                                    "order_value_band": {
+                                      "nullable": true,
+                                      "properties": {
+                                        "id": {
+                                          "description": "The value's id, such as `options_trading`.",
+                                          "example": "education",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "The value's display name.",
+                                          "example": "Education",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "owner_age_band": {
+                                      "nullable": true,
+                                      "properties": {
+                                        "id": {
+                                          "description": "The value's id, such as `options_trading`.",
+                                          "example": "education",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "The value's display name.",
+                                          "example": "Education",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "p10_gross_revenue": {
+                                      "description": "The 10th percentile of paid volume per business that sold.",
+                                      "oneOf": [
+                                        {
+                                          "$ref": "#/components/schemas/Money"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "p25_gross_revenue": {
+                                      "description": "The 25th percentile of paid volume per business that sold.",
+                                      "oneOf": [
+                                        {
+                                          "$ref": "#/components/schemas/Money"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "p75_gross_revenue": {
+                                      "description": "The 75th percentile of paid volume per business that sold.",
+                                      "oneOf": [
+                                        {
+                                          "$ref": "#/components/schemas/Money"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "p90_gross_revenue": {
+                                      "description": "The 90th percentile of paid volume per business that sold.",
+                                      "oneOf": [
+                                        {
+                                          "$ref": "#/components/schemas/Money"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "payment_started": {
+                                      "description": "Of those checkouts, the ones where a payment was submitted.",
+                                      "nullable": true,
+                                      "type": "integer"
+                                    },
                                     "payments": {
                                       "description": "Paid payments.",
                                       "nullable": true,
                                       "type": "integer"
+                                    },
+                                    "payments_per_customer_band": {
+                                      "nullable": true,
+                                      "properties": {
+                                        "id": {
+                                          "description": "The value's id, such as `options_trading`.",
+                                          "example": "education",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "The value's display name.",
+                                          "example": "Education",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "type": "object"
                                     },
                                     "product_category": {
                                       "nullable": true,
@@ -164075,10 +164275,35 @@
                                       "nullable": true,
                                       "type": "integer"
                                     },
+                                    "products_per_business_band": {
+                                      "nullable": true,
+                                      "properties": {
+                                        "id": {
+                                          "description": "The value's id, such as `options_trading`.",
+                                          "example": "education",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "The value's display name.",
+                                          "example": "Education",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "type": "object"
+                                    },
                                     "repeat_rate": {
                                       "description": "Share of customers who paid more than once, as a fraction.",
                                       "nullable": true,
                                       "type": "number"
+                                    },
+                                    "whop_index": {
+                                      "description": "Market opportunity score from 0 to 100. It weighs business earnings, businesses above $1,000 per month, customer growth, competition, and newcomers.",
+                                      "nullable": true,
+                                      "type": "integer"
                                     }
                                   },
                                   "type": "object"
@@ -164200,23 +164425,19 @@
           "400": {
             "$ref": "#/components/responses/InvalidParameters",
             "description": "The request parameters are invalid."
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden",
-            "description": "The caller is not on whop.com or a Whop app."
           }
         },
         "security": [
+          {},
           {
-            "bearerAuth": []
+            "bearerAuth": [
+              "stats:read"
+            ]
           }
         ],
         "summary": "Retrieve Platform Trends",
         "tags": [
           "Stats"
-        ],
-        "x-whop-credentials": [
-          "oauth_token"
         ],
         "x-whop-docs-subgroup": "Reports"
       },
@@ -164345,7 +164566,7 @@
     },
     "/stats/time_series/{metric}": {
       "get": {
-        "description": "Retrieves a metric as a series of points over a time range for an account or user. For an aggregate that is not bucketed over time, use a report from `GET /stats/reports`. The `market_prices` metric is public and requires no authentication. Each metric takes its own scope: most need `stats:read`, the earnings, markup revenue and `platform_markup_amount` metrics need `company:balance:read`, `markup_earning_estimate` needs `company:update_child_fees`, `ad_delivery`, `ad_campaign_score`, `people` and `events` also accept `ad_campaign:read`, and `cashback` and `cashback_qualified_spend` also accept `payout:account:read`.",
+        "description": "Retrieves a metric as a series of points over a time range for an account or user. For an aggregate that is not bucketed over time, use a report from `GET /stats/reports`. The `market_prices` metric and `mode=public` reads are public and require no authentication. Each metric takes its own scope: most need `stats:read`, the earnings, markup revenue and `platform_markup_amount` metrics need `company:balance:read`, `markup_earning_estimate` needs `company:update_child_fees`, `ad_delivery`, `ad_campaign_score`, `people` and `events` also accept `ad_campaign:read`, and `cashback` and `cashback_qualified_spend` also accept `payout:account:read`.",
         "operationId": "retrieveMetricTimeSeries",
         "parameters": [
           {
@@ -165501,6 +165722,7 @@
           }
         },
         "security": [
+          {},
           {
             "bearerAuth": [
               "stats:read"
