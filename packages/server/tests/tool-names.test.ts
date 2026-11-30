@@ -3,7 +3,11 @@ import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { Buffer } from "node:buffer";
 import { describe, expect, it } from "vitest";
 import { SURFACE_NAMES, type SurfaceName } from "../src/policy/surfaces.ts";
-import { buildRegistry, inferVerbName } from "../src/registry/generate.ts";
+import {
+	buildRegistry,
+	inferVerbName,
+	titleFromVerbName,
+} from "../src/registry/generate.ts";
 import type { RegistryManifest } from "../src/registry/types.ts";
 import { InMemoryAuditSink } from "../src/safety/audit.ts";
 import {
@@ -122,6 +126,32 @@ describe("verb names", () => {
 				openapiSha256: "test",
 			}),
 		).toThrow(/payments_list.*already used by GET \/payments/);
+	});
+
+	it.each([
+		["get_user_preferences", "Get user preferences"],
+		["update_notification_preferences", "Update notification preferences"],
+		["generate_invoice_pdf", "Generate invoice PDF"],
+		["create_ai_chat", "Create AI chat"],
+		["list_api_logs", "List API logs"],
+		["update_payment_return_url", "Update payment return URL"],
+		["create_paypal_link_session", "Create PayPal link session"],
+		["list_oauth_grants", "List OAuth grants"],
+	])("titles %s as %s", (verbName, expected) => {
+		expect(titleFromVerbName(verbName)).toBe(expected);
+	});
+
+	it("gives every listed tool on every surface a non-empty title", async () => {
+		for (const surface of SURFACE_NAMES) {
+			const client = await connect({ surface });
+			const { tools } = await client.listTools();
+			for (const tool of tools) {
+				expect(
+					tool.annotations?.title?.trim().length,
+					`${surface} ${tool.name}`,
+				).toBeGreaterThan(0);
+			}
+		}
 	});
 
 	it("keeps every operation name apart from the built-in tool names", async () => {

@@ -85,7 +85,7 @@ both names, in a direct call and in `describe_operation` and the
 `call_*_operation` tools. `/muse/mcp` lists the registry names, because Muse
 approved its tools under them; `/mcp` and `/claude/mcp` list the verb names,
 and their descriptions, instructions, guides and errors name tools the same
-way. `/chatgpt/mcp` accepts only the verb names it lists. The generator fails if a verb name matches
+way. `/chatgpt/mcp` and `/gemini/mcp/v1` accept only the verb names they list. The generator fails if a verb name matches
 another operation's registry name. Each audit event's `calledAs`
 (`registry_name` or `verb_name`) records which name the client used, so the
 registry names can stop being accepted once nothing calls them.
@@ -130,8 +130,8 @@ server-verified chat history. ChatGPT's fixed-schema `search` and `fetch`
 compatibility tools, `search_operations`, `describe_operation`, and the local
 `connection_status` diagnostic do not use these fields. `call_read_operation`
 and `call_write_operation` take them at the top level, beside the operation
-`name` and its `arguments`. The `/chatgpt/mcp` and `/muse/mcp` routes do not
-collect them on any tool.
+`name` and its `arguments`. The `/chatgpt/mcp`, `/muse/mcp`, and
+`/gemini/mcp/v1` routes do not collect them on any tool.
 
 ### Feedback and unanswered questions
 

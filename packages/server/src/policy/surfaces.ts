@@ -1,5 +1,6 @@
 import type { OperationDef } from "../registry/types.ts";
 import { CHATGPT_FLAGGED_KEEP, CHATGPT_TOOLS } from "./chatgpt.ts";
+import { GEMINI_TOOLS } from "./gemini.ts";
 
 /**
  * A surface is a fixed subset of the registry served from its own endpoint.
@@ -23,12 +24,17 @@ import { CHATGPT_FLAGGED_KEEP, CHATGPT_TOOLS } from "./chatgpt.ts";
  *                     alone can run. Muse reviews and approves tools one by
  *                     one, so the only writes reachable are listed ones, and
  *                     its grant holds no other write scopes.
+ *   gemini            the Google Connected Apps listing: the 20 frozen seller
+ *                     operations in gemini-v1.json, each under its verbName.
+ *                     Google reviews a fixed tool list, flags servers with
+ *                     dozens of tools, and bars operation search/call tools.
  */
 export const SURFACE_NAMES = [
 	"full",
 	"claude_directory",
 	"chatgpt",
 	"muse",
+	"gemini",
 ] as const;
 
 export type SurfaceName = (typeof SURFACE_NAMES)[number];
@@ -113,6 +119,15 @@ export function operationInSurface(
 		if (!Object.hasOwn(CHATGPT_TOOLS, key)) return false;
 		const flagged = operation.safety.financial || operation.safety.credential;
 		return !flagged || CHATGPT_FLAGGED_KEEP.has(key);
+	}
+	if (surface === "gemini") {
+		// An operation that becomes flagged later drops off rather than putting
+		// money movement or credentials onto Google's listing.
+		return (
+			Object.hasOwn(GEMINI_TOOLS, key) &&
+			!operation.safety.financial &&
+			!operation.safety.credential
+		);
 	}
 	return true;
 }

@@ -6,6 +6,7 @@ import OAuthProvider, {
 } from "@cloudflare/workers-oauth-provider";
 import { defaultHandler } from "./authorize.ts";
 import { createMcpApiHandler } from "./mcp-handler.ts";
+import { HOSTED_ROUTES } from "./routes.ts";
 import { reconcileGrantOnTokenExchange } from "./token-exchange.ts";
 import { WHOP_MCP_CLIENT_ID, WhopOidcClient } from "./whop-oidc.ts";
 import type { Env } from "./types.ts";
@@ -46,18 +47,12 @@ async function tokenExchangeCallback(
 }
 
 const providerOptions: OAuthProviderOptions<Env> = {
-	apiHandlers: {
-		"/mcp": createMcpApiHandler(),
-		// The Claude plugin directory listing: no AI media generation and no
-		// money-out tools. Tokens issued for this route are audience-bound to
-		// it, so they cannot be replayed against the full /mcp surface.
-		"/claude/mcp": createMcpApiHandler("claude_directory"),
-		// The OpenAI plugin directory listing (see policy/surfaces.ts).
-		"/chatgpt/mcp": createMcpApiHandler("chatgpt"),
-		// The Muse listing: /mcp's core tools minus money movement plus read-only
-		// search, on a grant narrowed at sign-in.
-		"/muse/mcp": createMcpApiHandler("muse"),
-	},
+	apiHandlers: Object.fromEntries(
+		HOSTED_ROUTES.map((route) => [
+			route.path,
+			createMcpApiHandler(route.surface),
+		]),
+	),
 	defaultHandler,
 	authorizeEndpoint: "/authorize",
 	tokenEndpoint: "/token",

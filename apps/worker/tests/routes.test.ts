@@ -26,6 +26,7 @@ await import("../src/index.ts");
 import { CHATGPT_BUILTIN_NAMES, operationInSurface } from "@whop/mcp-server";
 import {
 	expandChatgptToWhopScopes,
+	expandGeminiToWhopScopes,
 	expandMuseToWhopScopes,
 	expandProfileToWhopScopes,
 } from "../src/profile-scopes.ts";
@@ -35,6 +36,7 @@ const grantedScopes: Record<string, string> = {
 	admin: expandProfileToWhopScopes("admin", registry.operations).join(" "),
 	chatgpt: expandChatgptToWhopScopes(registry.operations).join(" "),
 	muse: expandMuseToWhopScopes(registry.operations).join(" "),
+	gemini: expandGeminiToWhopScopes().join(" "),
 };
 
 const env = {
@@ -123,6 +125,12 @@ describe("route table", () => {
 		expect(muse).toContain("memberships_cancel");
 		expect(muse).not.toContain("payouts_create");
 		expect(muse).not.toContain("call_write_operation");
+		const gemini = await toolNames("/gemini/mcp/v1", "gemini");
+		expect(gemini).toContain("list_products");
+		expect(gemini).toContain("create_checkout_configuration");
+		expect(gemini).not.toContain("products_list");
+		expect(gemini).not.toContain("search_operations");
+		expect(gemini).not.toContain("refund_payment");
 	});
 
 	it("serves the guides on /mcp and /muse/mcp only", async () => {
@@ -137,6 +145,7 @@ describe("route table", () => {
 		for (const [path, profile] of [
 			["/claude/mcp", "admin"],
 			["/chatgpt/mcp", "chatgpt"],
+			["/gemini/mcp/v1", "gemini"],
 		]) {
 			const caps = await capabilities(path, profile);
 			expect(caps).not.toHaveProperty("prompts");

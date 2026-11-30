@@ -35,8 +35,14 @@ with no one-off customer charges, refunds, or money movement, on a grant whose
 Whop scopes are narrowed to match. `https://mcp.whop.com/muse/mcp` serves
 `/mcp`'s core tools minus those that move money, plus read-only search over
 everything else (see [MUSE.md](MUSE.md)), on a grant holding read scopes and
-only the listed writes' scopes. A token issued for another route is rejected on
-either. Tokens are audience-bound to the route they were issued for. Connect
+only the listed writes' scopes. `https://mcp.whop.com/gemini/mcp/v1` serves the
+Google Connected Apps listing: 20 frozen seller tools under verb-first names,
+with no search, docs, feedback, or status tools, on a grant holding only those
+tools' scopes. The path is versioned because Google snapshots the tool list at
+publish time. A token issued for another route is rejected on any of these.
+Tokens are audience-bound to the route they were issued for; when Google omits
+`resource` at sign-in, profile checks keep the Gemini grant off every other
+route. Connect
 only MCP clients you trust: the client's host decides which tool calls the user
 approves.
 
@@ -47,8 +53,9 @@ MCP client ── OAuth 2.1 + PKCE ──> Cloudflare Worker ── Whop OIDC �
                                   │
                                   ├─ /mcp          Streamable HTTP (full surface)
                                   ├─ /claude/mcp   Streamable HTTP (directory surface)
-                                  ├─ /chatgpt/mcp  Streamable HTTP (directory surface)
-                                  └─ /muse/mcp     Streamable HTTP (no money movement)
+                                  ├─ /chatgpt/mcp    Streamable HTTP (directory surface)
+                                  ├─ /muse/mcp       Streamable HTTP (no money movement)
+                                  └─ /gemini/mcp/v1  Streamable HTTP (20 frozen seller tools)
 ```
 
 The Worker provides:

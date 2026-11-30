@@ -66,10 +66,11 @@ async function connect(
 	return client;
 }
 
-// The ChatGPT route lists every tool whatever listing it is asked for: OpenAI
-// bars the search and call tools a compact listing depends on.
+// The ChatGPT and Gemini routes list every tool whatever listing they are
+// asked for: OpenAI and Google bar the search and call tools a compact listing
+// depends on.
 const COMPACT_SURFACES = SURFACE_NAMES.filter(
-	(surface) => surface !== "chatgpt",
+	(surface) => surface !== "chatgpt" && surface !== "gemini",
 );
 
 describe("compact tool listing", () => {

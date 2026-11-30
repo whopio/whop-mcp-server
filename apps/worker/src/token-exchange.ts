@@ -26,6 +26,16 @@ export async function reconcileGrantOnTokenExchange(
 			description: "Reconnect to approve this MCP client.",
 		});
 	}
+	if (
+		options.grantType === GrantType.AUTHORIZATION_CODE &&
+		props.googleLink === true
+	) {
+		// Google Persistent Linking expects links not to expire after 30 days.
+		// workers-oauth-provider 0.8.2 checks `"refreshTokenTTL" in result` and
+		// omits KV expiration when explicitly `undefined`; omitting the key keeps
+		// the default 30-day TTL. An idle link still expires with Whop's token.
+		return { refreshTokenTTL: undefined };
+	}
 	if (options.grantType !== GrantType.REFRESH_TOKEN) return undefined;
 	if (props.whopExpiresAt > dependencies.now() + REFRESH_AHEAD_MS) {
 		return undefined;

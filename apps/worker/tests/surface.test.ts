@@ -374,4 +374,25 @@ describe("per-route tool surfaces", () => {
 			}),
 		).toContain(`resource_metadata="${METADATA}/chatgpt/mcp"`);
 	});
+
+	it.each([
+		["chatgpt", undefined, "/mcp"],
+		["chatgpt", "claude_directory", "/claude/mcp"],
+		["chatgpt", "muse", "/muse/mcp"],
+		["muse", undefined, "/mcp"],
+		["muse", "claude_directory", "/claude/mcp"],
+		["muse", "chatgpt", "/chatgpt/mcp"],
+	] as const)(
+		"rejects a %s grant on %s (%s)",
+		async (profile, surface, path) => {
+			const response = await listTools(surface, path, {
+				...props,
+				profile,
+			});
+			expect(response.status).toBe(403);
+			expect(response.headers.get("WWW-Authenticate")).toContain(
+				`resource_metadata="${METADATA}${path}"`,
+			);
+		},
+	);
 });

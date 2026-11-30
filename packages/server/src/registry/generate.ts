@@ -15,7 +15,7 @@ import type {
 } from "./types.ts";
 import { idPrefix, isIdField } from "./ids.ts";
 
-export const GENERATOR_VERSION = "2.4.0";
+export const GENERATOR_VERSION = "2.5.0";
 
 const HTTP_METHODS: HttpMethod[] = ["get", "post", "put", "patch", "delete"];
 
@@ -195,6 +195,30 @@ export function inferVerbName(openapiOperationId: string): string {
 	const last = words.length - 1;
 	if (words[0] === "list" && last > 0) words[last] = plural(words[last] ?? "");
 	return words.join("_");
+}
+
+const TITLE_WORD_CASING: Readonly<Partial<Record<string, string>>> = {
+	ai: "AI",
+	api: "API",
+	oauth: "OAuth",
+	paypal: "PayPal",
+	pdf: "PDF",
+	url: "URL",
+	whop: "Whop",
+};
+
+/**
+ * Human-readable MCP tool title derived from a snake_case tool name
+ * (e.g. `get_user_preferences` -> "Get user preferences"). Keeping titles
+ * tied to verb names avoids bare OpenAPI subgroup summaries like "Retrieve"
+ * or "Set" across every MCP surface.
+ */
+export function titleFromVerbName(verbName: string): string {
+	const title = verbName
+		.split("_")
+		.map((word) => TITLE_WORD_CASING[word] ?? word)
+		.join(" ");
+	return title.charAt(0).toUpperCase() + title.slice(1);
 }
 
 export interface SafetyRule {
@@ -679,10 +703,11 @@ function buildOperation(
 	const description =
 		override?.description ??
 		(typeof op.description === "string" ? op.description : undefined);
+	const verbName = override?.verbName ?? inferVerbName(openapiOperationId);
 
 	return sortKeys({
 		toolName,
-		verbName: override?.verbName ?? inferVerbName(openapiOperationId),
+		verbName,
 		openapiOperationId,
 		method,
 		path,
@@ -718,6 +743,7 @@ function buildOperation(
 		scopes,
 		safety,
 		annotations: {
+			title: titleFromVerbName(verbName),
 			readOnlyHint: safety.classification === "read_only",
 			// Hosts key their don't-auto-approve behavior on destructiveHint, so
 			// every confirmation-gated operation (money movement, credentials,

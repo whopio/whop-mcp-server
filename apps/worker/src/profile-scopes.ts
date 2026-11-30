@@ -354,6 +354,32 @@ export function expandMuseToWhopScopes(operations: OperationDef[]): string[] {
 	return [...requested].sort();
 }
 
+/**
+ * Minimal Whop scopes required by `/gemini/mcp/v1`'s 20 seller tools. Listed
+ * explicitly because `GET /stats/time_series/{metric}` accepts several
+ * alternative scopes (ads, balances, payouts, child fees) that this route has
+ * no use for. Tests verify every listed tool runs on these and every scope is used.
+ */
+const GEMINI_WHOP_SCOPES = [
+	"access_pass:basic:read",
+	"access_pass:create",
+	"access_pass:update",
+	"checkout_configuration:create",
+	"company:basic:read",
+	"member:basic:read",
+	"payment:basic:read",
+	"plan:basic:read",
+	"plan:create",
+	"plan:update",
+	"shipment:basic:read",
+	"shipment:create",
+	"stats:read",
+];
+
+export function expandGeminiToWhopScopes(): string[] {
+	return [...IDENTITY_SCOPES, ...GEMINI_WHOP_SCOPES].sort();
+}
+
 /** ChatGPT grants hold only what that route's operations declare. */
 export function expandChatgptToWhopScopes(
 	operations: OperationDef[],

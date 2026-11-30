@@ -70,7 +70,7 @@ const SEARCH_TOOL: ToolDefinition = {
 		required: ["query"],
 		additionalProperties: false,
 	},
-	annotations: { readOnlyHint: true },
+	annotations: { title: "Search", readOnlyHint: true },
 };
 
 const SEARCH_TOOL_WITHOUT_ACCOUNT: ToolDefinition = {
@@ -93,7 +93,7 @@ const FETCH_TOOL: ToolDefinition = {
 		required: ["id"],
 		additionalProperties: false,
 	},
-	annotations: { readOnlyHint: true },
+	annotations: { title: "Fetch", readOnlyHint: true },
 };
 
 interface SearchResult {

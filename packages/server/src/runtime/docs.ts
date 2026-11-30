@@ -90,7 +90,7 @@ const QUERY_TOOL: ToolDefinition = {
 
 export interface DocsSearchToolOptions extends DocsOptions {
 	/** How the route lists the tool in place of docs_search. */
-	copy?: Pick<ToolDefinition, "name" | "description">;
+	copy?: Pick<ToolDefinition, "name" | "description" | "annotations">;
 	/** Whether docs_query is served too, so results can point to it. */
 	withDocsQuery?: boolean;
 }
@@ -99,7 +99,11 @@ export function docsSearchTool(
 	options: DocsSearchToolOptions = {},
 ): BuiltinTool {
 	const withDocsQuery = options.withDocsQuery ?? true;
-	const definition: ToolDefinition = { ...SEARCH_TOOL, ...options.copy };
+	const definition: ToolDefinition = {
+		...SEARCH_TOOL,
+		...options.copy,
+		annotations: { ...SEARCH_TOOL.annotations, ...options.copy?.annotations },
+	};
 	return {
 		definition,
 		instruction: withDocsQuery

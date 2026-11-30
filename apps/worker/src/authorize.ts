@@ -1,33 +1,22 @@
 import type { AuthRequest } from "@cloudflare/workers-oauth-provider";
+import { normalizeMcpClientName } from "./grant.ts";
+import { errorPage, escapeHtml, htmlResponse, whopLogoSvg } from "./html.ts";
+import { openJson, sealJson } from "./pending-state.ts";
+import { registry } from "./registry.ts";
+import {
+	routeForAuthorizeRequest,
+	routeForNarrowedProfile,
+	scopesForProfile,
+} from "./routes.ts";
+import type { Env, WhopGrantProps } from "./types.ts";
 import {
 	codeChallengeS256,
 	generateCodeVerifier,
+	type McpClient,
 	WHOP_MCP_CLIENT_ID,
 	WhopOidcClient,
 	WhopOidcError,
-	type McpClient,
 } from "./whop-oidc.ts";
-import {
-	expandChatgptToWhopScopes,
-	expandMuseToWhopScopes,
-	expandProfileToWhopScopes,
-} from "./profile-scopes.ts";
-import { openJson, sealJson } from "./pending-state.ts";
-import { registry } from "./registry.ts";
-import { errorPage, escapeHtml, htmlResponse, whopLogoSvg } from "./html.ts";
-import {
-	CHATGPT_PROFILE,
-	CHATGPT_ROUTE,
-	MUSE_PROFILE,
-	MUSE_ROUTE,
-	normalizeMcpClientName,
-} from "./grant.ts";
-import type { Env, WhopGrantProps } from "./types.ts";
-
-const ROUTE_GRANT_SCOPES = new Map([
-	[CHATGPT_PROFILE, expandChatgptToWhopScopes],
-	[MUSE_PROFILE, expandMuseToWhopScopes],
-]);
 
 const PENDING_TTL_SECONDS = 600;
 const SESSION_COOKIE = "mcp_auth_session";
@@ -119,9 +108,7 @@ async function redirectUpstream(
 	const url = oidcClient(env).authorizeUrl({
 		state,
 		codeChallenge: await codeChallengeS256(codeVerifier),
-		scopes:
-			ROUTE_GRANT_SCOPES.get(profile)?.(registry.operations) ??
-			expandProfileToWhopScopes(profile, registry.operations),
+		scopes: scopesForProfile(profile, registry.operations),
 		mcpClient,
 	});
 	return new Response(null, {
@@ -136,9 +123,8 @@ async function redirectUpstream(
 /**
  * The worker is the authorization server facing dynamically registered MCP
  * clients, while upstream Whop sees only the worker's fixed app identity.
- * Every grant is full access, except one requested for the Muse or ChatGPT
- * route, which the client names as its RFC 8707 resource and which holds only
- * that route's scopes. The user approves on Whop's own OAuth screen.
+ * Route-specific narrowed grants hold only that route's scopes; every other
+ * grant receives the full admin scope set. The user approves on Whop's OAuth screen.
  */
 async function handleAuthorize(request: Request, env: Env): Promise<Response> {
 	const authRequest = await env.OAUTH_PROVIDER.parseAuthRequest(request);
@@ -148,26 +134,13 @@ async function handleAuthorize(request: Request, env: Env): Promise<Response> {
 	if (!client) {
 		return errorPage("Unknown OAuth client. Reconnect from your agent.");
 	}
+	const route = routeForAuthorizeRequest(env.MCP_BASE_URL, authRequest);
 	return redirectUpstream(
 		env,
 		authRequest,
 		normalizeMcpClientName(client.clientName),
-		profileForResources(env, [authRequest.resource].flat()),
+		route.grantProfile,
 	);
-}
-
-function profileForResources(
-	env: Env,
-	resources: (string | undefined)[],
-): string {
-	const requested = new Set(
-		resources.map((resource) => resource?.replace(/\/+$/, "")),
-	);
-	if (requested.has(`${env.MCP_BASE_URL}${CHATGPT_ROUTE}`)) {
-		return CHATGPT_PROFILE;
-	}
-	if (requested.has(`${env.MCP_BASE_URL}${MUSE_ROUTE}`)) return MUSE_PROFILE;
-	return "admin";
 }
 
 async function handleCallback(request: Request, env: Env): Promise<Response> {
@@ -210,6 +183,9 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
 	);
 	const userinfo = await client.userinfo(tokens.accessToken);
 
+	const extraProps = routeForNarrowedProfile(
+		pending.profile,
+	)?.extraGrantProps?.(pending.authRequest);
 	// The grant is the user, never a chosen business: context is the agent's
 	// per-call choice via each operation's account/user parameters, matching
 	// the API's dual-auth model.
@@ -223,6 +199,7 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
 		whopAccessToken: tokens.accessToken,
 		whopRefreshToken: tokens.refreshToken,
 		whopExpiresAt: tokens.expiresAt,
+		...extraProps,
 	};
 	const { redirectTo } = await env.OAUTH_PROVIDER.completeAuthorization({
 		request: pending.authRequest,
@@ -244,37 +221,46 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
 	return redirectResponse(redirectTo);
 }
 
-// OpenAI confirms Whop controls this host before it lists the ChatGPT plugin:
-// it fetches this path and expects the token shown on the plugin's page at
-// platform.openai.com, as plain text. The token is set per deployment
-// (internal/wrangler.jsonc), so a deployment without one answers 404.
 const OPENAI_APPS_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
-
-// Muse confirms Whop controls this host before it accepts the connector: it
-// fetches /.well-known/muse-challenge/<value> and expects
-// "muse-challenge=<value>" as plain text.
 const MUSE_CHALLENGE_PATH_PREFIX = "/.well-known/muse-challenge/";
+const GOOGLE_CONNECTED_APPS_PATH = "/.well-known/google-connected-apps";
+
+function domainVerificationResponse(
+	pathname: string,
+	env: Env,
+): Response | undefined {
+	if (
+		pathname === OPENAI_APPS_CHALLENGE_PATH &&
+		env.OPENAI_APPS_CHALLENGE_TOKEN
+	) {
+		return new Response(env.OPENAI_APPS_CHALLENGE_TOKEN, {
+			headers: { "Content-Type": "text/plain; charset=utf-8" },
+		});
+	}
+	if (
+		env.MUSE_CHALLENGE_TOKEN &&
+		pathname === `${MUSE_CHALLENGE_PATH_PREFIX}${env.MUSE_CHALLENGE_TOKEN}`
+	) {
+		return new Response(`muse-challenge=${env.MUSE_CHALLENGE_TOKEN}`, {
+			headers: { "Content-Type": "text/plain; charset=utf-8" },
+		});
+	}
+	if (
+		pathname === GOOGLE_CONNECTED_APPS_PATH &&
+		env.GOOGLE_CONNECTED_APPS_TOKEN
+	) {
+		return Response.json({
+			verification_tokens: [env.GOOGLE_CONNECTED_APPS_TOKEN],
+		});
+	}
+	return undefined;
+}
 
 export const defaultHandler = {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const url = new URL(request.url);
-		if (
-			url.pathname === OPENAI_APPS_CHALLENGE_PATH &&
-			env.OPENAI_APPS_CHALLENGE_TOKEN
-		) {
-			return new Response(env.OPENAI_APPS_CHALLENGE_TOKEN, {
-				headers: { "Content-Type": "text/plain; charset=utf-8" },
-			});
-		}
-		if (
-			env.MUSE_CHALLENGE_TOKEN &&
-			url.pathname ===
-				`${MUSE_CHALLENGE_PATH_PREFIX}${env.MUSE_CHALLENGE_TOKEN}`
-		) {
-			return new Response(`muse-challenge=${env.MUSE_CHALLENGE_TOKEN}`, {
-				headers: { "Content-Type": "text/plain; charset=utf-8" },
-			});
-		}
+		const verification = domainVerificationResponse(url.pathname, env);
+		if (verification) return verification;
 		try {
 			// Awaited so rejections reach the catch instead of unhandled 500s.
 			if (url.pathname === "/authorize") {

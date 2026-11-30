@@ -2,10 +2,10 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
 import {
-	CHATGPT_API_KEY_OBJECTS,
-	CHATGPT_HIDDEN_OUTPUTS,
-	CHATGPT_RESTRICTED_FIELDS,
-} from "../src/policy/chatgpt.ts";
+	API_KEY_OBJECTS,
+	HIDDEN_OUTPUTS,
+	RESTRICTED_FIELDS,
+} from "../src/policy/redaction.ts";
 import {
 	operationInSurface,
 	operationKey,
@@ -172,7 +172,7 @@ describe("ChatGPT company formation link", () => {
 describe("ChatGPT restricted fields and secret stripping", () => {
 	const restrictedInputs = servedOps.flatMap((op) =>
 		Object.keys(op.inputSchema.properties ?? {})
-			.filter((field) => CHATGPT_RESTRICTED_FIELDS.has(field))
+			.filter((field) => RESTRICTED_FIELDS.has(field))
 			.map((field) => ({ opKey: operationKey(op), name: op.verbName, field })),
 	);
 
@@ -181,7 +181,7 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 		for (const tool of (await client.listTools()).tools) {
 			expect(
 				propertyNames(tool.inputSchema as JsonSchema).filter((name) =>
-					CHATGPT_RESTRICTED_FIELDS.has(name),
+					RESTRICTED_FIELDS.has(name),
 				),
 				tool.name,
 			).toEqual([]);
@@ -189,7 +189,7 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 		for (const op of operations) {
 			expect(
 				propertyNames(op.bodySchema).filter((name) =>
-					CHATGPT_RESTRICTED_FIELDS.has(name),
+					RESTRICTED_FIELDS.has(name),
 				),
 				op.verbName,
 			).toEqual([]);
@@ -369,7 +369,7 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 			arguments: { query: "acme" },
 		});
 		expect((parse(found).results as unknown[]).length).toBeGreaterThan(0);
-		for (const field of CHATGPT_RESTRICTED_FIELDS) {
+		for (const field of RESTRICTED_FIELDS) {
 			expect(text(found)).not.toContain(field);
 		}
 
@@ -388,11 +388,7 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 	});
 
 	it("declares no output-only secret name in any served input schema", () => {
-		const outputOnly = [
-			...CHATGPT_HIDDEN_OUTPUTS,
-			...CHATGPT_API_KEY_OBJECTS,
-			"token",
-		];
+		const outputOnly = [...HIDDEN_OUTPUTS, ...API_KEY_OBJECTS, "token"];
 		expect(
 			servedOps.flatMap((op) =>
 				propertyNames(op.inputSchema)

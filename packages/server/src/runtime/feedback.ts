@@ -102,7 +102,7 @@ function feedbackDefinitions(naming: ToolNaming): ToolDefinition[] {
 				required: ["content"],
 				additionalProperties: false,
 			},
-			annotations,
+			annotations: { ...annotations, title: "Report feedback" },
 		},
 		{
 			name: "ask_question",
@@ -119,7 +119,7 @@ function feedbackDefinitions(naming: ToolNaming): ToolDefinition[] {
 				required: ["content"],
 				additionalProperties: false,
 			},
-			annotations,
+			annotations: { ...annotations, title: "Ask question" },
 		},
 	];
 }

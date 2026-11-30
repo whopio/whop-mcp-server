@@ -2,11 +2,13 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
 import {
-	CHATGPT_DESTRUCTIVE_WRITES,
+	CHATGPT_ADDITIVE_WRITES,
 	CHATGPT_FLAGGED_KEEP,
-	CHATGPT_OPEN_WORLD_WRITES,
+	CHATGPT_OPEN_WORLD_OPERATIONS,
+	CHATGPT_OPEN_WORLD_TAGS,
 	CHATGPT_TOOLS,
 } from "../src/policy/chatgpt.ts";
+import { titleFromVerbName } from "../src/registry/generate.ts";
 import {
 	operationInSurface,
 	operationKey,
@@ -167,8 +169,8 @@ describe("chatgpt-tools.json and policy invariants", () => {
 
 	it("keeps only served operations in override sets and flagged-keep", () => {
 		for (const [label, set] of [
-			["CHATGPT_DESTRUCTIVE_WRITES", CHATGPT_DESTRUCTIVE_WRITES],
-			["CHATGPT_OPEN_WORLD_WRITES", CHATGPT_OPEN_WORLD_WRITES],
+			["CHATGPT_ADDITIVE_WRITES", CHATGPT_ADDITIVE_WRITES],
+			["CHATGPT_OPEN_WORLD_OPERATIONS", CHATGPT_OPEN_WORLD_OPERATIONS],
 			["CHATGPT_FLAGGED_KEEP", CHATGPT_FLAGGED_KEEP],
 		] as const) {
 			for (const opKey of set) {
@@ -179,6 +181,17 @@ describe("chatgpt-tools.json and policy invariants", () => {
 				);
 				expect(op?.principals, `${label} ${opKey}`).toContain("user");
 			}
+		}
+
+		for (const opKey of CHATGPT_ADDITIVE_WRITES) {
+			const op = byKey.get(opKey)!;
+			expect(op.annotations.readOnlyHint, opKey).toBe(false);
+			expect(op.annotations.destructiveHint, opKey).toBe(false);
+		}
+
+		const servedTags = new Set(servedOps.map((op) => op.tag));
+		for (const tag of CHATGPT_OPEN_WORLD_TAGS) {
+			expect(servedTags, tag).toContain(tag);
 		}
 
 		const flagged = servedOps
@@ -331,33 +344,72 @@ describe("ChatGPT route listing, annotations and dispatch", () => {
 
 		for (const op of servedOps) {
 			const ann = byName.get(op.verbName)?.annotations;
+			const opKey = operationKey(op);
+			const readOnly = op.annotations.readOnlyHint;
 			expect(ann?.destructiveHint, op.verbName).toBe(
-				op.annotations.destructiveHint ||
-					CHATGPT_DESTRUCTIVE_WRITES.has(operationKey(op)),
+				!readOnly &&
+					(op.annotations.destructiveHint ||
+						!CHATGPT_ADDITIVE_WRITES.has(opKey)),
 			);
 			expect(ann?.openWorldHint, op.verbName).toBe(
 				op.annotations.openWorldHint ||
-					CHATGPT_OPEN_WORLD_WRITES.has(operationKey(op)),
+					(!readOnly &&
+						(CHATGPT_OPEN_WORLD_TAGS.has(op.tag) ||
+							CHATGPT_OPEN_WORLD_OPERATIONS.has(opKey))),
 			);
 		}
+
+		// Explicit OpenAI scan regressions + sibling consistency.
+		expect(byName.get("create_account")?.annotations?.destructiveHint).toBe(
+			true,
+		);
+		expect(byName.get("update_account")?.annotations?.openWorldHint).toBe(true);
+		expect(byName.get("duplicate_ad_group")?.annotations?.openWorldHint).toBe(
+			true,
+		);
+		expect(
+			byName.get("duplicate_ad_campaign")?.annotations?.openWorldHint,
+		).toBe(true);
 
 		const full = await connect({ surface: "full" });
 		const fullTools = new Map(
 			(await full.client.listTools()).tools.map((t) => [t.name, t]),
 		);
 		expect(JSON.stringify([...fullTools.values()])).not.toContain(CONFIRMATION);
-		for (const opKey of CHATGPT_DESTRUCTIVE_WRITES) {
-			const op = byKey.get(opKey)!;
-			expect(fullTools.get(op.verbName)?.annotations?.destructiveHint).toBe(
+		for (const op of servedOps) {
+			const fullTool = fullTools.get(op.verbName);
+			if (!fullTool) continue;
+			expect(fullTool.annotations?.destructiveHint, op.verbName).toBe(
 				op.annotations.destructiveHint,
 			);
-		}
-		for (const opKey of CHATGPT_OPEN_WORLD_WRITES) {
-			const op = byKey.get(opKey)!;
-			expect(fullTools.get(op.verbName)?.annotations?.openWorldHint).toBe(
+			expect(fullTool.annotations?.openWorldHint, op.verbName).toBe(
 				op.annotations.openWorldHint,
 			);
 		}
+	});
+
+	it("titles every listed tool, including built-ins, from its verb name", async () => {
+		const { client } = await connect();
+		const { tools } = await client.listTools();
+		const listed = new Map(tools.map((tool) => [tool.name, tool]));
+		for (const tool of tools) {
+			expect(tool.annotations?.title, tool.name).toBe(
+				titleFromVerbName(tool.name),
+			);
+		}
+		expect(listed.get("get_user_preferences")?.annotations?.title).toBe(
+			"Get user preferences",
+		);
+		expect(
+			listed.get("update_notification_preferences")?.annotations?.title,
+		).toBe("Update notification preferences");
+		expect(listed.get("generate_invoice_pdf")?.annotations?.title).toBe(
+			"Generate invoice PDF",
+		);
+		expect(listed.get("get_company_formation_link")?.annotations?.title).toBe(
+			"Get company formation link",
+		);
+		expect(listed.get("search_docs")?.annotations?.title).toBe("Search docs");
 	});
 });
 
@@ -576,7 +628,7 @@ describe("ChatGPT instructions, errors and built-ins", () => {
 				expected.map((op) => ({
 					name: naming.name(op.toolName),
 					description: naming.inText(op.description || op.summary || ""),
-					annotations: { ...op.annotations, title: op.summary },
+					annotations: op.annotations,
 				})),
 			);
 			expect(

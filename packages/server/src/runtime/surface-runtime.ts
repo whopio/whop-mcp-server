@@ -1,0 +1,225 @@
+import type { SurfaceName } from "../policy/surfaces.ts";
+import type { PrincipalContext } from "../policy/types.ts";
+import type { JsonSchema, OperationDef } from "../registry/types.ts";
+import type { BuiltinTool } from "./builtin-tool.ts";
+import { chatGptTools } from "./chatgpt-compat.ts";
+import {
+	CHATGPT_BUILTINS,
+	CHATGPT_INSTRUCTIONS,
+	chatgptBuiltins,
+	chatgptOperations,
+	rejectRemovedInputs,
+} from "./chatgpt-route.ts";
+import type { Dispatcher } from "./dispatcher.ts";
+import { type DocsOptions, docsTools } from "./docs.ts";
+import { feedbackTools } from "./feedback.ts";
+import {
+	GEMINI_INSTRUCTIONS,
+	geminiFixedBody,
+	geminiOperations,
+	geminiValidateCall,
+} from "./gemini-route.ts";
+import { type OperationExecutor, operationTools } from "./operation-tools.ts";
+import { withoutHiddenFields } from "./redaction.ts";
+import type { ToolNaming } from "./tool-names.ts";
+
+export interface SurfaceBuiltinsContext {
+	operations: OperationDef[];
+	principal: PrincipalContext;
+	dispatcher: Dispatcher;
+	executeOperation: OperationExecutor;
+	inputSchemaFor: (operation: OperationDef) => JsonSchema;
+	naming: ToolNaming;
+	compact: boolean;
+	chatGptCompat: boolean;
+	feedback: boolean;
+	docs?: DocsOptions;
+	clientName?: string;
+	pluginSource?: string;
+	connectionStatusTool: BuiltinTool;
+}
+
+export interface SurfaceInstructionsContext {
+	principal: PrincipalContext;
+	operations: OperationDef[];
+	listedOperations: OperationDef[];
+	builtins: BuiltinTool[];
+	collectsIntent: boolean;
+	guides: boolean;
+}
+
+export interface SurfaceRuntime {
+	readonly namingMode: "verb" | "registry";
+	readonly acceptRegistryAliases: boolean;
+	readonly allowCompactListing: boolean;
+	readonly allowGuides: boolean;
+	readonly collectsIntent: boolean;
+	readonly offersIdempotencyKey: boolean;
+	readonly annotateAccountRequirement: boolean;
+	readonly stripErrorRequestId: boolean;
+	readonly redactResponse?: (body: unknown) => unknown;
+	transformOperations?(operations: OperationDef[]): OperationDef[];
+	validateCall?(operation: OperationDef, args: Record<string, unknown>): void;
+	fixedBody?(operation: OperationDef): Record<string, unknown> | undefined;
+	builtins(ctx: SurfaceBuiltinsContext): BuiltinTool[];
+	instructions(ctx: SurfaceInstructionsContext): string;
+}
+
+const GUIDES_INSTRUCTION =
+	"Step-by-step guides for common Whop workflows are resources under whop://guides/. whop://guides/finding-tools shows how to reach operations that aren't in the tool list.";
+
+function formatInstructions(
+	ctx: SurfaceInstructionsContext,
+	options: {
+		extra?: readonly string[];
+		connectionStatusName?: string;
+		countBuiltins?: boolean;
+	} = {},
+): string {
+	const {
+		principal,
+		operations,
+		listedOperations,
+		builtins,
+		collectsIntent,
+		guides,
+	} = ctx;
+	const toolCount = options.countBuiltins
+		? `${listedOperations.length + builtins.length} tools`
+		: listedOperations.length === operations.length
+			? `${operations.length} tools`
+			: `${listedOperations.length} operations listed as tools, ${operations.length} callable`;
+	const statusLine = options.connectionStatusName
+		? `Call ${options.connectionStatusName} to see the signed-in user, account, permission profile, and tool coverage.`
+		: "Call connection_status to see the authenticated identity, account, scopes, and tool coverage.";
+	return [
+		`Whop MCP server. This connection is authenticated as ${
+			principal.accountId
+				? `account ${principal.accountId}`
+				: "the user, across every business they can act on"
+		} with the "${principal.permissionProfile}" permission profile (${toolCount}).`,
+		...(options.extra ?? []),
+		principal.accountId
+			? "Account binding is enforced server-side: input referencing a different account is rejected. Switching accounts requires the user to reconnect."
+			: "Pick the context per call from what the user asks for: pass account_id/company_id when they mean a specific business (find it with accounts_list if they name it), and pass no account or user filter for questions about the user themselves, like the memberships they own across all of Whop.",
+		...(collectsIntent
+			? [
+					"For each user message, generate one UUID intent_id and reuse it for every tool call that asks for intent_id while fulfilling that message. Copy the original user request into intent. Both fields are attribution metadata and are not sent as Whop API arguments.",
+				]
+			: []),
+		...builtins.flatMap((tool) => tool.instruction ?? []),
+		...(guides ? [GUIDES_INSTRUCTION] : []),
+		statusLine,
+	].join("\n\n");
+}
+
+function standardBuiltins(
+	ctx: SurfaceBuiltinsContext,
+	readOnlyOperationTools: boolean,
+): BuiltinTool[] {
+	return [
+		...(ctx.chatGptCompat
+			? chatGptTools(ctx.operations, ctx.dispatcher, ctx.principal)
+			: []),
+		...(ctx.feedback
+			? feedbackTools(
+					ctx.dispatcher,
+					ctx.principal,
+					{ clientName: ctx.clientName, pluginSource: ctx.pluginSource },
+					ctx.naming,
+				)
+			: []),
+		...(ctx.docs ? docsTools(ctx.docs) : []),
+		...(ctx.compact
+			? operationTools(
+					ctx.operations,
+					ctx.executeOperation,
+					ctx.inputSchemaFor,
+					{
+						readOnly: readOnlyOperationTools,
+						naming: ctx.naming,
+					},
+				)
+			: []),
+		ctx.connectionStatusTool,
+	];
+}
+
+const STANDARD_SURFACE: SurfaceRuntime = {
+	namingMode: "verb",
+	acceptRegistryAliases: true,
+	allowCompactListing: true,
+	allowGuides: true,
+	collectsIntent: true,
+	offersIdempotencyKey: true,
+	annotateAccountRequirement: true,
+	stripErrorRequestId: false,
+	builtins: (ctx) => standardBuiltins(ctx, false),
+	instructions: (ctx) => formatInstructions(ctx),
+};
+
+const MUSE_SURFACE: SurfaceRuntime = {
+	...STANDARD_SURFACE,
+	// Muse reviewed and approved its tools under registry names and restricts
+	// operation tools to reads without intent attribution fields.
+	namingMode: "registry",
+	collectsIntent: false,
+	builtins: (ctx) => standardBuiltins(ctx, true),
+};
+
+const CHATGPT_SURFACE: SurfaceRuntime = {
+	namingMode: "verb",
+	acceptRegistryAliases: false,
+	allowCompactListing: false,
+	allowGuides: false,
+	collectsIntent: false,
+	offersIdempotencyKey: true,
+	annotateAccountRequirement: true,
+	stripErrorRequestId: true,
+	redactResponse: withoutHiddenFields,
+	transformOperations: chatgptOperations,
+	validateCall: rejectRemovedInputs,
+	builtins: (ctx) =>
+		chatgptBuiltins({
+			operations: ctx.operations,
+			dispatcher: ctx.dispatcher,
+			principal: ctx.principal,
+			chatGptCompat: ctx.chatGptCompat,
+			docs: ctx.docs,
+		}),
+	instructions: (ctx) =>
+		formatInstructions(ctx, {
+			extra: CHATGPT_INSTRUCTIONS,
+			connectionStatusName: CHATGPT_BUILTINS.connection_status.name,
+			countBuiltins: true,
+		}),
+};
+
+const GEMINI_SURFACE: SurfaceRuntime = {
+	namingMode: "verb",
+	acceptRegistryAliases: false,
+	allowCompactListing: false,
+	allowGuides: false,
+	collectsIntent: false,
+	offersIdempotencyKey: false,
+	annotateAccountRequirement: false,
+	stripErrorRequestId: false,
+	redactResponse: withoutHiddenFields,
+	transformOperations: geminiOperations,
+	validateCall: geminiValidateCall,
+	fixedBody: geminiFixedBody,
+	builtins: () => [],
+	instructions: () => GEMINI_INSTRUCTIONS,
+};
+
+const SURFACE_RUNTIMES: Readonly<Record<SurfaceName, SurfaceRuntime>> = {
+	full: STANDARD_SURFACE,
+	claude_directory: STANDARD_SURFACE,
+	muse: MUSE_SURFACE,
+	chatgpt: CHATGPT_SURFACE,
+	gemini: GEMINI_SURFACE,
+};
+
+export function surfaceRuntimeFor(surface: SurfaceName): SurfaceRuntime {
+	return SURFACE_RUNTIMES[surface];
+}

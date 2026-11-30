@@ -1,10 +1,8 @@
 import {
-	CHATGPT_API_KEY_OBJECTS,
-	CHATGPT_DESTRUCTIVE_WRITES,
-	CHATGPT_HIDDEN_OUTPUTS,
-	CHATGPT_OPEN_WORLD_WRITES,
+	CHATGPT_ADDITIVE_WRITES,
+	CHATGPT_OPEN_WORLD_OPERATIONS,
+	CHATGPT_OPEN_WORLD_TAGS,
 	CHATGPT_REMOVED_INPUTS,
-	CHATGPT_RESTRICTED_FIELDS,
 	CHATGPT_TOOLS,
 } from "../policy/chatgpt.ts";
 import { operationKey } from "../policy/surfaces.ts";
@@ -23,6 +21,10 @@ import { fetchTool, searchTool } from "./chatgpt-compat.ts";
 import type { Dispatcher } from "./dispatcher.ts";
 import { type DocsOptions, docsSearchTool } from "./docs.ts";
 import { WhopMcpError } from "./errors.ts";
+import {
+	restrictedFieldsIn,
+	withoutRestrictedProperties,
+} from "./redaction.ts";
 
 const COMPANY_FORMATION_PAGE = "https://whop.com/form-company";
 
@@ -80,48 +82,19 @@ export const CHATGPT_BUILTIN_NAMES: readonly string[] = Object.values(
 
 export function chatgptAnnotations(operation: OperationDef): ToolAnnotations {
 	const key = operationKey(operation);
+	const readOnly = operation.annotations.readOnlyHint;
 	return {
-		readOnlyHint: operation.annotations.readOnlyHint,
+		...operation.annotations,
 		destructiveHint:
-			operation.annotations.destructiveHint ||
-			CHATGPT_DESTRUCTIVE_WRITES.has(key),
-		idempotentHint: operation.annotations.idempotentHint,
+			!readOnly &&
+			(operation.annotations.destructiveHint ||
+				!CHATGPT_ADDITIVE_WRITES.has(key)),
 		openWorldHint:
-			operation.annotations.openWorldHint || CHATGPT_OPEN_WORLD_WRITES.has(key),
+			operation.annotations.openWorldHint ||
+			(!readOnly &&
+				(CHATGPT_OPEN_WORLD_TAGS.has(operation.tag) ||
+					CHATGPT_OPEN_WORLD_OPERATIONS.has(key))),
 	};
-}
-
-function withoutRestrictedProperties(schema: JsonSchema): JsonSchema {
-	const stripped: JsonSchema = { ...schema };
-	if (schema.properties) {
-		stripped.properties = Object.fromEntries(
-			Object.entries(schema.properties)
-				.filter(([name]) => !CHATGPT_RESTRICTED_FIELDS.has(name))
-				.map(([name, property]) => [
-					name,
-					withoutRestrictedProperties(property),
-				]),
-		);
-	}
-	if (schema.required) {
-		stripped.required = schema.required.filter(
-			(name) => !CHATGPT_RESTRICTED_FIELDS.has(name),
-		);
-	}
-	if (schema.items) stripped.items = withoutRestrictedProperties(schema.items);
-	if (
-		typeof schema.additionalProperties === "object" &&
-		schema.additionalProperties !== null
-	) {
-		stripped.additionalProperties = withoutRestrictedProperties(
-			schema.additionalProperties,
-		);
-	}
-	for (const union of ["oneOf", "anyOf", "allOf"] as const) {
-		const variants = schema[union];
-		if (variants) stripped[union] = variants.map(withoutRestrictedProperties);
-	}
-	return stripped;
 }
 
 function withoutInput(schema: JsonSchema, path: readonly string[]): JsonSchema {
@@ -176,18 +149,6 @@ export function chatgptOperations(operations: OperationDef[]): OperationDef[] {
 	});
 }
 
-function restrictedFieldsIn(value: unknown, found: Set<string>): Set<string> {
-	if (Array.isArray(value)) {
-		for (const item of value) restrictedFieldsIn(item, found);
-	} else if (value !== null && typeof value === "object") {
-		for (const [key, entry] of Object.entries(value)) {
-			if (CHATGPT_RESTRICTED_FIELDS.has(key)) found.add(key);
-			else restrictedFieldsIn(entry, found);
-		}
-	}
-	return found;
-}
-
 function sends(args: unknown, path: readonly string[]): boolean {
 	let value = args;
 	for (const name of path) {
@@ -207,7 +168,7 @@ export function rejectRemovedInputs(
 	operation: OperationDef,
 	args: Record<string, unknown>,
 ): void {
-	const fields = [...restrictedFieldsIn(args, new Set())].sort();
+	const fields = [...restrictedFieldsIn(args)].sort();
 	if (fields.length > 0) {
 		throw new WhopMcpError(
 			"invalid_input",
@@ -222,32 +183,6 @@ export function rejectRemovedInputs(
 			);
 		}
 	}
-}
-
-function hiddenInResults(key: string, parent: string | undefined): boolean {
-	return (
-		CHATGPT_RESTRICTED_FIELDS.has(key) ||
-		CHATGPT_HIDDEN_OUTPUTS.has(key) ||
-		(key === "token" &&
-			parent !== undefined &&
-			CHATGPT_API_KEY_OBJECTS.has(parent))
-	);
-}
-
-function withoutHidden(value: unknown, parent: string | undefined): unknown {
-	if (Array.isArray(value)) {
-		return value.map((item) => withoutHidden(item, parent));
-	}
-	if (value === null || typeof value !== "object") return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key]) => !hiddenInResults(key, parent))
-			.map(([key, entry]) => [key, withoutHidden(entry, key)]),
-	);
-}
-
-export function withoutHiddenFields(body: unknown): unknown {
-	return withoutHidden(body, undefined);
 }
 
 function companyFormationLinkTool(principal: PrincipalContext): BuiltinTool {
@@ -267,6 +202,7 @@ function companyFormationLinkTool(principal: PrincipalContext): BuiltinTool {
 			additionalProperties: false,
 		},
 		annotations: {
+			title: "Get company formation link",
 			readOnlyHint: true,
 			destructiveHint: false,
 			idempotentHint: true,
@@ -316,6 +252,7 @@ function connectionStatusTool(
 				additionalProperties: false,
 			},
 			annotations: {
+				title: "Get connection status",
 				readOnlyHint: true,
 				destructiveHint: false,
 				openWorldHint: false,
@@ -356,11 +293,14 @@ export function chatgptBuiltins({
 		? [
 				searchTool(operations, dispatcher, principal, {
 					takesAccount: false,
-					copy: { ...CHATGPT_BUILTINS.search, annotations: COMPAT_ANNOTATIONS },
+					copy: {
+						...CHATGPT_BUILTINS.search,
+						annotations: { ...COMPAT_ANNOTATIONS, title: "Search" },
+					},
 				}),
 				fetchTool(operations, dispatcher, principal, {
 					...CHATGPT_BUILTINS.fetch,
-					annotations: COMPAT_ANNOTATIONS,
+					annotations: { ...COMPAT_ANNOTATIONS, title: "Fetch" },
 				}),
 			]
 		: [];
@@ -368,7 +308,10 @@ export function chatgptBuiltins({
 		? [
 				docsSearchTool({
 					...docs,
-					copy: CHATGPT_BUILTINS.docs_search,
+					copy: {
+						...CHATGPT_BUILTINS.docs_search,
+						annotations: { title: "Search docs" },
+					},
 					withDocsQuery: false,
 				}),
 			]

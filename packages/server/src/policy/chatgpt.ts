@@ -18,39 +18,6 @@ export const CHATGPT_FLAGGED_KEEP: ReadonlySet<string> = new Set([
 	"PATCH /domains/{id}",
 ]);
 
-/**
- * Field names the ChatGPT route neither accepts nor returns, at any depth:
- * government identifiers, dates of birth and card expiry. Card brand and last
- * four digits stay.
- */
-export const CHATGPT_RESTRICTED_FIELDS: ReadonlySet<string> = new Set([
-	"date_of_birth",
-	"exp_month",
-	"exp_year",
-	"ssn",
-	"tax_id_value",
-	"tax_identifiers",
-]);
-
-/**
- * Secrets the ChatGPT route also removes from every result, at any depth. They
- * are not inputs of any tool there, so nothing is rejected for them.
- */
-export const CHATGPT_HIDDEN_OUTPUTS: ReadonlySet<string> = new Set([
-	"client_secret",
-	"preview_token",
-	"secret_key",
-]);
-
-/**
- * Objects whose own `token` the ChatGPT route removes from results. `token` is
- * too common a name to remove everywhere.
- */
-export const CHATGPT_API_KEY_OBJECTS: ReadonlySet<string> = new Set([
-	"api_key",
-	"default_api_key",
-]);
-
 export interface ChatgptRemovedInput {
 	path: readonly string[];
 	instead: string;
@@ -74,82 +41,52 @@ export const CHATGPT_REMOVED_INPUTS: Readonly<
 };
 
 /**
- * Served writes this route reports as destructive although the shared safety
- * rules don't. OpenAI allows destructiveHint false only for additive writes
- * with no destructive or irreversible effect, and says being able to undo an
- * action doesn't justify it.
+ * Purely additive writes on the ChatGPT route that stay `destructiveHint: false`.
+ * OpenAI allows `destructiveHint: false` only for additive writes with no
+ * destructive or irreversible effect, so every other write defaults fail-safe
+ * to `destructiveHint: true` (including every PATCH, DELETE, and any newly
+ * added write until explicitly reviewed here).
  */
-export const CHATGPT_DESTRUCTIVE_WRITES: ReadonlySet<string> = new Set([
-	"PATCH /accounts/{id}",
-	"PATCH /ad_campaigns/{id}",
-	"PATCH /ad_groups/{id}",
-	"PATCH /ads/{id}",
-	"PATCH /audiences/{id}",
-	"PATCH /channel_members/{id}",
-	"PATCH /channels/{id}",
-	"PATCH /members/{id}",
-	"PATCH /products/{id}",
-	"PATCH /shipments/{id}",
-	"PATCH /users/me",
-	"PATCH /users/me/preferences/notifications",
-	"PATCH /users/{id}",
-	"PATCH /variants/{id}",
-	"POST /ad_campaigns/{id}/claim",
-	"POST /ad_campaigns/{id}/pause",
-	"POST /ad_campaigns/{id}/unpause",
-	"POST /ad_groups",
-	"POST /ad_groups/{id}/duplicate",
-	"POST /ad_groups/{id}/pause",
-	"POST /ad_groups/{id}/unpause",
-	"POST /ads",
-	"POST /ads/{id}/duplicate",
-	"POST /ads/{id}/pause",
-	"POST /ads/{id}/unpause",
-	"POST /channels/{id}/accept",
-	"POST /channels/{id}/hide",
-	"POST /channels/{id}/mark_read",
-	"POST /channels/{id}/mark_unread",
-	"POST /channels/{id}/reopen",
-	"POST /channels/{id}/resolve",
-	"POST /channels/{id}/unpin",
-	"POST /memberships/{id}/resume",
-	"POST /memberships/{id}/resync_access",
-	"POST /partners",
-	"POST /products/{id}/publish",
-	"POST /products/{id}/unpublish",
-	"POST /promo_codes",
-	"POST /promo_codes/{id}/activate",
-	"POST /promo_codes/{id}/deactivate",
-	"POST /resolution_center_cases",
-	"POST /resolution_center_cases/{id}/reply",
-	"POST /resolution_center_cases/{id}/request_info",
-	"POST /shipments",
-	"POST /waitlist_entries/{id}/cancel",
-	"POST /waitlist_entries/{id}/deny",
+export const CHATGPT_ADDITIVE_WRITES: ReadonlySet<string> = new Set([
+	"POST /ad_campaigns",
+	"POST /ad_campaigns/{id}/duplicate",
+	"POST /app_builds",
+	"POST /apps",
+	"POST /audiences",
+	"POST /audiences/{id}/add_people",
+	"POST /channel_members",
+	"POST /channels",
+	"POST /channels/{id}/pin",
+	"POST /checkout_configurations",
+	"POST /domains/{id}/check",
+	"POST /exports",
+	"POST /invoices/{id}/generate_pdf",
+	"POST /members/{member_id}/notes",
+	"POST /products",
+	"POST /variants",
+	"POST /waitlist_entries",
 ]);
 
 /**
- * Served writes this route reports as open world although the shared safety
- * rules report them as staying inside the account. OpenAI's scan asks for
- * openWorldHint true on public or open-ended entities (ads, products, prices,
- * apps, checkout links, and account creation).
+ * OpenAPI tags whose writes act on public storefronts, external ad networks,
+ * public checkout links, apps, or domains. On the ChatGPT route every write in
+ * these tags carries `openWorldHint: true` so sibling operations cannot drift.
  */
-export const CHATGPT_OPEN_WORLD_WRITES: ReadonlySet<string> = new Set([
-	"PATCH /ad_campaigns/{id}",
-	"PATCH /ad_groups/{id}",
-	"PATCH /ads/{id}",
-	"PATCH /products/{id}",
-	"PATCH /variants/{id}",
-	"POST /accounts",
-	"POST /ad_campaigns/{id}/unpause",
-	"POST /ad_groups/{id}/unpause",
-	"POST /ads",
-	"POST /ads/{id}/duplicate",
-	"POST /ads/{id}/unpause",
+export const CHATGPT_OPEN_WORLD_TAGS: ReadonlySet<string> = new Set([
+	"Accounts",
+	"Ad Campaigns",
+	"Ad Groups",
+	"Ads",
+	"Apps",
+	"Checkout Configurations",
+	"Domains",
+	"Products",
+	"Variants",
+]);
+
+/**
+ * Individual writes outside `CHATGPT_OPEN_WORLD_TAGS` that publish externally.
+ */
+export const CHATGPT_OPEN_WORLD_OPERATIONS: ReadonlySet<string> = new Set([
 	"POST /app_builds/{id}/promote",
-	"POST /apps/{id}/deploy",
-	"POST /checkout_configurations",
-	"POST /products",
-	"POST /products/{id}/publish",
-	"POST /variants",
 ]);

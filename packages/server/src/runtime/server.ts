@@ -3,46 +3,35 @@ import {
 	Server,
 	type Tool,
 } from "@modelcontextprotocol/server";
-import type {
-	JsonSchema,
-	OperationDef,
-	RegistryManifest,
-} from "../registry/types.ts";
-import type { CredentialAdapter, PrincipalContext } from "../policy/types.ts";
-import {
-	auditEvent,
-	InMemoryAuditSink,
-	type AuditSink,
-} from "../safety/audit.ts";
 import {
 	DEFAULT_SURFACE,
 	listedOnSurface,
 	operationKey,
 	type SurfaceName,
 } from "../policy/surfaces.ts";
+import type { CredentialAdapter, PrincipalContext } from "../policy/types.ts";
 import { visibleOperations } from "../policy/visibility.ts";
+import type {
+	JsonSchema,
+	OperationDef,
+	RegistryManifest,
+} from "../registry/types.ts";
+import {
+	auditEvent,
+	InMemoryAuditSink,
+	type AuditSink,
+} from "../safety/audit.ts";
+import type { BuiltinTool, ToolDefinition } from "./builtin-tool.ts";
 import { Dispatcher } from "./dispatcher.ts";
 import { WhopMcpError, withNotFoundHint } from "./errors.ts";
-import type { BuiltinTool, ToolDefinition } from "./builtin-tool.ts";
-import { chatGptTools } from "./chatgpt-compat.ts";
-import {
-	CHATGPT_BUILTINS,
-	CHATGPT_INSTRUCTIONS,
-	chatgptBuiltins,
-	chatgptOperations,
-	rejectRemovedInputs,
-	withoutHiddenFields,
-} from "./chatgpt-route.ts";
 import type { McpRequestContext } from "./mcp-context.ts";
-import { docsTools } from "./docs.ts";
-import { feedbackTools } from "./feedback.ts";
 import {
 	type OperationCall,
-	operationTools,
 	SEARCH_OPERATIONS_TOOL,
 } from "./operation-tools.ts";
 import { getPrompt, listedPrompts } from "./prompts.ts";
 import { listedResources, readResource } from "./resources.ts";
+import { type SurfaceRuntime, surfaceRuntimeFor } from "./surface-runtime.ts";
 import {
 	calledAs,
 	operationsByName,
@@ -63,7 +52,6 @@ export const SERVER_ICONS = [
 	},
 ];
 
-// The MCP spec's code for a resource that doesn't exist.
 const IDEMPOTENCY_KEY_FIELD = "idempotency_key";
 const INTENT_FIELD = "intent";
 const INTENT_ID_FIELD = "intent_id";
@@ -84,7 +72,7 @@ const CONNECTION_STATUS_TOOL: ToolDefinition = {
 		properties: {},
 		additionalProperties: false,
 	},
-	annotations: { readOnlyHint: true },
+	annotations: { title: "Connection status", readOnlyHint: true },
 };
 
 export interface CreateWhopMcpServerOptions {
@@ -103,12 +91,7 @@ export interface CreateWhopMcpServerOptions {
 	pluginSource?: string;
 	/** Restrict to the native REST surface (full surface by default). */
 	nativeOnly?: boolean;
-	/**
-	 * The fixed tool subset this endpoint serves (see policy/surfaces.ts). The
-	 * chatgpt surface lists only the operations in policy/chatgpt-tools.json
-	 * plus its five built-ins, always in full, with no operation tools,
-	 * feedback tools, docs_query, or guides.
-	 */
+	/** The fixed tool subset this endpoint serves (see policy/surfaces.ts). */
 	surface?: SurfaceName;
 	/**
 	 * "compact" lists only core operations plus the operation tools
@@ -221,8 +204,12 @@ function withAccountRequirement(
 function toolInputSchema(
 	operation: OperationDef,
 	principal: PrincipalContext,
+	surface: SurfaceRuntime,
 ): JsonSchema {
-	const inputSchema = withAccountRequirement(operation, principal);
+	const inputSchema = surface.annotateAccountRequirement
+		? withAccountRequirement(operation, principal)
+		: operation.inputSchema;
+	if (!surface.offersIdempotencyKey) return inputSchema;
 	const offersIdempotencyKey =
 		operation.safety.confirmationRequired ||
 		operation.safety.idempotency !== "none";
@@ -245,8 +232,9 @@ function toolInputSchema(
 function listedInputSchema(
 	operation: OperationDef,
 	principal: PrincipalContext,
+	surface: SurfaceRuntime,
 ): JsonSchema {
-	const schema = toolInputSchema(operation, principal);
+	const schema = toolInputSchema(operation, principal, surface);
 	const hidden = hiddenListedProperties(operation, schema);
 	if (hidden.size === 0) return schema;
 	return {
@@ -299,15 +287,14 @@ function jsonContent(value: unknown): {
 
 function errorContentFor(
 	error: WhopMcpError,
-	surface: SurfaceName | undefined,
+	surface: SurfaceRuntime,
 	naming: ToolNaming,
 ): {
 	content: { type: "text"; text: string }[];
 	isError: boolean;
 } {
 	const result = error.toResult();
-	// OpenAI's response rule names request IDs. The audit event keeps this one.
-	if (surface === "chatgpt") delete result.error.request_id;
+	if (surface.stripErrorRequestId) delete result.error.request_id;
 	result.error.message = naming.inText(result.error.message);
 	return {
 		content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
@@ -319,34 +306,28 @@ export function createWhopMcpServer(
 	options: CreateWhopMcpServerOptions,
 ): WhopMcpServer {
 	const { registry, principal } = options;
-	const chatgpt = options.surface === "chatgpt";
-	// Muse reviewed and approved its tools under their registry names.
+	const surfaceName = options.surface ?? DEFAULT_SURFACE;
+	const surface = surfaceRuntimeFor(surfaceName);
 	const naming =
-		options.surface === "muse"
+		surface.namingMode === "registry"
 			? REGISTRY_NAMING
 			: verbNaming(registry.operations);
 	const errorContent = (error: WhopMcpError) =>
-		errorContentFor(error, options.surface, naming);
+		errorContentFor(error, surface, naming);
 	const visible = visibleOperations(registry, principal, {
 		nativeOnly: options.nativeOnly,
-		surface: options.surface,
+		surface: surfaceName,
 	});
-	const operations = chatgpt ? chatgptOperations(visible) : visible;
-	// The ChatGPT route takes only the names it lists.
-	const byName = chatgpt
-		? new Map(operations.map((op) => [op.verbName, op]))
-		: operationsByName(operations);
-	// OpenAI bars search-and-call tools for operations that aren't listed on
-	// their own, and the guides name tools by their registry names, so the
-	// ChatGPT route lists every tool and serves no guides.
-	const compact = options.toolListing === "compact" && !chatgpt;
-	const guides = (options.promptsAndResources ?? false) && !chatgpt;
-	// Muse approves each tool and bars collecting more data than a tool needs,
-	// so its route offers only read-only operation tools and no intent fields.
-	const reviewedToolsOnly = options.surface === "muse";
-	// OpenAI allows a brief, task-specific intent field only when it improves
-	// execution. This one is attribution only, so ChatGPT skips it too.
-	const collectsIntent = !reviewedToolsOnly && !chatgpt;
+	const operations = surface.transformOperations
+		? surface.transformOperations(visible)
+		: visible;
+	const byName = surface.acceptRegistryAliases
+		? operationsByName(operations)
+		: new Map(operations.map((op) => [naming.name(op.toolName), op]));
+	const compact =
+		options.toolListing === "compact" && surface.allowCompactListing;
+	const guides = (options.promptsAndResources ?? false) && surface.allowGuides;
+	const collectsIntent = surface.collectsIntent;
 	const intentSchema = (schema: JsonSchema, asksForIntent: boolean) =>
 		collectsIntent && asksForIntent ? withIntentContext(schema) : schema;
 	const listedOperations = compact
@@ -365,58 +346,41 @@ export function createWhopMcpServer(
 		maxResponseBytes: options.maxResponseBytes,
 		userAgent: `whop-mcp/${SERVER_VERSION}`,
 		extraHeaders: options.extraHeaders,
-		filterResponse: chatgpt ? withoutHiddenFields : undefined,
+		filterResponse: surface.redactResponse,
 	});
 
-	const docsOptions = { fetch: options.fetch, timeoutMs: options.timeoutMs };
-	const builtins: BuiltinTool[] = chatgpt
-		? chatgptBuiltins({
-				operations,
-				dispatcher,
-				principal,
-				chatGptCompat: options.chatGptCompat,
-				docs: options.docs ? docsOptions : undefined,
-			})
-		: [
-				...(options.chatGptCompat
-					? chatGptTools(operations, dispatcher, principal)
-					: []),
-				...(options.feedback
-					? feedbackTools(
-							dispatcher,
-							principal,
-							{
-								clientName: options.clientName,
-								pluginSource: options.pluginSource,
-							},
-							naming,
-						)
-					: []),
-				...(options.docs ? docsTools(docsOptions) : []),
-				...(compact
-					? operationTools(
-							operations,
-							executeOperation,
-							(operation) => withAccountRequirement(operation, principal),
-							{ readOnly: reviewedToolsOnly, naming },
-						)
-					: []),
-				{
-					definition: CONNECTION_STATUS_TOOL,
-					call: async () =>
-						JSON.stringify(
-							connectionStatus(
-								registry,
-								principal,
-								operations,
-								listedOperations,
-								options.surface ?? DEFAULT_SURFACE,
-							),
-							null,
-							2,
-						),
-				},
-			];
+	const connectionStatusTool: BuiltinTool = {
+		definition: CONNECTION_STATUS_TOOL,
+		call: async () =>
+			JSON.stringify(
+				connectionStatus(
+					registry,
+					principal,
+					operations,
+					listedOperations,
+					surfaceName,
+				),
+				null,
+				2,
+			),
+	};
+	const builtins = surface.builtins({
+		operations,
+		principal,
+		dispatcher,
+		executeOperation,
+		inputSchemaFor: (operation) => withAccountRequirement(operation, principal),
+		naming,
+		compact,
+		chatGptCompat: Boolean(options.chatGptCompat),
+		feedback: Boolean(options.feedback),
+		docs: options.docs
+			? { fetch: options.fetch, timeoutMs: options.timeoutMs }
+			: undefined,
+		clientName: options.clientName,
+		pluginSource: options.pluginSource,
+		connectionStatusTool,
+	});
 	const builtinByName = new Map(
 		builtins.map((tool) => [tool.definition.name, tool]),
 	);
@@ -429,15 +393,14 @@ export function createWhopMcpServer(
 				...(guides && { prompts: {}, resources: {} }),
 			},
 			instructions: naming.inText(
-				buildInstructions(
+				surface.instructions({
 					principal,
-					options.surface,
 					operations,
 					listedOperations,
 					builtins,
 					collectsIntent,
 					guides,
-				),
+				}),
 			),
 		},
 	);
@@ -451,17 +414,11 @@ export function createWhopMcpServer(
 				),
 				inputSchema: intentSchema(
 					compact
-						? listedInputSchema(op, principal)
-						: toolInputSchema(op, principal),
+						? listedInputSchema(op, principal, surface)
+						: toolInputSchema(op, principal, surface),
 					true,
 				) as Tool["inputSchema"],
-				annotations: {
-					readOnlyHint: op.annotations.readOnlyHint,
-					destructiveHint: op.annotations.destructiveHint,
-					idempotentHint: op.annotations.idempotentHint,
-					openWorldHint: op.annotations.openWorldHint,
-					title: op.summary,
-				},
+				annotations: op.annotations,
 			})),
 			...builtins.map((tool) => ({
 				...tool.definition,
@@ -599,17 +556,23 @@ export function createWhopMcpServer(
 	): Promise<unknown> {
 		const suppliedKey = rawArgs[IDEMPOTENCY_KEY_FIELD];
 		const idempotencyKey =
-			typeof suppliedKey === "string" ? suppliedKey : undefined;
+			surface.offersIdempotencyKey && typeof suppliedKey === "string"
+				? suppliedKey
+				: undefined;
 		const args = { ...rawArgs };
-		if (!operation.inputSchema.properties?.[IDEMPOTENCY_KEY_FIELD]) {
+		if (
+			surface.offersIdempotencyKey &&
+			!operation.inputSchema.properties?.[IDEMPOTENCY_KEY_FIELD]
+		) {
 			delete args[IDEMPOTENCY_KEY_FIELD];
 		}
 
-		if (chatgpt) rejectRemovedInputs(operation, args);
+		surface.validateCall?.(operation, args);
 		await options.beforeCall?.(operation, args, principal);
 		const result = await dispatcher.dispatch(operation, args, principal, {
 			idempotencyKey,
 			mcpRequestContext: intentContext,
+			fixedBody: surface.fixedBody?.(operation),
 		});
 		await auditSink.record(
 			auditEvent(
@@ -703,45 +666,4 @@ function connectionStatus(
 		openapi_sha256: registry.meta.openapiSha256,
 		registry_generator_version: registry.meta.generatorVersion,
 	};
-}
-
-const GUIDES_INSTRUCTION =
-	"Step-by-step guides for common Whop workflows are resources under whop://guides/. whop://guides/finding-tools shows how to reach operations that aren't in the tool list.";
-
-function buildInstructions(
-	principal: PrincipalContext,
-	surface: SurfaceName | undefined,
-	operations: OperationDef[],
-	listedOperations: OperationDef[],
-	builtins: BuiltinTool[],
-	collectsIntent: boolean,
-	guides: boolean,
-): string {
-	const chatgpt = surface === "chatgpt";
-	const toolCount = chatgpt
-		? `${listedOperations.length + builtins.length} tools`
-		: listedOperations.length === operations.length
-			? `${operations.length} tools`
-			: `${listedOperations.length} operations listed as tools, ${operations.length} callable`;
-	return [
-		`Whop MCP server. This connection is authenticated as ${
-			principal.accountId
-				? `account ${principal.accountId}`
-				: "the user, across every business they can act on"
-		} with the "${principal.permissionProfile}" permission profile (${toolCount}).`,
-		...(chatgpt ? CHATGPT_INSTRUCTIONS : []),
-		principal.accountId
-			? "Account binding is enforced server-side: input referencing a different account is rejected. Switching accounts requires the user to reconnect."
-			: "Pick the context per call from what the user asks for: pass account_id/company_id when they mean a specific business (find it with accounts_list if they name it), and pass no account or user filter for questions about the user themselves, like the memberships they own across all of Whop.",
-		...(collectsIntent
-			? [
-					"For each user message, generate one UUID intent_id and reuse it for every tool call that asks for intent_id while fulfilling that message. Copy the original user request into intent. Both fields are attribution metadata and are not sent as Whop API arguments.",
-				]
-			: []),
-		...builtins.flatMap((tool) => tool.instruction ?? []),
-		...(guides ? [GUIDES_INSTRUCTION] : []),
-		chatgpt
-			? `Call ${CHATGPT_BUILTINS.connection_status.name} to see the signed-in user, account, permission profile, and tool coverage.`
-			: "Call connection_status to see the authenticated identity, account, scopes, and tool coverage.",
-	].join("\n\n");
 }

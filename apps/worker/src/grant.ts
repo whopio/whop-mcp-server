@@ -4,23 +4,10 @@ import type {
 	CredentialAdapter,
 	PrincipalContext,
 } from "@whop/mcp-server";
+import { isNarrowedProfile } from "./routes.ts";
 import type { Env, WhopGrantProps } from "./types.ts";
 
 export const EXPIRY_SLACK_MS = 30_000;
-
-export const MUSE_ROUTE = "/muse/mcp";
-export const CHATGPT_ROUTE = "/chatgpt/mcp";
-
-/**
- * Profiles on grants issued for one directory route. They run as admin, and
- * their Whop credential holds only the scopes that route's tools declare.
- */
-export const MUSE_PROFILE = "muse";
-export const CHATGPT_PROFILE = "chatgpt";
-const NARROWED_PROFILES: ReadonlySet<string> = new Set([
-	MUSE_PROFILE,
-	CHATGPT_PROFILE,
-]);
 
 export function normalizeMcpClientName(
 	clientName: string | undefined,
@@ -100,6 +87,7 @@ export function parseGrantProps(value: unknown): WhopGrantProps | null {
 		typeof props.mcpClientName !== "string"
 	)
 		return null;
+	if (props.googleLink !== undefined && props.googleLink !== true) return null;
 	return props as WhopGrantProps;
 }
 
@@ -120,7 +108,7 @@ export function principalFromProps(props: WhopGrantProps): PrincipalContext {
 		// a scope joined WHOP_SCOPES, and scopes outside it (developer:manage_webhook), are
 		// hidden until the user reconnects.
 		scopes: grantedScopes(props.whopScope),
-		permissionProfile: NARROWED_PROFILES.has(props.profile)
+		permissionProfile: isNarrowedProfile(props.profile)
 			? "admin"
 			: props.profile,
 	};

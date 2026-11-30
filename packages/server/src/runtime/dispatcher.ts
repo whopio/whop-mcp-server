@@ -33,6 +33,12 @@ export interface DispatchOverrides {
 	idempotencyKey?: string;
 	mcpRequestContext?: McpRequestContext;
 	extraHeaders?: Record<string, string>;
+	/**
+	 * Server-enforced body fields merged after validating caller args, so a
+	 * surface can pin values (such as visibility: "hidden") without exposing
+	 * those fields in the tool's input schema.
+	 */
+	fixedBody?: Record<string, unknown>;
 }
 
 export interface PreparedDispatch {
@@ -134,14 +140,17 @@ export class Dispatcher {
 		operation: OperationDef,
 		rawArgs: Record<string, unknown>,
 		principal: PrincipalContext,
-		overrides: Pick<DispatchOverrides, "idempotencyKey"> = {},
+		overrides: Pick<DispatchOverrides, "idempotencyKey" | "fixedBody"> = {},
 	): PreparedDispatch {
 		const args = this.validate(operation, rawArgs, principal);
+		const body = this.buildBody(operation, args);
+		const mergedBody =
+			body && overrides.fixedBody ? { ...body, ...overrides.fixedBody } : body;
 		const request = {
 			args,
 			method: operation.method.toUpperCase(),
 			url: this.buildUrl(operation, args),
-			body: this.buildBody(operation, args),
+			body: mergedBody,
 			idempotencyKey: overrides.idempotencyKey,
 		};
 		const handle = immutableCopy(request);
@@ -167,12 +176,10 @@ export class Dispatcher {
 					? crypto.randomUUID()
 					: undefined),
 		};
-		const prepared = this.prepare(
-			operation,
-			rawArgs,
-			principal,
-			resolvedOverrides,
-		);
+		const prepared = this.prepare(operation, rawArgs, principal, {
+			idempotencyKey: resolvedOverrides.idempotencyKey,
+			fixedBody: resolvedOverrides.fixedBody,
+		});
 		return this.dispatchPrepared(operation, prepared, principal, {
 			extraHeaders: resolvedOverrides.extraHeaders,
 			mcpRequestContext: resolvedOverrides.mcpRequestContext,

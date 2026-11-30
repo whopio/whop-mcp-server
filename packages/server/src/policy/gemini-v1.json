@@ -1,0 +1,911 @@
+{
+	"version": "v1",
+	"instructions": "Whop is a commerce platform where businesses sell physical and digital products and memberships. This connection works with the signed-in seller's own Whop businesses, and a seller can have several: sales and revenue trends, stock by SKU, product listings and prices, orders and shipping, customers and their memberships, and checkout links. New listings and prices are saved hidden until the seller has them made visible. Customers always pay on Whop's checkout page.",
+	"tools": {
+		"GET /accounts": {
+			"description": "See the Whop businesses the signed-in seller can act on, with each one's `account_id`.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"query": {
+						"description": "Free-text filter on account title or ID. `%` and `_` match literally.",
+						"type": "string"
+					},
+					"first": {
+						"default": 10,
+						"description": "Number of results to return from the start of the range.",
+						"maximum": 50,
+						"type": "integer"
+					},
+					"after": {
+						"description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+						"type": "string"
+					}
+				},
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List accounts"
+			}
+		},
+		"GET /products": {
+			"description": "See the products a business sells, including hidden ones.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"query": {
+						"description": "Filters the business's products by text, such as part of a title.",
+						"type": "string"
+					},
+					"visibilities": {
+						"description": "Only products in these visibility states.",
+						"items": {
+							"example": "visible",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"first": {
+						"default": 20,
+						"description": "Number of results to return from the start of the range.",
+						"maximum": 100,
+						"type": "integer"
+					},
+					"after": {
+						"description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+						"type": "string"
+					}
+				},
+				"required": ["account_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List products"
+			}
+		},
+		"GET /products/{id}": {
+			"description": "Look up one product.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "The unique identifier of the product.",
+						"type": "string"
+					}
+				},
+				"required": ["id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "Get product"
+			}
+		},
+		"GET /variants": {
+			"description": "See a product's prices and variants with their SKU and stock. Filtering by `sku` or `product_ids` shows the stock of those items.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"product_ids": {
+						"description": "Only variants of these products, each prefixed `prod_`.",
+						"items": {
+							"example": "prod_xxxxxxxxxxxxxx",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"sku": {
+						"description": "Filter to only variants with this stock keeping unit. The match is on the full value and is not case-sensitive.",
+						"example": "TEE-LARGE-BLUE",
+						"type": "string"
+					},
+					"visibilities": {
+						"description": "Filter to only variants matching these visibility states.",
+						"items": {
+							"example": "visible",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"first": {
+						"default": 20,
+						"description": "Number of results to return from the start of the range.",
+						"maximum": 100,
+						"type": "integer"
+					},
+					"after": {
+						"description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+						"type": "string"
+					}
+				},
+				"required": ["account_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List variants"
+			}
+		},
+		"GET /payments": {
+			"description": "See a business's orders, newest first: who paid, how much, when, and whether each one succeeded, failed or was refunded. `tracking_status` set to `missing_tracking` returns paid orders with a shipping address and no tracking number yet.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"created_after": {
+						"description": "Only payments created after this ISO 8601 timestamp.",
+						"format": "date-time",
+						"type": "string"
+					},
+					"created_before": {
+						"description": "Only payments created before this ISO 8601 timestamp.",
+						"format": "date-time",
+						"type": "string"
+					},
+					"statuses": {
+						"description": "Only orders in any of these states.",
+						"items": {
+							"enum": [
+								"open",
+								"authorized",
+								"paid",
+								"pending",
+								"uncollectible",
+								"unresolved",
+								"void"
+							],
+							"example": "paid",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"product_ids": {
+						"description": "Only orders for any of these products, each prefixed `prod_`.",
+						"items": {
+							"example": "prod_xxxxxxxxxxxxx",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"tracking_status": {
+						"description": "Only orders whose latest shipment is in this delivery state. `missing_tracking` returns paid orders with a shipping address and no shipment yet, not counting fully refunded ones. `needs_tracking` returns orders whose funds are held until a shipment is added.",
+						"enum": [
+							"unknown",
+							"pre_transit",
+							"in_transit",
+							"out_for_delivery",
+							"delivered",
+							"available_for_pickup",
+							"return_to_sender",
+							"failure",
+							"cancelled",
+							"error",
+							"needs_tracking",
+							"missing_tracking"
+						],
+						"type": "string"
+					},
+					"first": {
+						"default": 20,
+						"description": "Number of results to return from the start of the range.",
+						"maximum": 100,
+						"type": "integer"
+					},
+					"after": {
+						"description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+						"type": "string"
+					}
+				},
+				"required": ["account_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List payments"
+			}
+		},
+		"GET /payments/{id}": {
+			"description": "Look up one order, including every item bought with its quantity and subtotal.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "The payment, prefixed `pay_`.",
+						"type": "string"
+					}
+				},
+				"required": ["id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "Get payment"
+			}
+		},
+		"GET /payments/summary": {
+			"description": "Get totals for a business's orders, such as counts and amounts by status, without listing each order.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"created_after": {
+						"description": "Only payments created after this ISO 8601 timestamp.",
+						"format": "date-time",
+						"type": "string"
+					},
+					"created_before": {
+						"description": "Only payments created before this ISO 8601 timestamp.",
+						"format": "date-time",
+						"type": "string"
+					},
+					"statuses": {
+						"description": "Only orders in any of these states.",
+						"items": {
+							"enum": [
+								"open",
+								"authorized",
+								"paid",
+								"pending",
+								"uncollectible",
+								"unresolved",
+								"void"
+							],
+							"example": "paid",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"product_ids": {
+						"description": "Only orders for any of these products, each prefixed `prod_`.",
+						"items": {
+							"example": "prod_xxxxxxxxxxxxx",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"groups": {
+						"description": "Which breakdowns to return. Leave it out for all of them.",
+						"items": {
+							"enum": ["substatus", "currency"],
+							"example": "substatus",
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": ["account_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "Get payment summary"
+			}
+		},
+		"GET /members": {
+			"description": "See a business's customers: everyone who has bought from it.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"created_after": {
+						"description": "Only members who joined after this ISO 8601 timestamp.",
+						"type": "string"
+					},
+					"created_before": {
+						"description": "Only members who joined before this ISO 8601 timestamp.",
+						"type": "string"
+					},
+					"product_ids": {
+						"description": "Only return members holding a membership to one of these products, prefixed `prod_`. Unknown IDs match nothing.",
+						"items": {
+							"example": "prod_xxxxxxxxxxxxx",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"membership_status": {
+						"description": "`active` returns customers with at least one membership that grants access now; `inactive` returns those with one that doesn't.",
+						"enum": ["active", "inactive"],
+						"type": "string"
+					},
+					"first": {
+						"default": 20,
+						"description": "Number of results to return from the start of the range.",
+						"maximum": 100,
+						"type": "integer"
+					},
+					"after": {
+						"description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+						"type": "string"
+					}
+				},
+				"required": ["account_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List members"
+			}
+		},
+		"GET /members/{id}": {
+			"description": "Look up one customer by member id.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "Member ID (`mber_` tag).",
+						"type": "string"
+					}
+				},
+				"required": ["id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "Get member"
+			}
+		},
+		"GET /memberships": {
+			"description": "See customers' memberships with their status, for a business, a product or one customer.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"member_id": {
+						"description": "Only this customer's memberships, by member id (`mber_...`).",
+						"type": "string"
+					},
+					"product_ids": {
+						"description": "Only memberships of any of these products, each prefixed `prod_`.",
+						"items": {
+							"example": "prod_xxxxxxxxxxxxx",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"statuses": {
+						"description": "Only memberships in any of these states.",
+						"items": {
+							"enum": [
+								"active",
+								"trialing",
+								"scheduled",
+								"past_due",
+								"completed",
+								"canceled",
+								"expired",
+								"canceling",
+								"paused",
+								"expiring",
+								"one_time",
+								"unclaimed",
+								"banned"
+							],
+							"example": "canceled",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"created_after": {
+						"description": "Only memberships created after this ISO 8601 timestamp.",
+						"type": "string"
+					},
+					"created_before": {
+						"description": "Only memberships created before this ISO 8601 timestamp.",
+						"type": "string"
+					},
+					"first": {
+						"default": 20,
+						"description": "Number of results to return from the start of the range.",
+						"maximum": 100,
+						"type": "integer"
+					},
+					"after": {
+						"description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+						"type": "string"
+					}
+				},
+				"required": ["account_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List memberships"
+			}
+		},
+		"GET /shipments": {
+			"description": "See a business's shipments with their tracking number and delivery status.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"payment_id": {
+						"description": "Only shipments for these orders, each prefixed `pay_`, up to 100.",
+						"items": {
+							"example": "pay_xxxxxxxxxxxxxx",
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"status": {
+						"description": "Filter to shipments with this delivery status.",
+						"enum": [
+							"unknown",
+							"pre_transit",
+							"in_transit",
+							"out_for_delivery",
+							"delivered",
+							"available_for_pickup",
+							"return_to_sender",
+							"failure",
+							"cancelled",
+							"error"
+						],
+						"type": "string"
+					},
+					"first": {
+						"default": 20,
+						"description": "Number of results to return from the start of the range.",
+						"maximum": 100,
+						"type": "integer"
+					},
+					"after": {
+						"description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+						"type": "string"
+					}
+				},
+				"required": ["account_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List shipments"
+			}
+		},
+		"GET /stats/time_series": {
+			"description": "List the business metrics that can be charted over time, with each one's unit and the properties it can be broken down by.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {},
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "List time series metrics"
+			}
+		},
+		"GET /stats/time_series/{metric}": {
+			"description": "Chart a business metric, such as revenue, over a date range, as points by day, week or month.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"type": "string"
+					},
+					"metric": {
+						"description": "The metric key, such as `net_revenue`. The metric sets the unit and the properties it can be broken down by.",
+						"type": "string"
+					},
+					"from": {
+						"description": "Start of the range — a date (YYYY-MM-DD), expanded to the start of that day, or an ISO 8601 timestamp (for example 2026-07-16T16:37:00Z), used exactly.",
+						"type": "string"
+					},
+					"to": {
+						"description": "End of the range: a date (YYYY-MM-DD), taken as the end of that day, or an ISO 8601 timestamp, used exactly.",
+						"type": "string"
+					},
+					"interval": {
+						"description": "How wide each point is. Defaults to day.",
+						"enum": [
+							"minute",
+							"five_minutes",
+							"fifteen_minutes",
+							"thirty_minutes",
+							"hour",
+							"day",
+							"week",
+							"month",
+							"year"
+						],
+						"type": "string"
+					},
+					"breakdown_by": {
+						"description": "Split the metric by one of its properties, such as `currency` or `product`. Each point then holds one entry per value.",
+						"type": "string"
+					},
+					"breakdown_limit": {
+						"description": "With `breakdown_by`, keep this many groups with the highest totals and fold the rest into one entry named `other`.",
+						"maximum": 500,
+						"minimum": 1,
+						"type": "integer"
+					},
+					"convert_to": {
+						"description": "The currency money metrics are shown in, as an ISO code. Defaults to usd.",
+						"type": "string"
+					},
+					"product": {
+						"description": "Only this product, by its id (`prod_...`). Available on metrics that can be broken down by product.",
+						"type": "string"
+					}
+				},
+				"required": ["account_id", "from", "metric", "to"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false,
+				"readOnlyHint": true,
+				"title": "Get metric time series"
+			}
+		},
+		"POST /products": {
+			"description": "Create a product listing for a business. It is saved hidden, so customers don't see it until it is made visible. Prices are added to it separately.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"example": "biz_xxxxxxxxxxxxxx",
+						"type": "string"
+					},
+					"title": {
+						"description": "The display name of the product. Maximum 80 characters.",
+						"example": "Interior Deep Clean",
+						"maxLength": 80,
+						"type": "string"
+					},
+					"headline": {
+						"description": "A short marketing headline for the product page. Maximum 80 characters.",
+						"example": "Steam, shampoo, and odor removal in one visit",
+						"maxLength": 80,
+						"type": ["string", "null"]
+					},
+					"description": {
+						"description": "A written description displayed on the product page. Maximum 1,500 characters.",
+						"example": "Full interior extraction, leather conditioning, and an ozone odor treatment.",
+						"maxLength": 1500,
+						"type": ["string", "null"]
+					},
+					"collect_shipping_address": {
+						"description": "Whether to collect a shipping address at checkout.",
+						"example": false,
+						"type": ["boolean", "null"]
+					}
+				},
+				"required": ["account_id", "title"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false,
+				"readOnlyHint": false,
+				"title": "Create product"
+			},
+			"createsHidden": true
+		},
+		"PATCH /products/{id}": {
+			"description": "Change a product's name, headline, description or visibility. Setting `visibility` to `visible` publishes a hidden listing.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "The unique identifier of the product.",
+						"type": "string"
+					},
+					"title": {
+						"description": "The display name of the product. Maximum 80 characters.",
+						"example": "Interior Deep Clean",
+						"maxLength": 80,
+						"type": "string"
+					},
+					"headline": {
+						"description": "A short marketing headline for the product page. Maximum 80 characters.",
+						"example": "Steam, shampoo, and odor removal in one visit",
+						"maxLength": 80,
+						"type": ["string", "null"]
+					},
+					"description": {
+						"description": "A written description displayed on the product page. Maximum 1,500 characters.",
+						"example": "Full interior extraction, leather conditioning, and an ozone odor treatment.",
+						"maxLength": 1500,
+						"type": ["string", "null"]
+					},
+					"visibility": {
+						"description": "Whether the product is visible to customers.",
+						"example": "visible",
+						"type": "string"
+					}
+				},
+				"required": ["id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false,
+				"readOnlyHint": false,
+				"title": "Update product"
+			}
+		},
+		"POST /variants": {
+			"description": "Add a price or variant to a product: the amount, one-time or recurring billing, SKU and stock. It is saved hidden, so customers don't see it until it is made visible.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"example": "biz_xxxxxxxxxxxxxx",
+						"type": "string"
+					},
+					"product_id": {
+						"description": "The unique identifier of the product to attach this variant to.",
+						"example": "prod_xxxxxxxxxxxxxx",
+						"type": "string"
+					},
+					"title": {
+						"description": "The display name of the variant shown to customers on the product page. Maximum 30 characters.",
+						"example": "Unlimited Wash Club",
+						"maxLength": 30,
+						"type": ["string", "null"]
+					},
+					"currency": {
+						"description": "The three-letter ISO currency code for the variant's pricing. Defaults to USD.",
+						"example": "usd",
+						"type": "string"
+					},
+					"initial_price": {
+						"description": "Initial amount charged in the variant's currency, e.g. 10.43 for $10.43. A paid fiat variant charges at least 1.00 in its currency; use 0 for free.",
+						"example": 0,
+						"type": ["number", "null"]
+					},
+					"billing_type": {
+						"description": "Variant billing type, such as `one_time` or `renewal`.",
+						"example": "renewal",
+						"type": "string"
+					},
+					"billing_period": {
+						"description": "Recurring billing interval in days, such as 30 for monthly or 365 for annual.",
+						"example": 30,
+						"type": ["integer", "null"]
+					},
+					"renewal_price": {
+						"description": "The amount charged each billing period for recurring variants, in the variant's currency. A paid fiat variant charges at least 1.00 in its currency.",
+						"example": 59,
+						"type": ["number", "null"]
+					},
+					"sku": {
+						"description": "Stock keeping unit for this variant. Maximum 100 characters. Free text, not enforced unique.",
+						"example": "TEE-LARGE-BLUE",
+						"type": ["string", "null"]
+					},
+					"stock": {
+						"description": "The maximum number of units available for purchase. Ignored when unlimited_stock is true.",
+						"example": 25,
+						"type": ["integer", "null"]
+					},
+					"unlimited_stock": {
+						"description": "Whether the variant has unlimited stock. When true, the stock field is ignored.",
+						"example": false,
+						"type": ["boolean", "null"]
+					}
+				},
+				"required": ["account_id", "product_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false,
+				"readOnlyHint": false,
+				"title": "Create variant"
+			},
+			"createsHidden": true
+		},
+		"PATCH /variants/{id}": {
+			"description": "Change a price or variant: name, amount, billing interval, SKU, stock or visibility.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "Variant ID, prefixed `plan_`.",
+						"type": "string"
+					},
+					"title": {
+						"description": "The display name of the variant shown to customers on the product page. Maximum 30 characters.",
+						"example": "Unlimited Wash Club",
+						"maxLength": 30,
+						"type": ["string", "null"]
+					},
+					"initial_price": {
+						"description": "Initial amount charged in the variant's currency, e.g. 10.43 for $10.43. A paid fiat variant charges at least 1.00 in its currency; use 0 for free.",
+						"example": 0,
+						"type": ["number", "null"]
+					},
+					"renewal_price": {
+						"description": "The amount charged each billing period for recurring variants, in the variant's currency. A paid fiat variant charges at least 1.00 in its currency.",
+						"example": 59,
+						"type": ["number", "null"]
+					},
+					"billing_period": {
+						"description": "Recurring billing interval in days, such as 30 for monthly or 365 for annual.",
+						"example": 30,
+						"type": ["integer", "null"]
+					},
+					"sku": {
+						"description": "Stock keeping unit for this variant. Maximum 100 characters. Free text, not enforced unique.",
+						"example": "TEE-LARGE-BLUE",
+						"type": ["string", "null"]
+					},
+					"stock": {
+						"description": "The maximum number of units available for purchase. Ignored when unlimited_stock is true.",
+						"example": 25,
+						"type": ["integer", "null"]
+					},
+					"unlimited_stock": {
+						"description": "Whether the variant has unlimited stock. When true, the stock field is ignored.",
+						"example": false,
+						"type": ["boolean", "null"]
+					},
+					"visibility": {
+						"description": "Whether the variant is visible to customers or hidden from public view.",
+						"example": "visible",
+						"type": "string"
+					}
+				},
+				"required": ["id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false,
+				"readOnlyHint": false,
+				"title": "Update variant"
+			}
+		},
+		"POST /shipments": {
+			"description": "Add a carrier tracking number to a paid order and start tracking it.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"account_id": {
+						"description": "The seller's business, prefixed `biz_`.",
+						"example": "biz_xxxxxxxxxxxxxx",
+						"type": "string"
+					},
+					"payment_id": {
+						"description": "The payment to attach the shipment to, prefixed `pay_`.",
+						"example": "pay_xxxxxxxxxxxxxx",
+						"type": "string"
+					},
+					"tracking_number": {
+						"description": "The carrier-assigned tracking number.",
+						"example": "1Z999AA10123456784",
+						"type": "string"
+					}
+				},
+				"required": ["account_id", "payment_id", "tracking_number"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false,
+				"readOnlyHint": false,
+				"title": "Create shipment"
+			}
+		},
+		"PATCH /shipments/{id}": {
+			"description": "Replace a shipment's tracking number.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "The shipment id (`ship_`), or the payment id (`pay_`) it fulfills.",
+						"type": "string"
+					},
+					"tracking_number": {
+						"description": "The new carrier-assigned tracking number.",
+						"example": "9400111899223456789012",
+						"type": "string"
+					}
+				},
+				"required": ["id", "tracking_number"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false,
+				"readOnlyHint": false,
+				"title": "Update shipment"
+			}
+		},
+		"POST /checkout_configurations": {
+			"description": "Create a checkout link for an existing price. The seller shares its `purchase_url`, and the customer pays on Whop's checkout page. Nobody is charged until a customer checks out.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"variant_id": {
+						"description": "The price to sell, by its id (`plan_...`).",
+						"example": "plan_xxxxxxxxxxxxxx",
+						"type": "string"
+					}
+				},
+				"required": ["variant_id"],
+				"additionalProperties": false
+			},
+			"annotations": {
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false,
+				"readOnlyHint": false,
+				"title": "Create checkout configuration"
+			}
+		}
+	}
+}

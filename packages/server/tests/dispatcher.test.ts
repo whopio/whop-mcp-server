@@ -1210,4 +1210,41 @@ describe("dispatcher", () => {
 		expect(requests[1].headers["x-whop-mcp-context"]).toBeUndefined();
 		expect(requests[1].redirect).toBe("manual");
 	});
+
+	it("merges fixedBody after validating caller args without mutating input", async () => {
+		const { fetch, requests } = fakeFetch();
+		const baseOp = findOperation(registry, "products_create");
+		const { visibility: _hidden, ...allowedProps } =
+			baseOp.inputSchema.properties ?? {};
+		const narrowedOp = {
+			...baseOp,
+			inputSchema: {
+				...baseOp.inputSchema,
+				properties: allowedProps,
+				additionalProperties: false,
+			},
+			bodySchema: undefined,
+		};
+		const dispatcher = makeDispatcher(fetch);
+		const callerArgs = { title: "Ceramic bowl" };
+
+		await dispatcher.dispatch(narrowedOp, callerArgs, principal, {
+			fixedBody: { visibility: "hidden" },
+		});
+		expect(callerArgs).toEqual({ title: "Ceramic bowl" });
+		expect(requests[0].body).toMatchObject({
+			title: "Ceramic bowl",
+			visibility: "hidden",
+		});
+
+		await expect(
+			dispatcher.dispatch(
+				narrowedOp,
+				{ title: "Ceramic bowl", visibility: "visible" },
+				principal,
+				{ fixedBody: { visibility: "hidden" } },
+			),
+		).rejects.toMatchObject({ code: "invalid_input" });
+		expect(requests).toHaveLength(1);
+	});
 });

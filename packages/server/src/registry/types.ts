@@ -54,6 +54,7 @@ export interface OperationSafety {
 }
 
 export interface ToolAnnotations {
+	title: string;
 	readOnlyHint: boolean;
 	destructiveHint: boolean;
 	idempotentHint: boolean;
