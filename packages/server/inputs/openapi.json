@@ -35208,7 +35208,7 @@
             ]
           },
           "crypto": {
-            "description": "Crypto payments only: the on-chain transaction that the buyer sent.",
+            "description": "Crypto payments only: the on-chain transaction that the buyer sent. List responses and objects that embed a payment set only `transaction_hash`.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/PaymentInstrumentCrypto"
@@ -35314,6 +35314,42 @@
       },
       "PaymentInstrumentCrypto": {
         "properties": {
+          "deposit_address": {
+            "description": "Address that the buyer was asked to send `token` to on `network`. Null when the payment provider has not reported it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "network": {
+            "description": "Name of the blockchain network that the buyer paid on, for example `Base` or `Solana`. Null when the payment provider has not reported it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sender_address": {
+            "description": "Address of the wallet that sent the payment. A payment from an exchange can come from a shared wallet that is not the buyer's own. Null when the payment provider has not reported it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "token": {
+            "description": "Symbol of the token that the buyer paid with, for example `USDC`. Null when the payment provider has not reported it.",
+            "example": "eyJhbGciOiJFUzI1NiJ9.xxxxxxxxxxxxxxxxxxxxxxxx.xxxxxxxxxxxxxxxxxxxxxxxx",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "token_amount": {
+            "description": "Amount of `token` that the payment asked the buyer to send, as a decimal string in whole token units, for example `25.5`. Null when the payment provider has not reported it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "transaction_hash": {
             "description": "The hash of the on-chain transaction that the buyer sent to pay. Use it to find the payment from a hash that the buyer gives you. Null until the payment provider reports the transaction.",
             "type": [
@@ -35323,7 +35359,12 @@
           }
         },
         "required": [
-          "transaction_hash"
+          "transaction_hash",
+          "network",
+          "token",
+          "token_amount",
+          "deposit_address",
+          "sender_address"
         ],
         "type": "object"
       },
