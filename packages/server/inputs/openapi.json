@@ -42688,6 +42688,73 @@
         ],
         "type": "string"
       },
+      "PayoutFailureLimit": {
+        "description": "The provider limit that stopped the payout. `type` is `amount` for a monetary cap or `count` for a transaction count cap.",
+        "discriminator": {
+          "mapping": {
+            "amount": "#/components/schemas/PayoutFailureLimitAmount",
+            "count": "#/components/schemas/PayoutFailureLimitCount"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PayoutFailureLimitAmount"
+          },
+          {
+            "$ref": "#/components/schemas/PayoutFailureLimitCount"
+          }
+        ]
+      },
+      "PayoutFailureLimitAmount": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Maximum payout volume allowed by the provider limit."
+          },
+          "type": {
+            "description": "Always `amount`. The provider limit is a monetary cap.",
+            "enum": [
+              "amount"
+            ],
+            "example": "amount",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "amount"
+        ],
+        "title": "Amount",
+        "type": "object"
+      },
+      "PayoutFailureLimitCount": {
+        "properties": {
+          "count": {
+            "description": "Maximum number of payouts allowed by the provider limit.",
+            "type": "integer"
+          },
+          "currency": {
+            "description": "Three-letter ISO 4217 currency code, lowercase, for the counted payouts.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Always `count`. The provider limit is a transaction count cap.",
+            "enum": [
+              "count"
+            ],
+            "example": "count",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "count",
+          "currency"
+        ],
+        "title": "Count",
+        "type": "object"
+      },
       "PayoutMethod": {
         "description": "A configured payout destination where a user receives earned funds, such as a bank account or digital wallet.",
         "properties": {
@@ -145207,6 +145274,17 @@
                                   "null"
                                 ]
                               },
+                              "limit": {
+                                "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                                "oneOf": [
+                                  {
+                                    "$ref": "#/components/schemas/PayoutFailureLimit"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "message": {
                                 "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                                 "type": [
@@ -145236,7 +145314,8 @@
                               "code",
                               "message",
                               "next_step",
-                              "funds_returned_at"
+                              "funds_returned_at",
+                              "limit"
                             ],
                             "type": [
                               "object",
@@ -145826,6 +145905,17 @@
                             "null"
                           ]
                         },
+                        "limit": {
+                          "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PayoutFailureLimit"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "message": {
                           "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                           "type": [
@@ -145855,7 +145945,8 @@
                         "code",
                         "message",
                         "next_step",
-                        "funds_returned_at"
+                        "funds_returned_at",
+                        "limit"
                       ],
                       "type": [
                         "object",
@@ -149064,6 +149155,17 @@
                             "null"
                           ]
                         },
+                        "limit": {
+                          "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PayoutFailureLimit"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "message": {
                           "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                           "type": [
@@ -149093,7 +149195,8 @@
                         "code",
                         "message",
                         "next_step",
-                        "funds_returned_at"
+                        "funds_returned_at",
+                        "limit"
                       ],
                       "type": [
                         "object",
@@ -149609,6 +149712,18 @@
                             "null"
                           ]
                         },
+                        "limit": {
+                          "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PayoutFailureLimit"
+                            },
+                            {
+                              "example": null,
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "message": {
                           "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                           "example": "Canceled by the account owner",
@@ -149639,7 +149754,8 @@
                         "code",
                         "message",
                         "next_step",
-                        "funds_returned_at"
+                        "funds_returned_at",
+                        "limit"
                       ],
                       "type": [
                         "object",
@@ -150031,6 +150147,17 @@
                             "null"
                           ]
                         },
+                        "limit": {
+                          "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PayoutFailureLimit"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "message": {
                           "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                           "type": [
@@ -150060,7 +150187,8 @@
                         "code",
                         "message",
                         "next_step",
-                        "funds_returned_at"
+                        "funds_returned_at",
+                        "limit"
                       ],
                       "type": [
                         "object",
@@ -195920,6 +196048,17 @@
                               "null"
                             ]
                           },
+                          "limit": {
+                            "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/PayoutFailureLimit"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "message": {
                             "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                             "type": [
@@ -195949,7 +196088,8 @@
                           "code",
                           "message",
                           "next_step",
-                          "funds_returned_at"
+                          "funds_returned_at",
+                          "limit"
                         ],
                         "type": [
                           "object",
@@ -196302,6 +196442,7 @@
                   "failure": {
                     "code": null,
                     "funds_returned_at": "2026-01-01T12:00:00.000Z",
+                    "limit": null,
                     "message": null,
                     "next_step": null
                   },
@@ -196460,6 +196601,17 @@
                               "null"
                             ]
                           },
+                          "limit": {
+                            "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/PayoutFailureLimit"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "message": {
                             "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                             "type": [
@@ -196489,7 +196641,8 @@
                           "code",
                           "message",
                           "next_step",
-                          "funds_returned_at"
+                          "funds_returned_at",
+                          "limit"
                         ],
                         "type": [
                           "object",
@@ -196995,6 +197148,17 @@
                               "null"
                             ]
                           },
+                          "limit": {
+                            "description": "The provider limit reached by the payout when `code` is `provider_daily_limit_reached`. `null` when the failure does not carry a limit.",
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/PayoutFailureLimit"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "message": {
                             "description": "Human-readable explanation of the failure. Callers holding `payout:destination:read` may receive text personalized to the destination. Other callers get the generic catalog message.",
                             "type": [
@@ -197024,7 +197188,8 @@
                           "code",
                           "message",
                           "next_step",
-                          "funds_returned_at"
+                          "funds_returned_at",
+                          "limit"
                         ],
                         "type": [
                           "object",
