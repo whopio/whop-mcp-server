@@ -28844,7 +28844,7 @@
           },
           "per_minute": {
             "items": {
-              "description": "Chat messages sent in each minute from `recording_started_at`, or `started_at` when the livestream was not recorded, to `ended_at`. Messages sent outside that span are left out.",
+              "description": "Chat messages sent in each minute from `recording_started_at`, or `started_at` when the livestream was not recorded, to `ended_at`, for at most the first 1440 minutes. Messages sent outside that span are left out.",
               "example": 4,
               "type": "integer"
             },
