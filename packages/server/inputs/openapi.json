@@ -175786,6 +175786,31 @@
                                   },
                                   "type": "array"
                                 },
+                                "quote": {
+                                  "description": "How likely review is to accept the answer sent for this item. Present only in the response to an Update Verification request with `quote` set to `true`.",
+                                  "properties": {
+                                    "approval_likelihood": {
+                                      "description": "How likely review is to accept the answer. `low` means review will probably refuse it.",
+                                      "enum": [
+                                        "low",
+                                        "medium",
+                                        "high"
+                                      ],
+                                      "example": "low",
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "description": "Why the answer got this likelihood, and what to change before you submit it.",
+                                      "example": "The shareholder registry has no shareholder name and no signature. Upload a registry that names each shareholder and is signed by a director.",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "approval_likelihood",
+                                    "description"
+                                  ],
+                                  "type": "object"
+                                },
                                 "requirement": {
                                   "description": "What is needed: a document name such as `bank_statement`, or a field key such as `ssn` or `identity_document`. Handle unrecognized values by `type`.",
                                   "example": "bank_statement",
@@ -177004,6 +177029,31 @@
                             },
                             "type": "array"
                           },
+                          "quote": {
+                            "description": "How likely review is to accept the answer sent for this item. Present only in the response to an Update Verification request with `quote` set to `true`.",
+                            "properties": {
+                              "approval_likelihood": {
+                                "description": "How likely review is to accept the answer. `low` means review will probably refuse it.",
+                                "enum": [
+                                  "low",
+                                  "medium",
+                                  "high"
+                                ],
+                                "example": "low",
+                                "type": "string"
+                              },
+                              "description": {
+                                "description": "Why the answer got this likelihood, and what to change before you submit it.",
+                                "example": "The shareholder registry has no shareholder name and no signature. Upload a registry that names each shareholder and is signed by a director.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "approval_likelihood",
+                              "description"
+                            ],
+                            "type": "object"
+                          },
                           "requirement": {
                             "description": "What is needed: a document name such as `bank_statement`, or a field key such as `ssn` or `identity_document`. Handle unrecognized values by `type`.",
                             "example": "bank_statement",
@@ -177591,6 +177641,31 @@
                               "type": "string"
                             },
                             "type": "array"
+                          },
+                          "quote": {
+                            "description": "How likely review is to accept the answer sent for this item. Present only in the response to an Update Verification request with `quote` set to `true`.",
+                            "properties": {
+                              "approval_likelihood": {
+                                "description": "How likely review is to accept the answer. `low` means review will probably refuse it.",
+                                "enum": [
+                                  "low",
+                                  "medium",
+                                  "high"
+                                ],
+                                "example": "low",
+                                "type": "string"
+                              },
+                              "description": {
+                                "description": "Why the answer got this likelihood, and what to change before you submit it.",
+                                "example": "The shareholder registry has no shareholder name and no signature. Upload a registry that names each shareholder and is signed by a director.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "approval_likelihood",
+                              "description"
+                            ],
+                            "type": "object"
                           },
                           "requirement": {
                             "description": "What is needed: a document name such as `bank_statement`, or a field key such as `ssn` or `identity_document`. Handle unrecognized values by `type`.",
@@ -178234,6 +178309,31 @@
                             },
                             "type": "array"
                           },
+                          "quote": {
+                            "description": "How likely review is to accept the answer sent for this item. Present only in the response to an Update Verification request with `quote` set to `true`.",
+                            "properties": {
+                              "approval_likelihood": {
+                                "description": "How likely review is to accept the answer. `low` means review will probably refuse it.",
+                                "enum": [
+                                  "low",
+                                  "medium",
+                                  "high"
+                                ],
+                                "example": "low",
+                                "type": "string"
+                              },
+                              "description": {
+                                "description": "Why the answer got this likelihood, and what to change before you submit it.",
+                                "example": "The shareholder registry has no shareholder name and no signature. Upload a registry that names each shareholder and is signed by a director.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "approval_likelihood",
+                              "description"
+                            ],
+                            "type": "object"
+                          },
                           "requirement": {
                             "description": "What is needed: a document name such as `bank_statement`, or a field key such as `ssn` or `identity_document`. Handle unrecognized values by `type`.",
                             "example": "bank_statement",
@@ -178571,6 +178671,11 @@
                       "phone": {
                         "description": "Phone number of the person, with country code.",
                         "type": "string"
+                      },
+                      "quote": {
+                        "description": "When `true`, checks the `requested_information` answers and does not submit them. Each answered item in the response gets a `quote`. Other fields in the request are ignored.",
+                        "example": true,
+                        "type": "boolean"
                       },
                       "requested_information": {
                         "description": "Answers to items in `requested_information`. Each entry pairs the item `id` with one answer payload matching its `type`.",
@@ -179036,6 +179141,11 @@
                       "place_of_incorporation": {
                         "description": "State or region where the business is incorporated. Sent to the verification provider and returned in the response; `requested_information` asks for it while it is still missing.",
                         "type": "string"
+                      },
+                      "quote": {
+                        "description": "When `true`, checks the `requested_information` answers and does not submit them. Each answered item in the response gets a `quote`. Other fields in the request are ignored.",
+                        "example": true,
+                        "type": "boolean"
                       },
                       "registration_number": {
                         "description": "Number the business was registered under in its place of incorporation, such as a state file number in the US or a Company Number in the UK. Sent to the verification provider and returned in the response; `requested_information` asks for it while it is still missing.",
@@ -179627,6 +179737,31 @@
                               "type": "string"
                             },
                             "type": "array"
+                          },
+                          "quote": {
+                            "description": "How likely review is to accept the answer sent for this item. Present only in the response to an Update Verification request with `quote` set to `true`.",
+                            "properties": {
+                              "approval_likelihood": {
+                                "description": "How likely review is to accept the answer. `low` means review will probably refuse it.",
+                                "enum": [
+                                  "low",
+                                  "medium",
+                                  "high"
+                                ],
+                                "example": "low",
+                                "type": "string"
+                              },
+                              "description": {
+                                "description": "Why the answer got this likelihood, and what to change before you submit it.",
+                                "example": "The shareholder registry has no shareholder name and no signature. Upload a registry that names each shareholder and is signed by a director.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "approval_likelihood",
+                              "description"
+                            ],
+                            "type": "object"
                           },
                           "requirement": {
                             "description": "What is needed: a document name such as `bank_statement`, or a field key such as `ssn` or `identity_document`. Handle unrecognized values by `type`.",
