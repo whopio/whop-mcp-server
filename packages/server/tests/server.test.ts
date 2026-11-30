@@ -367,6 +367,28 @@ describe("MCP contract", () => {
 		});
 	});
 
+	it("shows valid values or an example when the input is invalid", async () => {
+		const { fetch, requests } = fakeFetch();
+		const client = await connect({ fetch });
+		const result = await client.callTool({
+			name: listedName("products_create"),
+			arguments: { global_affiliate_status: "on", sendWelcomeMessage: true },
+		});
+		expect(requests).toHaveLength(0);
+		const { error } = parseResult(result) as {
+			error: { code: string; message: string; retryable: boolean };
+		};
+		expect(error.code).toBe("invalid_input");
+		expect(error.retryable).toBe(false);
+		expect(error.message).toContain('$.title is required (string, e.g. "');
+		expect(error.message).toContain(
+			'$.global_affiliate_status must be one of ["enabled", "disabled"]',
+		);
+		expect(error.message).toContain(
+			'$.sendWelcomeMessage is not a declared property (did you mean "send_welcome_message"?)',
+		);
+	});
+
 	it("names the list tool for valid ids when a by-id call is not found", async () => {
 		const { fetch } = fakeFetch(() => ({
 			status: 404,
