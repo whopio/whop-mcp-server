@@ -396,6 +396,11 @@
     "bot": true,
     "user": true
   },
+  "identity_token:create": {
+    "bot": true,
+    "user": false,
+    "app_owned": true
+  },
   "incorporation:read": {
     "bot": true,
     "user": true

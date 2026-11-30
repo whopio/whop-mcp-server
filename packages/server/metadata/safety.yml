@@ -327,6 +327,7 @@ rules:
     match:
       operations:
         - POST /access_tokens
+        - POST /access_tokens/identity
     set:
       classification: mutating
       credential: true

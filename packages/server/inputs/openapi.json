@@ -43169,6 +43169,7 @@
           "iap:read",
           "identity:read",
           "identity:write",
+          "identity_token:create",
           "incorporation:read",
           "incorporation:write",
           "invoice:basic:export",
@@ -43472,6 +43473,7 @@
           "IapRead",
           "IdentityRead",
           "IdentityWrite",
+          "IdentityTokenCreate",
           "IncorporationRead",
           "IncorporationWrite",
           "InvoiceBasicExport",
@@ -57421,6 +57423,105 @@
         ],
         "x-group-title": "Developer"
       }
+    },
+    "/access_tokens/identity": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Creates a short-lived OIDC identity token for the app, account, or user that owns your API key. Send it to a service outside Whop to prove who is calling, with no shared secret. The `runtime` claim says where your code runs. It is `whop` when your app's server on Whop hosting created the token, and `external` for an API key used anywhere else. A `whop` token also has `env`, which is `production` for the live build and `preview` for any other build, and `app_build_id`, the build that runs. The `sub` claim joins these as `key:value` segments, from the runtime to the environment. An app on Whop hosting gets `runtime:whop:account:biz_xxxxxxxxxxxxx:app:app_xxxxxxxxxxxxx:env:production`. The same app's API key used anywhere else gets `runtime:external:account:biz_xxxxxxxxxxxxx:app:app_xxxxxxxxxxxxx`. An account API key gets `runtime:external:account:biz_xxxxxxxxxxxxx`, and a user API key gets `runtime:external:user:user_xxxxxxxxxxxxx`. A service that matches a subject by prefix must end the prefix on a full segment and its `:`. The `account_id`, `app_id` and `user_id` claims carry the same IDs one by one. The `typ` claim is always `identity`, which no other Whop token carries. The `api_key_id` claim is the API key that created the token. The `iss` claim is `https://api.whop.com`, and the service finds the signing keys through `https://api.whop.com/.well-known/openid-configuration`. Your app's server on Whop hosting can call this endpoint with no key of its own. A session, an OAuth token, or a token created from an API key cannot create an identity token.",
+        "operationId": "createIdentityToken",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "audience": {
+                    "description": "The service that verifies the token, as that service names itself. It becomes the `aud` claim. The service must reject a token with another audience. It must be a URL or a hostname, such as `https://database.example.com` or `sts.amazonaws.com`.",
+                    "example": "https://database.example.com",
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "audience"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expires_at": {
+                      "description": "When the identity token expires, as an ISO 8601 timestamp.",
+                      "example": "2026-01-01T12:00:00.000Z",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "The identity token, a signed JWT. Send it to the service named in `audience`.",
+                      "example": "eyJhbGciOiJIUzI1NiJ9.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "expires_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "an identity token was created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "the audience is missing, too long, or not a URL or a hostname"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "the request has no valid credential"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the credential cannot create an identity token"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "identity_token:create"
+            ]
+          }
+        ],
+        "summary": "Create Identity Token",
+        "tags": [
+          "Identity Tokens"
+        ],
+        "x-whop-credentials": [
+          "account_api_key",
+          "app_api_key",
+          "user_api_key"
+        ]
+      },
+      "x-whop-surface": "native"
     },
     "/account_links": {
       "post": {
@@ -75574,7 +75675,7 @@
         }
       ],
       "post": {
-        "description": "Creates an API key for an account, an app, or your own user. A user API key acts as you and can only grant `ad_campaign:basic:read`, `ad_campaign:update`, `ad_pixel:manage`, `member:journey:read`. The response is the only place the full `secret_key` is returned — store it immediately. Requires a user session; API keys cannot manage API keys.",
+        "description": "Creates an API key for an account, an app, or your own user. A user API key acts as you and can only grant `ad_campaign:basic:read`, `ad_campaign:update`, `ad_pixel:manage`, `identity_token:create`, `member:journey:read`. The response is the only place the full `secret_key` is returned, so store it immediately. This endpoint requires a user session. API keys cannot manage API keys.",
         "operationId": "createApiKey",
         "parameters": [
           {
@@ -182421,6 +182522,11 @@
       "x-whop-summary": "Programmatic credentials for an account or app."
     },
     {
+      "description": "An Identity Token is a short-lived OIDC token that Whop signs for the app, account, or user that owns your API key. A service outside Whop verifies it against Whop's public keys, so you need no shared secret with that service.\n\nUse the Identity Tokens API to [create an identity token](/api-reference/identity-tokens/create-identity-token) for one audience. The service finds the signing keys through the discovery document at `https://api.whop.com/.well-known/openid-configuration`.\n",
+      "name": "Identity Tokens",
+      "x-whop-summary": "Signed proof of who you are, for services outside Whop."
+    },
+    {
       "description": "A Webhook is an endpoint on your server that Whop sends signed HTTP POST requests to when events happen, such as a payment succeeding or a membership going active. A webhook is attached to an account or an app and subscribes to the events you choose.\n\nUse the Webhooks API to create and update endpoints, send a test event, inspect the delivery log, and replay deliveries your server missed. See [Webhooks & Events](/developer/guides/webhooks) for verifying signatures and handling retries.\n",
       "name": "Webhooks",
       "x-whop-summary": "Event notifications pushed to your server as things happen."
@@ -203497,6 +203603,7 @@
       "name": "Developer",
       "tags": [
         "API Keys",
+        "Identity Tokens",
         "Webhooks",
         "Permissions",
         "Api Logs",
