@@ -21721,6 +21721,11 @@
             "nullable": true,
             "type": "object"
           },
+          "sample_size": {
+            "description": "How many entered the measure on this arm, such as the visitors shown this version for a funnel. `null` when the measure has no such count.",
+            "nullable": true,
+            "type": "integer"
+          },
           "statistically_significant": {
             "description": "Whether `lift_confidence_interval` excludes zero, so the lift is unlikely to be noise. `false` while the interval is unknown. `null` on the control.",
             "nullable": true,
