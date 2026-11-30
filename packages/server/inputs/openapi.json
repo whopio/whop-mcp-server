@@ -32946,7 +32946,7 @@
             "description": "Business receiving the request, when one is assigned.",
             "oneOf": [
               {
-                "$ref": "#/components/schemas/AccountSummary"
+                "$ref": "#/components/schemas/StorefrontAccount"
               },
               {
                 "type": "null"
