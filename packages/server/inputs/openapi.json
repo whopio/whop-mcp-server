@@ -13387,6 +13387,17 @@
       },
       "Channel": {
         "properties": {
+          "account": {
+            "description": "Account that owns the channel. `null` when the channel has no account or was removed from your channel list.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChannelAccount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "account_id": {
             "example": "biz_xxxxxxxxxxxxxx",
             "type": [
@@ -13509,6 +13520,7 @@
           "icon",
           "notifications_enabled",
           "account_id",
+          "account",
           "experience_id",
           "created_at",
           "updated_at",
@@ -13521,10 +13533,49 @@
         ],
         "type": "object"
       },
+      "ChannelAccount": {
+        "properties": {
+          "id": {
+            "description": "Account ID, prefixed `biz_`.",
+            "example": "biz_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "logo_url": {
+            "description": "Account logo image URL. `null` when the account has not set one.",
+            "example": "https://whop-assets-example.s3.amazonaws.com/uploads/image/2026-01-01/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "description": "Account display name.",
+            "example": "Shine Time Auto Detailing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "logo_url"
+        ],
+        "type": "object"
+      },
       "ChannelListItem": {
         "properties": {
+          "account": {
+            "description": "Account that owns the channel. `null` when the channel has no account or was removed from your channel list.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChannelAccount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "account_id": {
-            "example": null,
+            "example": "biz_xxxxxxxxxxxxxx",
             "type": [
               "string",
               "null"
@@ -13544,7 +13595,7 @@
             ]
           },
           "experience_id": {
-            "example": null,
+            "example": "exp_xxxxxxxxxxxxxx",
             "type": [
               "string",
               "null"
@@ -13563,7 +13614,7 @@
           },
           "id": {
             "description": "Existing public channel ID, preserved across REST and chat clients.",
-            "example": "feed_xxxxxxxxxxxxxxxxxxxxxx",
+            "example": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "type": "string"
           },
           "kind": {
@@ -13572,7 +13623,7 @@
               "community",
               "support"
             ],
-            "example": "private",
+            "example": "community",
             "type": "string"
           },
           "last_message": {
@@ -13629,7 +13680,7 @@
             ]
           },
           "name": {
-            "example": null,
+            "example": "Name1",
             "type": [
               "string",
               "null"
@@ -13668,6 +13719,7 @@
           "icon",
           "notifications_enabled",
           "account_id",
+          "account",
           "experience_id",
           "created_at",
           "updated_at",
@@ -13797,10 +13849,12 @@
         "properties": {
           "ban_media": {
             "description": "Prevent members from posting media.",
+            "example": false,
             "type": "boolean"
           },
           "ban_urls": {
             "description": "Prevent members from posting links.",
+            "example": false,
             "type": "boolean"
           },
           "banned_words": {
@@ -13815,6 +13869,7 @@
           },
           "user_posts_cooldown_seconds": {
             "description": "Seconds a member must wait between messages. `0` or `null` turns the cooldown off.",
+            "example": null,
             "type": [
               "integer",
               "null"
