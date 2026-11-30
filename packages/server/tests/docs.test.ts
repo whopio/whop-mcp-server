@@ -244,16 +244,18 @@ describe("docs upstream", () => {
 		expect(String(error)).toContain("Retry after 30 seconds");
 	});
 
-	it.each([302, 500, 503])(
-		"rejects an unsuccessful status (%s)",
-		async (status) => {
-			const fetch = vi.fn(async () => new Response("failure", { status }));
-			await expect(search(fetch).call({ query: "x" })).rejects.toMatchObject({
-				code: "upstream_error",
-				status,
-			});
-		},
-	);
+	it.each([
+		[302, false],
+		[500, true],
+		[503, true],
+	])("rejects an unsuccessful status (%s)", async (status, retryable) => {
+		const fetch = vi.fn(async () => new Response("failure", { status }));
+		await expect(search(fetch).call({ query: "x" })).rejects.toMatchObject({
+			code: "upstream_error",
+			status,
+			retryable,
+		});
+	});
 
 	it("surfaces an upstream tool error without leaking credentials", async () => {
 		const fetch = vi.fn(async () =>
@@ -376,6 +378,7 @@ describe("docs upstream", () => {
 		controller.abort(stopped);
 		await expect(pending).rejects.toMatchObject({
 			code: "upstream_error",
+			retryable: false,
 			details: { cause: "Error" },
 		});
 	});
@@ -391,6 +394,7 @@ describe("docs upstream", () => {
 		);
 		await expect(search(hang, 5).call({ query: "x" })).rejects.toMatchObject({
 			code: "timeout",
+			retryable: true,
 		});
 
 		const fail = vi.fn(async () => {
@@ -398,6 +402,7 @@ describe("docs upstream", () => {
 		});
 		await expect(search(fail).call({ query: "x" })).rejects.toMatchObject({
 			code: "upstream_error",
+			retryable: true,
 			details: { cause: "TypeError" },
 		});
 	});

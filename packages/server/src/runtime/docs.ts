@@ -193,12 +193,19 @@ async function callDocsMcp(
 			throw new WhopMcpError(
 				"timeout",
 				`Whop docs did not respond within ${timeoutMs}ms. Try again shortly.`,
+				{ retryable: true },
 			);
 		}
+		const canceled = Boolean(signal?.aborted);
 		throw new WhopMcpError(
 			"upstream_error",
-			"Whop docs are unreachable right now. Try again shortly.",
-			{ details: { cause: error instanceof Error ? error.name : "unknown" } },
+			canceled
+				? "Whop docs request was canceled."
+				: "Whop docs are unreachable right now. Try again shortly.",
+			{
+				details: { cause: error instanceof Error ? error.name : "unknown" },
+				retryable: !canceled,
+			},
 		);
 	}
 
@@ -215,10 +222,11 @@ async function callDocsMcp(
 		);
 	}
 	if (!response.ok) {
+		const retryable = response.status >= 500;
 		throw new WhopMcpError(
 			"upstream_error",
-			`Whop docs request failed with status ${response.status}.`,
-			{ status: response.status },
+			`Whop docs request failed with status ${response.status}.${retryable ? " Try again shortly." : ""}`,
+			{ status: response.status, retryable },
 		);
 	}
 

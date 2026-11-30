@@ -44,18 +44,39 @@ export class WhopMcpError extends Error {
 		this.retryable = options.retryable ?? false;
 	}
 
-	toResult(): Record<string, unknown> {
+	toResult() {
 		return {
 			error: {
 				code: this.code,
 				message: this.message,
+				retryable: this.retryable,
 				...(this.status !== undefined ? { status: this.status } : {}),
-				...(this.retryable ? { retryable: true } : {}),
 				...(this.requestId ? { request_id: this.requestId } : {}),
 				...(this.details !== undefined ? { details: this.details } : {}),
 			},
 		};
 	}
+}
+
+const WRITE_OUTCOME_UNKNOWN =
+	"The write may have completed; check with a read tool before retrying.";
+
+const withNote = (message: string, note: string) =>
+	/[.!?]$/.test(message.trimEnd())
+		? `${message.trimEnd()} ${note}`
+		: `${message.trimEnd()}. ${note}`;
+
+export function ambiguousUpstreamError(
+	code: "timeout" | "upstream_error" | "upstream_unavailable",
+	message: string,
+	readOnly: boolean,
+	options?: { status?: number; requestId?: string; details?: unknown },
+): WhopMcpError {
+	return new WhopMcpError(
+		code,
+		readOnly ? message : withNote(message, WRITE_OUTCOME_UNKNOWN),
+		{ ...options, retryable: readOnly },
+	);
 }
 
 const BEARER_PATTERN = /Bearer\s+[A-Za-z0-9._~+/=-]+/g;
@@ -78,6 +99,7 @@ export function normalizeUpstreamError(
 	status: number,
 	body: unknown,
 	requestId: string | undefined,
+	options: { readOnly?: boolean; retryAfter?: string | null } = {},
 ): WhopMcpError {
 	let message = `Whop API request failed with status ${status}`;
 	let details: Record<string, unknown> | undefined;
@@ -98,12 +120,32 @@ export function normalizeUpstreamError(
 
 	const code = upstreamErrorCode(status);
 
-	return new WhopMcpError(code, message, {
-		status,
-		requestId,
-		details,
-		retryable: code === "rate_limited" || code === "upstream_unavailable",
-	});
+	if (code === "upstream_unavailable") {
+		return ambiguousUpstreamError(code, message, options.readOnly ?? false, {
+			status,
+			requestId,
+			details,
+		});
+	}
+
+	const rawRetryAfter =
+		code === "rate_limited" ? options.retryAfter?.trim() : undefined;
+	const retryAfter = rawRetryAfter ? redactText(rawRetryAfter) : undefined;
+	return new WhopMcpError(
+		code,
+		retryAfter
+			? withNote(
+					message,
+					`Retry after ${/^\d+$/.test(retryAfter) ? `${retryAfter}s` : retryAfter}.`,
+				)
+			: message,
+		{
+			status,
+			requestId,
+			details: retryAfter ? { ...details, retry_after: retryAfter } : details,
+			retryable: code === "rate_limited",
+		},
+	);
 }
 
 /** Maps an upstream HTTP status to a stable code agents can branch on. */
@@ -142,9 +184,10 @@ export function withNotFoundHint(
 		...(list.inputSchema.required ?? []),
 	];
 	const hint = `Find valid ids with ${list.toolName}${needs.length ? ` (needs ${needs.join(", ")})` : ""}.`;
-	return new WhopMcpError("not_found", `${error.message} ${hint}`, {
+	return new WhopMcpError("not_found", withNote(error.message, hint), {
 		status: error.status,
 		requestId: error.requestId,
 		details: error.details,
+		retryable: error.retryable,
 	});
 }

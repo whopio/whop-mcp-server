@@ -36,7 +36,11 @@ import {
 import type { McpRequestContext } from "./mcp-context.ts";
 import { docsTools } from "./docs.ts";
 import { feedbackTools } from "./feedback.ts";
-import { type OperationCall, operationTools } from "./operation-tools.ts";
+import {
+	type OperationCall,
+	operationTools,
+	SEARCH_OPERATIONS_TOOL,
+} from "./operation-tools.ts";
 import { getPrompt, listedPrompts } from "./prompts.ts";
 import { listedResources, readResource } from "./resources.ts";
 import {
@@ -301,12 +305,10 @@ function errorContentFor(
 	content: { type: "text"; text: string }[];
 	isError: boolean;
 } {
-	const result = error.toResult() as { error: Record<string, unknown> };
+	const result = error.toResult();
 	// OpenAI's response rule names request IDs. The audit event keeps this one.
 	if (surface === "chatgpt") delete result.error.request_id;
-	if (typeof result.error.message === "string") {
-		result.error.message = naming.inText(result.error.message);
-	}
+	result.error.message = naming.inText(result.error.message);
 	return {
 		content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
 		isError: true,
@@ -536,7 +538,7 @@ export function createWhopMcpServer(
 		return errorContent(
 			new WhopMcpError(
 				"tool_not_found",
-				`Unknown tool "${name}" for this connection's profile and scopes.`,
+				`Unknown tool "${name}" for this connection's profile and scopes.${compact ? ` Find available operations with ${SEARCH_OPERATIONS_TOOL}.` : ""}`,
 			),
 		);
 	});

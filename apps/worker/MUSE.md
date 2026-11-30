@@ -206,7 +206,7 @@ a completed purchase on the test account.
 ## Status and errors
 
 Failed calls return `isError: true` with a JSON body of
-`{ "error": { "code", "message" } }`.
+`{ "error": { "code", "message", "retryable" } }`.
 
 | Code | Meaning | What to do |
 |---|---|---|
@@ -217,9 +217,9 @@ Failed calls return `isError: true` with a JSON body of
 | `not_found` | No record has that id (404); the message names the list tool | Find the id with it |
 | `conflict` | The record's state blocks this call (409) | Read it back, then retry |
 | `rate_limited` | Too many calls (429); `retryable` is true | Wait, then retry |
-| `upstream_unavailable` | The Whop API failed (5xx); `retryable` is true | Retry later |
+| `upstream_unavailable` | The Whop API failed (5xx); `retryable` is true for reads | Retry a read later; verify before retrying a write |
 | `upstream_error` | The Whop API refused the call another way; `status` holds the HTTP status | Follow the message |
-| `timeout` | The Whop API did not answer in time | Check the result before retrying a write |
+| `timeout` | The Whop API did not answer in time; `retryable` is true for reads | Retry a read; check the result before retrying a write |
 
 Before retrying a write whose result is unclear, such as after a `timeout`,
 read the record back: list the product, price, membership,

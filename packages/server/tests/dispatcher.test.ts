@@ -717,10 +717,30 @@ describe("dispatcher", () => {
 				.dispatch(op, {}, principal)
 				.catch((e: WhopMcpError) => e);
 			expect(error).toMatchObject({ code, status, message: "Nope" });
-			expect((error as WhopMcpError).toResult()).toMatchObject({
-				error: retryable ? { retryable: true } : {},
-			});
+			expect((error as WhopMcpError).toResult().error.retryable).toBe(
+				retryable,
+			);
 		}
+	});
+
+	it("surfaces Retry-After on 429 even for writes", async () => {
+		const { fetch } = fakeFetch(() => ({
+			status: 429,
+			headers: { "retry-after": "30" },
+			body: { error: { message: "Too many requests" } },
+		}));
+		await expect(
+			makeDispatcher(fetch).dispatch(
+				findOperation(registry, "products_update"),
+				{ id: "prod_abc123", title: "New title" },
+				principal,
+			),
+		).rejects.toMatchObject({
+			code: "rate_limited",
+			retryable: true,
+			message: "Too many requests. Retry after 30s.",
+			details: { message: "Too many requests", retry_after: "30" },
+		});
 	});
 
 	it("rejects id me for a user credential before calling Whop", async () => {
@@ -748,7 +768,7 @@ describe("dispatcher", () => {
 		expect(hinted.code).toBe("not_found");
 		expect(hinted.status).toBe(404);
 		expect(hinted.message).toBe(
-			"Ad campaign not found Find valid ids with ad-campaigns_list (needs account_id).",
+			"Ad campaign not found. Find valid ids with ad-campaigns_list (needs account_id).",
 		);
 		const list = findOperation(registry, "ad-campaigns_list");
 		expect(withNotFoundHint(notFound, list, registry.operations)).toBe(
@@ -762,20 +782,65 @@ describe("dispatcher", () => {
 		).toContain("affiliates_list-overrides");
 	});
 
-	it("times out slow upstream requests", async () => {
-		const slowFetch = ((
-			_input: Parameters<typeof fetch>[0],
-			init?: RequestInit,
-		) =>
-			new Promise<Response>((_resolve, reject) => {
-				init?.signal?.addEventListener("abort", () =>
-					reject(new DOMException("aborted", "AbortError")),
-				);
-			})) as typeof fetch;
-		const op = findOperation(registry, "products_list");
-		await expect(
-			makeDispatcher(slowFetch, { timeoutMs: 20 }).dispatch(op, {}, principal),
-		).rejects.toMatchObject({ code: "timeout" });
+	it("bases retry safety on readOnlyHint across timeouts, network errors, body drops, and 5xx", async () => {
+		const modes: [typeof fetch, string][] = [
+			[
+				((_input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+					new Promise<Response>((_resolve, reject) => {
+						init?.signal?.addEventListener("abort", () =>
+							reject(new DOMException("aborted", "AbortError")),
+						);
+					})) as typeof fetch,
+				"timeout",
+			],
+			[
+				(async () => {
+					throw new TypeError("fetch failed");
+				}) as unknown as typeof fetch,
+				"upstream_error",
+			],
+			[
+				(async () =>
+					({
+						status: 200,
+						ok: true,
+						headers: new Headers(),
+						text: async () => {
+							throw new TypeError("stream failed");
+						},
+					}) as unknown as Response) as typeof fetch,
+				"upstream_error",
+			],
+			[
+				fakeFetch(() => ({
+					status: 504,
+					body: { error: { message: "Gateway timeout" } },
+				})).fetch,
+				"upstream_unavailable",
+			],
+		];
+		const calls: [string, Record<string, unknown>, boolean][] = [
+			["shipments_lookup", { email: "buyer@example.com" }, true],
+			["products_update", { id: "prod_abc123", title: "New title" }, false],
+		];
+
+		for (const [fetchImpl, code] of modes) {
+			for (const [opName, args, readOnly] of calls) {
+				await expect(
+					makeDispatcher(fetchImpl, { timeoutMs: 20 }).dispatch(
+						findOperation(registry, opName),
+						args,
+						principal,
+					),
+				).rejects.toMatchObject({
+					code,
+					retryable: readOnly,
+					...(readOnly
+						? {}
+						: { message: expect.stringContaining("may have completed") }),
+				});
+			}
+		}
 	});
 
 	it("rejects oversized responses", async () => {

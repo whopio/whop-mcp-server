@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 import type { PrincipalContext } from "../src/policy/types.ts";
 import { InMemoryAuditSink } from "../src/safety/audit.ts";
 import { WhopMcpError } from "../src/runtime/errors.ts";
-import { createWhopMcpServer } from "../src/runtime/server.ts";
+import {
+	createWhopMcpServer,
+	type ToolListing,
+} from "../src/runtime/server.ts";
 import {
 	CLAUDE_DIRECTORY_EXCLUSIONS,
 	type SurfaceName,
@@ -64,12 +67,14 @@ async function connect(
 		beforeCall?: Parameters<typeof createWhopMcpServer>[0]["beforeCall"];
 		includeIntent?: boolean;
 		surface?: SurfaceName;
+		toolListing?: ToolListing;
 		chatGptCompat?: boolean;
 	} = {},
 ) {
 	const { server } = createWhopMcpServer({
 		registry,
 		surface: options.surface,
+		toolListing: options.toolListing,
 		chatGptCompat: options.chatGptCompat,
 		credentialAdapter: staticCredential(),
 		principal: options.principal ?? principalFixture(),
@@ -336,14 +341,49 @@ describe("MCP contract", () => {
 	);
 
 	it("returns a structured error for unknown tools", async () => {
-		const client = await connect();
-		const result = await client.callTool({
+		const full = await (
+			await connect()
+		).callTool({
 			name: "not_a_tool",
 			arguments: {},
 		});
-		expect(result.isError).toBe(true);
+		expect(full.isError).toBe(true);
+		expect(parseResult(full)).toMatchObject({
+			error: { code: "tool_not_found", retryable: false },
+		});
+		expect(
+			(parseResult(full).error as { message: string }).message,
+		).not.toContain("search_operations");
+
+		const compact = await (
+			await connect({ toolListing: "compact" })
+		).callTool({ name: "not_a_tool", arguments: {} });
+		expect(parseResult(compact)).toMatchObject({
+			error: {
+				code: "tool_not_found",
+				retryable: false,
+				message: expect.stringContaining("search_operations"),
+			},
+		});
+	});
+
+	it("names the list tool for valid ids when a by-id call is not found", async () => {
+		const { fetch } = fakeFetch(() => ({
+			status: 404,
+			body: { error: { message: "Product not found" } },
+		}));
+		const result = await (
+			await connect({ fetch })
+		).callTool({
+			name: listedName("products_get"),
+			arguments: { id: "prod_missing123" },
+		});
 		expect(parseResult(result)).toMatchObject({
-			error: { code: "tool_not_found" },
+			error: {
+				code: "not_found",
+				message: `Product not found. Find valid ids with ${listedName("products_list")}.`,
+				retryable: false,
+			},
 		});
 	});
 

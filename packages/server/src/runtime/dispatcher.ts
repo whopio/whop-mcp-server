@@ -2,7 +2,11 @@ import type { OperationDef } from "../registry/types.ts";
 import type { CredentialAdapter, PrincipalContext } from "../policy/types.ts";
 import { enforceAccountBinding } from "../policy/account-binding.ts";
 import { operationVisibleToPrincipal } from "../policy/visibility.ts";
-import { normalizeUpstreamError, WhopMcpError } from "./errors.ts";
+import {
+	ambiguousUpstreamError,
+	normalizeUpstreamError,
+	WhopMcpError,
+} from "./errors.ts";
 import {
 	encodeMcpRequestContext,
 	MCP_CONTEXT_HEADER,
@@ -209,6 +213,7 @@ export class Dispatcher {
 		} = await this.send(
 			operationSnapshot.toolName,
 			registered.request,
+			operationSnapshot.annotations.readOnlyHint,
 			overrides,
 		);
 
@@ -261,6 +266,7 @@ export class Dispatcher {
 				body,
 				idempotencyKey,
 			},
+			false,
 			overrides,
 		);
 	}
@@ -268,6 +274,7 @@ export class Dispatcher {
 	private async send(
 		toolName: string,
 		request: Omit<PreparedDispatch, "args">,
+		readOnly: boolean,
 		overrides: Omit<DispatchOverrides, "idempotencyKey">,
 	): Promise<{ status: number; requestId?: string; body: unknown }> {
 		const { url, body, idempotencyKey } = request;
@@ -311,14 +318,16 @@ export class Dispatcher {
 		} catch (cause) {
 			clearTimeout(timeout);
 			if (controller.signal.aborted) {
-				throw new WhopMcpError(
+				throw ambiguousUpstreamError(
 					"timeout",
 					`${toolName} timed out after ${this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS}ms.`,
+					readOnly,
 				);
 			}
-			throw new WhopMcpError(
+			throw ambiguousUpstreamError(
 				"upstream_error",
 				`Could not reach the Whop API: ${cause instanceof Error ? cause.message : "unknown error"}`,
+				readOnly,
 			);
 		}
 
@@ -343,15 +352,17 @@ export class Dispatcher {
 			text = await response.text();
 		} catch (cause) {
 			if (controller.signal.aborted) {
-				throw new WhopMcpError(
+				throw ambiguousUpstreamError(
 					"timeout",
 					`${toolName} timed out after ${this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS}ms while reading the response.`,
+					readOnly,
 					{ status: response.status, requestId },
 				);
 			}
-			throw new WhopMcpError(
+			throw ambiguousUpstreamError(
 				"upstream_error",
 				`Failed reading the Whop API response: ${cause instanceof Error ? cause.message : "unknown error"}`,
+				readOnly,
 				{ status: response.status, requestId },
 			);
 		} finally {
@@ -376,7 +387,10 @@ export class Dispatcher {
 		}
 
 		if (!response.ok) {
-			throw normalizeUpstreamError(response.status, parsed, requestId);
+			throw normalizeUpstreamError(response.status, parsed, requestId, {
+				readOnly,
+				retryAfter: response.headers.get("retry-after"),
+			});
 		}
 
 		return { status: response.status, requestId, body: parsed };
