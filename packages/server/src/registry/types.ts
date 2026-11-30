@@ -145,4 +145,6 @@ export interface RegistryManifest {
 	};
 	operations: OperationDef[];
 	exclusions: ExclusionDef[];
+	/** Id prefix (prod, mem) -> toolName of the list operation that returns ids of that kind. */
+	idLists: Record<string, string>;
 }

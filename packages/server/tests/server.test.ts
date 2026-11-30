@@ -409,6 +409,80 @@ describe("MCP contract", () => {
 		});
 	});
 
+	it("names where a wrong kind of id came from when a call is not found", async () => {
+		const { fetch } = fakeFetch(() => ({
+			status: 404,
+			body: { error: { message: "Product not found" } },
+		}));
+		const client = await connect({ fetch });
+		const result = await client.callTool({
+			name: listedName("products_get"),
+			arguments: { id: "mem_abc123" },
+		});
+		expect(parseResult(result)).toMatchObject({
+			error: {
+				code: "not_found",
+				retryable: false,
+				message: `Product not found. id "mem_abc123" is a mem_ id, which comes from ${listedName("memberships_list")}, not ${listedName("products_list")}. Find valid ids with ${listedName("products_list")}.`,
+			},
+		});
+	});
+
+	it("ignores an idempotency key that looks like an id when a call is not found", async () => {
+		const { fetch } = fakeFetch(() => ({
+			status: 404,
+			body: { error: { message: "Payment not found" } },
+		}));
+		const client = await connect({ fetch });
+		const result = await client.callTool({
+			name: "payments_refund",
+			arguments: { id: "pay_missing1", idempotency_key: "pay_retry_1" },
+		});
+		expect(parseResult(result)).toMatchObject({
+			error: {
+				code: "not_found",
+				message: `Payment not found. Find valid ids with ${listedName("payments_list")}.`,
+			},
+		});
+	});
+
+	it("hints a mistyped account_id on a connection not bound to an account", async () => {
+		const { fetch } = fakeFetch(() => ({
+			status: 404,
+			body: { error: { message: "Account not found" } },
+		}));
+		const unbound = await connect({
+			fetch,
+			principal: principalFixture({ accountId: null }),
+		});
+		const args = { account_id: "biz_typo1", product_id: "prod_abc123" };
+		expect(
+			parseResult(
+				await unbound.callTool({
+					name: listedName("variants_create"),
+					arguments: args,
+				}),
+			),
+		).toMatchObject({
+			error: {
+				message: `Account not found. Check the ids you passed. Find valid biz_ ids with ${listedName("accounts_list")}, prod_ ids with ${listedName("products_list")}.`,
+			},
+		});
+		const bound = await connect({ fetch });
+		expect(
+			parseResult(
+				await bound.callTool({
+					name: listedName("variants_create"),
+					arguments: { product_id: "prod_abc123" },
+				}),
+			),
+		).toMatchObject({
+			error: {
+				message: `Account not found. Check the ids you passed. Find valid prod_ ids with ${listedName("products_list")}.`,
+			},
+		});
+	});
+
 	it("records the upstream status when a call fails", async () => {
 		const { fetch } = fakeFetch(() => ({
 			status: 403,

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Dispatcher } from "../src/runtime/dispatcher.ts";
 import type { OperationDef } from "../src/registry/types.ts";
-import { WhopMcpError, withNotFoundHint } from "../src/runtime/errors.ts";
+import {
+	type NotFoundHintContext,
+	WhopMcpError,
+	withNotFoundHint,
+} from "../src/runtime/errors.ts";
 import {
 	buildRealRegistry,
 	fakeFetch,
@@ -11,6 +15,10 @@ import {
 } from "./helpers.ts";
 
 const registry = buildRealRegistry();
+
+function hintContext(args: Record<string, unknown> = {}): NotFoundHintContext {
+	return { operations: registry.operations, idLists: registry.idLists, args };
+}
 const principal = principalFixture();
 
 const objectQueryOperation: OperationDef = {
@@ -764,22 +772,205 @@ describe("dispatcher", () => {
 			status: 404,
 		});
 		const get = findOperation(registry, "ad-campaigns_get");
-		const hinted = withNotFoundHint(notFound, get, registry.operations);
+		const hinted = withNotFoundHint(notFound, get, hintContext());
 		expect(hinted.code).toBe("not_found");
 		expect(hinted.status).toBe(404);
 		expect(hinted.message).toBe(
 			"Ad campaign not found. Find valid ids with ad-campaigns_list (needs account_id).",
 		);
 		const list = findOperation(registry, "ad-campaigns_list");
-		expect(withNotFoundHint(notFound, list, registry.operations)).toBe(
+		expect(withNotFoundHint(notFound, list, hintContext())).toBe(notFound);
+		const other = new WhopMcpError("conflict", "x");
+		expect(withNotFoundHint(other, get, hintContext())).toBe(other);
+		const nested = findOperation(registry, "affiliates_overrides");
+		expect(withNotFoundHint(notFound, nested, hintContext()).message).toContain(
+			"affiliates_list-overrides",
+		);
+	});
+
+	it("maps id prefixes to the list tool that returns them at build time", () => {
+		const { idLists } = registry;
+		// From inputs like product_id: "prod_xxx".
+		expect(idLists.prod).toBe("products_list");
+		expect(idLists.mem).toBe("memberships_list");
+		expect(idLists.pay).toBe("payments_list");
+		expect(idLists.biz).toBe("accounts_list");
+		// From a by-id parameter described as "prefixed `adpx_`".
+		expect(idLists.adpx).toBe("ad-pixels_list");
+		// Every prefix a description names, not only the first: payouts_get
+		// takes `wdrl_` or `cofr_`.
+		expect(idLists.wdrl).toBe("payouts_list");
+		expect(idLists.cofr).toBe("payouts_list");
+		expect(idLists.zzz).toBeUndefined();
+		// GET /files requires file_ids, so it cannot be where file_ ids come from.
+		expect(
+			findOperation(registry, "files_list").inputSchema.required,
+		).toContain("file_ids");
+		expect(Object.values(idLists)).not.toContain("files_list");
+		// Only tools that list records are named, never a check or a report.
+		for (const toolName of Object.values(idLists)) {
+			expect(findOperation(registry, toolName).verbName).toMatch(/^list_/);
+		}
+	});
+
+	it("only names list tools that this connection can call", () => {
+		const notFound = new WhopMcpError("not_found", "Product not found", {
+			status: 404,
+		});
+		const create = findOperation(registry, "variants_create");
+		const args = { product_id: "prod_missing1" };
+		expect(
+			withNotFoundHint(notFound, create, {
+				...hintContext(args),
+				operations: registry.operations.filter(
+					(op) => op.toolName !== "products_list",
+				),
+			}),
+		).toBe(notFound);
+	});
+
+	it("says which tool a wrong kind of id came from on a by-id 404", () => {
+		const notFound = new WhopMcpError("not_found", "Product not found", {
+			status: 404,
+		});
+		const get = findOperation(registry, "products_get");
+		expect(
+			withNotFoundHint(notFound, get, hintContext({ id: "mem_abc123" }))
+				.message,
+		).toBe(
+			'Product not found. id "mem_abc123" is a mem_ id, which comes from memberships_list, not products_list. Find valid ids with products_list.',
+		);
+		expect(
+			withNotFoundHint(notFound, get, hintContext({ id: "prod_abc123" }))
+				.message,
+		).toBe("Product not found. Find valid ids with products_list.");
+	});
+
+	it("names the list tool for each id passed to a 404 that is not by id", () => {
+		const notFound = new WhopMcpError("not_found", "Product not found", {
+			status: 404,
+		});
+		const create = findOperation(registry, "variants_create");
+		expect(
+			withNotFoundHint(notFound, create, {
+				...hintContext({
+					account_id: "biz_boundAccount",
+					product_id: "prod_missing1",
+					title: "Monthly",
+				}),
+				accountBound: true,
+			}).message,
+		).toBe(
+			"Product not found. Check the ids you passed. Find valid prod_ ids with products_list.",
+		);
+		const list = findOperation(registry, "payments_list");
+		expect(
+			withNotFoundHint(
+				notFound,
+				list,
+				hintContext({
+					product_ids: ["prod_a1", "prod_b2"],
+					membership_id: "mem_c3",
+				}),
+			).message,
+		).toBe(
+			"Product not found. Check the ids you passed. Find valid prod_ ids with products_list, mem_ ids with memberships_list.",
+		);
+		// Ids nested in objects and arrays of objects count too.
+		expect(
+			withNotFoundHint(
+				notFound,
+				create,
+				hintContext({ plan: { lines: [{ product_id: "prod_missing1" }] } }),
+			).message,
+		).toBe(
+			"Product not found. Check the ids you passed. Find valid prod_ ids with products_list.",
+		);
+		// A nested call names its parent list and the list for a body id.
+		const nested = registry.operations.find(
+			(op) => op.method === "post" && op.path === "/affiliates/{id}/overrides",
+		);
+		if (!nested) throw new Error("expected POST /affiliates/{id}/overrides");
+		expect(
+			withNotFoundHint(
+				notFound,
+				nested,
+				hintContext({ id: "aff_abc123", product_id: "prod_missing1" }),
+			).message,
+		).toBe(
+			"Product not found. Find valid ids with affiliates_list (needs account_id). Check the ids you passed. Find valid prod_ ids with products_list.",
+		);
+		// Nothing to point at keeps the generic step.
+		expect(withNotFoundHint(notFound, list, hintContext({ first: 10 }))).toBe(
 			notFound,
 		);
-		const other = new WhopMcpError("conflict", "x");
-		expect(withNotFoundHint(other, get, registry.operations)).toBe(other);
-		const nested = findOperation(registry, "affiliates_overrides");
+	});
+
+	it("reads ids only from id inputs, never enum values, titles, or keys", () => {
+		const notFound = new WhopMcpError("not_found", "Not found", {
+			status: 404,
+		});
+		const create = findOperation(registry, "variants_create");
+		// Enum values and free text that start with a known prefix.
 		expect(
-			withNotFoundHint(notFound, nested, registry.operations).message,
-		).toContain("affiliates_list-overrides");
+			withNotFoundHint(
+				notFound,
+				create,
+				hintContext({
+					override_type: "rev_share",
+					budget_optimization: "ad_group",
+					resource: "promo_codes",
+					role: "app_manager",
+					line_types: ["ad_campaign_budget"],
+					title: "plan_gold",
+					metadata: { note: "user_facing" },
+				}),
+			),
+		).toBe(notFound);
+		// An idempotency key like pay_retry_1 is not a payment id.
+		const refund = findOperation(registry, "payments_refund");
+		expect(
+			withNotFoundHint(
+				notFound,
+				refund,
+				hintContext({ id: "pay_missing1", idempotency_key: "pay_retry_1" }),
+			).message,
+		).toBe("Not found. Find valid ids with payments_list.");
+		// An id-named input whose schema is an enum holds a value, not a record.
+		const enumField = {
+			...create,
+			inputSchema: {
+				...create.inputSchema,
+				properties: {
+					...create.inputSchema.properties,
+					product_id: { type: "string", enum: ["prod_standard"] },
+				},
+			},
+		};
+		expect(
+			withNotFoundHint(
+				notFound,
+				enumField,
+				hintContext({ product_id: "prod_standard" }),
+			),
+		).toBe(notFound);
+	});
+
+	it("hints a mistyped account_id unless the connection is bound to an account", () => {
+		const notFound = new WhopMcpError("not_found", "Account not found", {
+			status: 404,
+		});
+		const create = findOperation(registry, "variants_create");
+		const args = { account_id: "biz_typo1", title: "Monthly" };
+		expect(withNotFoundHint(notFound, create, hintContext(args)).message).toBe(
+			"Account not found. Check the ids you passed. Find valid biz_ ids with accounts_list.",
+		);
+		expect(
+			withNotFoundHint(notFound, create, {
+				...hintContext(args),
+				accountBound: true,
+			}),
+		).toBe(notFound);
 	});
 
 	it("bases retry safety on readOnlyHint across timeouts, network errors, body drops, and 5xx", async () => {

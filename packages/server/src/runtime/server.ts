@@ -564,7 +564,12 @@ export function createWhopMcpServer(
 		} catch (error) {
 			const failure =
 				error instanceof WhopMcpError
-					? withNotFoundHint(error, operation, operations)
+					? withNotFoundHint(error, operation, {
+							operations,
+							idLists: registry.idLists,
+							args: rawArgs,
+							accountBound: Boolean(principal.accountId),
+						})
 					: new WhopMcpError("internal_error", "Unexpected server error.");
 			await auditSink.record(
 				auditEvent(

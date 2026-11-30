@@ -13,8 +13,9 @@ import type {
 	RegistryManifest,
 	SafetyClassification,
 } from "./types.ts";
+import { idPrefix, isIdField } from "./ids.ts";
 
-export const GENERATOR_VERSION = "2.3.0";
+export const GENERATOR_VERSION = "2.4.0";
 
 const HTTP_METHODS: HttpMethod[] = ["get", "post", "put", "patch", "delete"];
 
@@ -952,5 +953,126 @@ export function buildRegistry(
 		},
 		operations,
 		exclusions,
+		idLists: buildIdLists(operations),
 	};
+}
+
+const DESCRIBED_PREFIX = /(?:^|[\s`(])([a-z][a-z0-9]{1,9})_(?=[`\s.,)]|$)/g;
+
+function examplePrefix(
+	name: string,
+	schema: JsonSchema | undefined,
+): string | undefined {
+	const example = name.endsWith("_ids")
+		? schema?.items?.example
+		: schema?.example;
+	return typeof example === "string" ? idPrefix(example) : undefined;
+}
+
+function isListOperation(op: OperationDef): boolean {
+	return (
+		op.method === "get" &&
+		op.verbName.startsWith("list_") &&
+		!op.path.endsWith("}")
+	);
+}
+
+/**
+ * Maps an id prefix (prod, mem, pay) to the tool that lists ids of that kind,
+ * so a 404 can name where valid ids come from:
+ *
+ * 1. Id inputs (product_id: "prod_xxx") point at GET /<nouns>. A prefix used
+ *    under several names takes the most common one that has a list.
+ * 2. Prefixes still unmapped come from by-id GETs whose id parameter names
+ *    prefixes in its example or description ("`prod_` or `pass_`"), pointing
+ *    at that resource's list. Native operations win over legacy.
+ *
+ * A list that requires the ids it returns (GET /files takes file_ids) is
+ * never named, since an agent cannot call it without them.
+ */
+function buildIdLists(
+	operations: readonly OperationDef[],
+): Record<string, string> {
+	const lists = new Map(
+		operations.filter(isListOperation).map((op) => [op.path, op]),
+	);
+	const listsOwnIds = (list: OperationDef, prefix: string): boolean => {
+		const nouns = pluralForms(list.path.slice(list.path.lastIndexOf("/") + 1));
+		return (list.inputSchema.required ?? []).some((name) => {
+			if (!isIdField(name)) return false;
+			const noun = /^(.+)_ids?$/.exec(name)?.[1];
+			return (
+				(noun !== undefined && nouns.has(noun)) ||
+				examplePrefix(name, list.inputSchema.properties?.[name]) === prefix
+			);
+		});
+	};
+
+	const nouns = new Map<string, Map<string, number>>();
+	const walk = (properties: JsonSchema["properties"]) => {
+		for (const [name, schema] of Object.entries(properties ?? {})) {
+			const noun = /^(.+)_ids?$/.exec(name)?.[1];
+			const prefix = noun ? examplePrefix(name, schema) : undefined;
+			if (noun && prefix) {
+				const counts = nouns.get(prefix) ?? new Map<string, number>();
+				counts.set(noun, (counts.get(noun) ?? 0) + 1);
+				nouns.set(prefix, counts);
+			}
+			walk(schema.properties);
+			walk(schema.items?.properties);
+		}
+	};
+	for (const op of operations) walk(op.inputSchema.properties);
+
+	const index = new Map<string, OperationDef>();
+	for (const [prefix, counts] of nouns) {
+		const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+		for (const [noun] of ranked) {
+			const list = [`/${noun}s`, `/${noun}es`, `/${noun.replace(/y$/, "ies")}`]
+				.map((path) => lists.get(path))
+				.find((op) => op && !listsOwnIds(op, prefix));
+			if (list) {
+				index.set(prefix, list);
+				break;
+			}
+		}
+	}
+
+	const byId = [...operations].sort(
+		(a, b) => Number(b.surface === "native") - Number(a.surface === "native"),
+	);
+	for (const op of byId) {
+		if (op.method !== "get" || !op.path.endsWith("}")) continue;
+		const cut = op.path.lastIndexOf("/{");
+		const list = lists.get(op.path.slice(0, cut));
+		if (!list) continue;
+		const param = op.path.slice(cut + 2, -1);
+		const schema = op.inputSchema.properties?.[param];
+		if (!schema) continue;
+		const prefixes = [
+			examplePrefix(param, schema),
+			...[...(schema.description ?? "").matchAll(DESCRIBED_PREFIX)].map(
+				(match) => match[1],
+			),
+		];
+		for (const prefix of prefixes) {
+			if (prefix && !index.has(prefix) && !listsOwnIds(list, prefix)) {
+				index.set(prefix, list);
+			}
+		}
+	}
+
+	return Object.fromEntries(
+		[...index]
+			.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+			.map(([prefix, list]) => [prefix, list.toolName]),
+	);
+}
+
+function pluralForms(collection: string): Set<string> {
+	return new Set([
+		collection.replace(/ies$/, "y"),
+		collection.replace(/es$/, ""),
+		collection.replace(/s$/, ""),
+	]);
 }
