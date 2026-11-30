@@ -264,6 +264,7 @@ export interface GeneratorMetadata {
 	overrides: {
 		overrides: Record<string, OperationOverride>;
 		core?: string[];
+		responseOmit?: Record<string, string[]>;
 	};
 	/**
 	 * The configured scope capabilities record which credential kinds can hold
@@ -735,6 +736,9 @@ function buildOperation(
 		...(override?.listedSchemaOnly?.length
 			? { listedSchemaOnly: [...override.listedSchemaOnly].sort() }
 			: {}),
+		...(metadata.overrides.responseOmit?.[key]?.length
+			? { responseOmit: [...metadata.overrides.responseOmit[key]] }
+			: {}),
 		...(metadata.overrides.core?.includes(key)
 			? { core: metadata.overrides.core.indexOf(key) + 1 }
 			: {}),
@@ -796,6 +800,13 @@ export function buildRegistry(
 		if (!allKeys.has(key)) {
 			fail(
 				`operation-overrides.yml entry "${key}" matches no operation in the OpenAPI contract.`,
+			);
+		}
+	}
+	for (const key of Object.keys(metadata.overrides.responseOmit ?? {})) {
+		if (!allKeys.has(key)) {
+			fail(
+				`operation-overrides.yml responseOmit entry "${key}" matches no operation in the OpenAPI contract.`,
 			);
 		}
 	}

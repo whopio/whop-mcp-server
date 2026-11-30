@@ -1,4 +1,5 @@
 import type { JsonSchema, OperationDef } from "../registry/types.ts";
+import { RESPONSE_SHAPE_DESCRIPTION, renderResult } from "./response-shape.ts";
 import type { CalledAs } from "../safety/audit.ts";
 import {
 	type BuiltinTool,
@@ -375,7 +376,7 @@ function callDefinition(
 		name: via,
 		description: write
 			? "Runs a Whop operation that creates, changes or deletes something, found with search_operations. Only accepts operations whose read_only is false."
-			: "Runs a read-only Whop operation found with search_operations. Only accepts operations whose read_only is true.",
+			: `Runs a read-only Whop operation found with search_operations. Only accepts operations whose read_only is true. ${RESPONSE_SHAPE_DESCRIPTION}`,
 		inputSchema: {
 			type: "object",
 			properties,
@@ -463,7 +464,7 @@ export function operationTools(
 					},
 					{ calledAs: calledAs(operation, name), via },
 				);
-				return JSON.stringify(result, null, 2);
+				return renderResult(result);
 			},
 		};
 	}

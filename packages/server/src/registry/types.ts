@@ -103,6 +103,8 @@ export interface OperationDef {
 	listedSchemaOmit?: string[];
 	/** The only optional inputs compact listings show; every other optional input is left out as with listedSchemaOmit. */
 	listedSchemaOnly?: string[];
+	/** Response fields (dot paths, "*" for any key, arrays transparent) the MCP server leaves out unless the caller passes verbose or fields. */
+	responseOmit?: string[];
 	principals: PrincipalType[];
 	scopeAlternatives: string[][];
 	scopes: string[];

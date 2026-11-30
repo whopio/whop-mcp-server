@@ -23,6 +23,12 @@ import {
 } from "../safety/audit.ts";
 import type { BuiltinTool, ToolDefinition } from "./builtin-tool.ts";
 import { Dispatcher } from "./dispatcher.ts";
+import {
+	RESPONSE_SHAPE_PROPERTIES,
+	renderBlocks,
+	shapeResponse,
+	takeShapeOptions,
+} from "./response-shape.ts";
 import { WhopMcpError, withNotFoundHint } from "./errors.ts";
 import type { McpRequestContext } from "./mcp-context.ts";
 import {
@@ -206,9 +212,12 @@ function toolInputSchema(
 	principal: PrincipalContext,
 	surface: SurfaceRuntime,
 ): JsonSchema {
-	const inputSchema = surface.annotateAccountRequirement
+	const accountSchema = surface.annotateAccountRequirement
 		? withAccountRequirement(operation, principal)
 		: operation.inputSchema;
+	const inputSchema = surface.offersResponseShape
+		? withResponseShape(operation, accountSchema)
+		: accountSchema;
 	if (!surface.offersIdempotencyKey) return inputSchema;
 	const offersIdempotencyKey =
 		operation.safety.confirmationRequired ||
@@ -225,6 +234,20 @@ function toolInputSchema(
 					? "Caller-chosen stable retry key. Reuse the same key when retrying after a timeout or error. The native API replays completed requests and rejects requests still in flight."
 					: "Caller-chosen stable key forwarded to the API. Reuse the same key when retrying, but verify the operation outcome after an ambiguous error.",
 			},
+		},
+	};
+}
+
+function withResponseShape(
+	operation: OperationDef,
+	inputSchema: JsonSchema,
+): JsonSchema {
+	if (!operation.responseOmit) return inputSchema;
+	return {
+		...inputSchema,
+		properties: {
+			...inputSchema.properties,
+			...RESPONSE_SHAPE_PROPERTIES,
 		},
 	};
 }
@@ -281,7 +304,10 @@ function jsonContent(value: unknown): {
 	isError?: boolean;
 } {
 	return {
-		content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
+		content: renderBlocks(value).map((text) => ({
+			type: "text" as const,
+			text,
+		})),
 	};
 }
 
@@ -369,7 +395,13 @@ export function createWhopMcpServer(
 		principal,
 		dispatcher,
 		executeOperation,
-		inputSchemaFor: (operation) => withAccountRequirement(operation, principal),
+		inputSchemaFor: (operation) =>
+			surface.offersResponseShape
+				? withResponseShape(
+						operation,
+						withAccountRequirement(operation, principal),
+					)
+				: withAccountRequirement(operation, principal),
 		naming,
 		compact,
 		chatGptCompat: Boolean(options.chatGptCompat),
@@ -567,6 +599,9 @@ export function createWhopMcpServer(
 			delete args[IDEMPOTENCY_KEY_FIELD];
 		}
 
+		const shapeOptions = surface.offersResponseShape
+			? takeShapeOptions(operation, args)
+			: undefined;
 		surface.validateCall?.(operation, args);
 		await options.beforeCall?.(operation, args, principal);
 		const result = await dispatcher.dispatch(operation, args, principal, {
@@ -588,7 +623,9 @@ export function createWhopMcpServer(
 				},
 			),
 		);
-		return result.body;
+		return shapeOptions
+			? shapeResponse(operation, result.body, shapeOptions)
+			: result.body;
 	}
 
 	return { server, operations };

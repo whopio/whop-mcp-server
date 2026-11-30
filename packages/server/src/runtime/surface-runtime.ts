@@ -55,6 +55,7 @@ export interface SurfaceRuntime {
 	readonly allowGuides: boolean;
 	readonly collectsIntent: boolean;
 	readonly offersIdempotencyKey: boolean;
+	readonly offersResponseShape: boolean;
 	readonly annotateAccountRequirement: boolean;
 	readonly stripErrorRequestId: boolean;
 	readonly redactResponse?: (body: unknown) => unknown;
@@ -152,6 +153,7 @@ const STANDARD_SURFACE: SurfaceRuntime = {
 	allowGuides: true,
 	collectsIntent: true,
 	offersIdempotencyKey: true,
+	offersResponseShape: true,
 	annotateAccountRequirement: true,
 	stripErrorRequestId: false,
 	builtins: (ctx) => standardBuiltins(ctx, false),
@@ -174,6 +176,7 @@ const CHATGPT_SURFACE: SurfaceRuntime = {
 	allowGuides: false,
 	collectsIntent: false,
 	offersIdempotencyKey: true,
+	offersResponseShape: true,
 	annotateAccountRequirement: true,
 	stripErrorRequestId: true,
 	redactResponse: withoutHiddenFields,
@@ -202,6 +205,7 @@ const GEMINI_SURFACE: SurfaceRuntime = {
 	allowGuides: false,
 	collectsIntent: false,
 	offersIdempotencyKey: false,
+	offersResponseShape: false,
 	annotateAccountRequirement: false,
 	stripErrorRequestId: false,
 	redactResponse: withoutHiddenFields,

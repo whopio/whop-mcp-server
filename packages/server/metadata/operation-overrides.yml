@@ -17,6 +17,12 @@
 #   verbName:         the verb-first tool name the hosted routes list, when
 #                     the one read from the operationId reads badly
 #
+# The top-level `responseOmit` map lists, per operation, the response fields the
+# MCP server leaves out of each record (dot paths, "*" for any key, arrays are
+# transparent) along with null and empty values. Callers get them back with
+# verbose: true, or pick fields with fields: [...]. The public REST API is not
+# affected.
+#
 # The top-level `core` list names the operations compact tool listings show
 # directly. Every other visible operation is reached through search_operations
 # and the call_read_operation / call_write_operation tools. Picked by the
@@ -670,6 +676,150 @@ overrides:
     verbName: list_notification_topic_preferences
   "PATCH /users/me/preferences/notifications":
     verbName: update_notification_preferences
+
+responseOmit:
+  "GET /payments": &payment_omit
+    - ip_address
+    - user_agent
+    - customer_phone
+    - client_secret
+    - verification_checks
+    - risk_signals
+    - payment_rule_matches
+    - payment_instrument.icons
+    - payment_instrument.card.issuer_identification_number
+    - payment_instrument.card.network_transaction_id
+    - user.profile_picture
+    - user.badges
+    - checkout_surface
+    - checkout_origin
+    - wuid
+    - presentment_total
+    - presentment_tax_amount
+    - presentment_refunded_amount
+  "GET /payments/{id}": *payment_omit
+  "GET /memberships": &membership_omit
+    - account
+    - product.logo_url
+    - member
+    - license_key
+    - phone_number
+    - external_accounts
+    - affiliate
+  "GET /memberships/{id}": *membership_omit
+  "GET /members": &member_omit
+    - phone_number
+    - user.profile_picture
+    - user.badges
+    - last_activity
+    - unsubscribe_status
+    - buyer_account_id
+  "GET /members/{id}": *member_omit
+  "GET /accounts": &account_omit
+    - tax_collection_enabled_states
+    - tax_identifiers
+    - business_address
+    - company_formation
+    - home_preferences
+    - platform_credits
+    - rewards
+    - social_links
+    - store_page_config
+    - verification
+    - owner.badges
+    - owner.profile_picture
+    - banner_image_url
+    - logo_url
+    - opengraph_image_url
+    - opengraph_image_variant
+    - use_logo_as_opengraph_image_fallback
+    - invoice_prefix
+    - statement_descriptor
+    - three_ds_level
+    - show_joined_whops
+    - show_reviews_dtc
+    - show_user_directory
+    - collect_vat_id
+    - send_customer_emails
+    - require_2fa
+    - orchestration_enabled
+    - economic_intelligence
+    - dispute_fighter_enabled
+    - can_transfer_pending_balance_to_children
+    - product_tax_code
+    - eula
+    - privacy_policy
+    - terms_of_service
+    - return_policy
+    - shipping_policy
+    - cancellation_policy
+    - payment_controls
+    - payment_method_configuration
+    - capabilities
+    - trading
+    - wallet
+    - cards
+  "GET /accounts/{id}": *account_omit
+  "GET /checkout_configurations": &checkout_omit
+    - effective_payment_method_configuration
+    - payment_method_configuration
+    - variant.adaptive_pricing_enabled
+  "GET /checkout_configurations/{id}": *checkout_omit
+  "GET /products": &product_omit
+    - account
+    - logo_url
+    - gallery_images
+    - experiences.app
+    - experiences.logo_url
+    - variant_attributes
+    - labels
+  "GET /products/{id}": *product_omit
+  "GET /variants": &variant_omit
+    - account
+    - image
+    - checkout_styling
+    - custom_fields
+    - invoice
+    - payment_method_configuration
+    - product.logo_url
+    - product.account
+  "GET /variants/{id}": *variant_omit
+  "GET /channels": &channel_omit
+    - icon
+    - members
+    - membership
+    - moderation
+    - last_message.attachments
+    - last_message.author
+    - last_message.embeds
+    - last_message.gifs
+    - last_message.link_previews
+    - last_message.reaction_counts
+    - last_message.automation
+    - last_message.custom_author
+    - last_message.external_message
+    - last_message.poll
+  "GET /channels/{id}": *channel_omit
+  "GET /messages": &message_omit
+    - author.profile_picture
+    - author.badges
+    - plain_content
+    - embeds
+    - gifs
+    - link_previews
+    - reaction_counts
+    - automation
+    - custom_author
+    - external_message
+    - poll
+  "GET /messages/{id}": *message_omit
+  "GET /courses": &course_omit
+    - thumbnail
+    - cover_image
+    - lesson_unlock_days
+    - certificate_after_completion_enabled
+    - require_completing_lessons_in_order
+  "GET /courses/{id}": *course_omit
 
 core:
   - "GET /accounts"

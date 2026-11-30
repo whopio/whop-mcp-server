@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "sourceRepository": "whopio/whop-monorepo",
-  "sourceCommit": "cda4dd1941bd377857d4caf2a5a10132f4b92c23",
+  "sourceCommit": "8d0fbf1fd7ff90e98c9a4654dd7184845d29d0c0",
   "openapiSha256": "c983b15761d8b70c1bc0fba01936588f6a63a9e582664f25f4c01b2227520f18",
   "scopeDefinitionsSha256": "257c18b5a640714618f0357732fea1596b3076553bf54ede04212f4a93729f91",
-  "managedTreeSha256": "cbfb9352892e930cc0ad4197a2f4793ec9c8752a0c0daa61fb33b4a4382d48b8",
+  "managedTreeSha256": "0300e52e361aeecc931720ac1958aed9caf2d551f4064858de1c3843c2ed517d",
   "lockfileSha256": "5420f348bf590e7af4192762a5d1e65f776d670bd4ebad0aade90d556353646c",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
@@ -93,6 +93,7 @@
     "packages/server/src/runtime/prompts.ts",
     "packages/server/src/runtime/redaction.ts",
     "packages/server/src/runtime/resources.ts",
+    "packages/server/src/runtime/response-shape.ts",
     "packages/server/src/runtime/server.ts",
     "packages/server/src/runtime/surface-runtime.ts",
     "packages/server/src/runtime/tool-names.ts",
@@ -114,6 +115,7 @@
     "packages/server/tests/prompts-resources.test.ts",
     "packages/server/tests/public-inputs.test.ts",
     "packages/server/tests/registry.test.ts",
+    "packages/server/tests/response-shape.test.ts",
     "packages/server/tests/server.test.ts",
     "packages/server/tests/streamable-http.test.ts",
     "packages/server/tests/tool-names.test.ts",
