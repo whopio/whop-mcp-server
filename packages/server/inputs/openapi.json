@@ -49221,6 +49221,10 @@
               "null"
             ]
           },
+          "profile_picture": {
+            "$ref": "#/components/schemas/UserProfilePicture",
+            "description": "The user's avatar. Its `url` is always present. It is a generated placeholder when the user set no picture."
+          },
           "username": {
             "description": "The user's unique username shown on their public profile.",
             "example": "danawhitfield",
@@ -49230,7 +49234,8 @@
         "required": [
           "id",
           "name",
-          "username"
+          "username",
+          "profile_picture"
         ],
         "type": "object"
       },
@@ -161093,6 +161098,16 @@
                 "desc"
               ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Whether to list reviews with written text before star-only reviews. Each group uses the requested sort order.",
+            "in": "query",
+            "name": "written_first",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
             }
           },
           {
