@@ -32371,6 +32371,11 @@
               "null"
             ]
           },
+          "email_default_value": {
+            "description": "Whether this topic's email is on by default when the user has not set an `email` preference. Usually equals `default_preference_value`; topics that would send an email per payment default off.",
+            "example": false,
+            "type": "boolean"
+          },
           "email_delivery": {
             "description": "How the topic sends email. `optional` means a preference with channel `email` turns its emails on or off. `always` means its emails are sent whatever the preferences say. `unavailable` means the topic sends no email.",
             "enum": [
@@ -32436,7 +32441,8 @@
           "default_preference_value",
           "email_delivery",
           "push_delivery",
-          "every_channel_covers_email"
+          "every_channel_covers_email",
+          "email_default_value"
         ],
         "type": "object"
       },
