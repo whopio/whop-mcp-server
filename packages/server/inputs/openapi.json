@@ -33864,6 +33864,17 @@
               "null"
             ]
           },
+          "financing_max_qualified_amount": {
+            "description": "For financing methods, the most the buyer qualified to borrow from the lender. It is the latest amount the lender reported, so it can change. It can be more or less than `total`. Null when the lender reported no amount, or when you read the payment as its buyer.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "holds": {
             "items": {
               "$ref": "#/components/schemas/PaymentHold",
@@ -34370,6 +34381,7 @@
           "payment_rule_matches",
           "risk_signals",
           "financing_installments_count",
+          "financing_max_qualified_amount",
           "metadata",
           "created_at",
           "updated_at",
@@ -141223,6 +141235,16 @@
                                 ],
                                 "example": "ios",
                                 "type": "string"
+                              },
+                              "reader": {
+                                "description": "The reader that collects the payment. Use `tap_to_pay` for the phone or tablet itself. Use `bluetooth_reader` for a card reader paired over Bluetooth. Use `smart_reader` for an internet-connected reader paired with a code. Omit it when the point of sale doesn't know.",
+                                "enum": [
+                                  "tap_to_pay",
+                                  "bluetooth_reader",
+                                  "smart_reader"
+                                ],
+                                "example": "bluetooth_reader",
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -194046,6 +194068,7 @@
                   "dispute_created_at": null,
                   "failure_message": null,
                   "financing_installments_count": null,
+                  "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
                   "ip_address": null,
@@ -194357,6 +194380,7 @@
                   "dispute_created_at": null,
                   "failure_message": null,
                   "financing_installments_count": null,
+                  "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
                   "ip_address": null,
@@ -194668,6 +194692,7 @@
                   "dispute_created_at": null,
                   "failure_message": null,
                   "financing_installments_count": null,
+                  "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
                   "ip_address": null,
@@ -194979,6 +195004,7 @@
                   "dispute_created_at": null,
                   "failure_message": "Your card was declined.",
                   "financing_installments_count": null,
+                  "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
                   "ip_address": null,
@@ -195290,6 +195316,7 @@
                   "dispute_created_at": null,
                   "failure_message": null,
                   "financing_installments_count": null,
+                  "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
                   "ip_address": null,
@@ -195594,6 +195621,7 @@
                   "dispute_created_at": null,
                   "failure_message": null,
                   "financing_installments_count": null,
+                  "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
                   "ip_address": null,
@@ -195905,6 +195933,7 @@
                   "dispute_created_at": null,
                   "failure_message": null,
                   "financing_installments_count": null,
+                  "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
                   "ip_address": null,
