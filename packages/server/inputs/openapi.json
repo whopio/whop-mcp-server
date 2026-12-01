@@ -154499,6 +154499,10 @@
           "403": {
             "$ref": "#/components/responses/Forbidden",
             "description": "the sort or filter needs read access to the account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "the account does not exist"
           }
         },
         "security": [
