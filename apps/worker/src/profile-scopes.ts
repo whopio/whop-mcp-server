@@ -380,6 +380,8 @@ export function expandGeminiToWhopScopes(): string[] {
 	return [...IDENTITY_SCOPES, ...GEMINI_WHOP_SCOPES].sort();
 }
 
+const CHATGPT_DENIED_WHOP_SCOPES = new Set(["member:email:read"]);
+
 /** ChatGPT grants hold only what that route's operations declare. */
 export function expandChatgptToWhopScopes(
 	operations: OperationDef[],
@@ -387,7 +389,7 @@ export function expandChatgptToWhopScopes(
 	return expandProfileToWhopScopes(
 		"admin",
 		operations.filter((operation) => operationInSurface(operation, "chatgpt")),
-	);
+	).filter((scope) => !CHATGPT_DENIED_WHOP_SCOPES.has(scope));
 }
 
 export { isProfileName, PROFILE_NAMES } from "@whop/mcp-server";

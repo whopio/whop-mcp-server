@@ -72,6 +72,18 @@ describe("chatgpt scopes", () => {
 			expect(scopes).not.toContain(excluded);
 		}
 	});
+
+	it("never requests buyer emails, even though exports declare member:email:read", () => {
+		const declaresEmail = operations.some(
+			(op) =>
+				Object.hasOwn(CHATGPT_TOOLS, `${op.method.toUpperCase()} ${op.path}`) &&
+				op.scopes.includes("member:email:read"),
+		);
+		expect(declaresEmail).toBe(true);
+		expect(expandChatgptToWhopScopes(operations)).not.toContain(
+			"member:email:read",
+		);
+	});
 });
 
 describe("profile scopes", () => {
