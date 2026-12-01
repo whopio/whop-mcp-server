@@ -26668,6 +26668,7 @@
               "account_settlement",
               "currency_conversion_outgoing",
               "currency_conversion_incoming",
+              "currency_conversion",
               "balance_reservation",
               "balance_reservation_hold",
               "balance_reservation_reversal",
@@ -117022,7 +117023,7 @@
                             "type": "string"
                           },
                           "line_category": {
-                            "description": "The ledger line category the row aggregates. Balance summary rows carry the balance bucket instead. A `savings_revaluation` row is the change in the value of savings shares above one dollar each.",
+                            "description": "The ledger line category the row aggregates. Balance summary rows carry the balance bucket instead. A `savings_revaluation` row is the change in the value of savings shares above one dollar each. A `currency_conversion` row is the gain or loss when the account moves its own funds between USD and a USD stablecoin.",
                             "enum": [
                               "accelerated_settlement_fee",
                               "account_settlement",
@@ -117099,6 +117100,7 @@
                               "connected_account_negative_balance",
                               "cross_border_percentage_fee",
                               "crypto",
+                              "currency_conversion",
                               "currency_conversion_incoming",
                               "currency_conversion_outgoing",
                               "dispute_alert_fee",
