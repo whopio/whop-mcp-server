@@ -5573,7 +5573,7 @@
             "type": "string"
           },
           "url": {
-            "description": "The URL the ad links to, without its query string. Parameters belong in `url_parameters`; any you send on `url` are moved there.",
+            "description": "The URL the ad links to, without its query string. Parameters belong in `url_parameters`. Any you send on `url` are moved there.",
             "example": "https://shinetime.example/ceramic-coating",
             "type": [
               "string",
@@ -5734,10 +5734,11 @@
             ]
           },
           "campaign_type": {
-            "description": "The kind of campaign, fixed at creation. `standard` runs image and video ads; `search` shows text ads on search results for the ad groups' keywords.",
+            "description": "The type of campaign. It can't change after the campaign is created.",
             "enum": [
               "standard",
-              "search"
+              "search",
+              "physical"
             ],
             "example": "standard",
             "type": "string"
@@ -6749,6 +6750,19 @@
             "example": 4400,
             "type": "number"
           },
+          "medium": {
+            "description": "The object that shows the ad group's ads. `null` outside a `physical` campaign.",
+            "enum": [
+              "blimp",
+              "billboard",
+              null
+            ],
+            "example": "blimp",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "purchase_value": {
             "description": "USD value of pixel-attributed purchases.",
             "example": 7920.0,
@@ -6966,6 +6980,7 @@
           "audiences",
           "languages",
           "devices",
+          "medium",
           "ad_campaign",
           "created_at",
           "updated_at",
@@ -64453,7 +64468,8 @@
             "schema": {
               "enum": [
                 "standard",
-                "search"
+                "search",
+                "physical"
               ],
               "type": "string"
             }
@@ -64690,10 +64706,11 @@
                     "type": "string"
                   },
                   "campaign_type": {
-                    "description": "The kind of campaign to create. `standard` runs image and video ads; `search` shows text ads on search results for the ad groups' keywords. Defaults to `standard`. Can't be changed after creation.",
+                    "description": "The type of campaign. Defaults to `standard`. It can't change after the campaign is created.",
                     "enum": [
                       "standard",
-                      "search"
+                      "search",
+                      "physical"
                     ],
                     "example": "standard",
                     "type": "string"
@@ -64974,7 +64991,8 @@
                     "description": "Accepted only when it matches the campaign's current type, so a read can be sent back unchanged. The type is fixed at creation.",
                     "enum": [
                       "standard",
-                      "search"
+                      "search",
+                      "physical"
                     ],
                     "example": "standard",
                     "type": "string"
@@ -65915,6 +65933,15 @@
                     },
                     "type": "array"
                   },
+                  "medium": {
+                    "description": "The object that shows the ad group's ads. Required in a `physical` campaign.",
+                    "enum": [
+                      "blimp",
+                      "billboard"
+                    ],
+                    "example": "blimp",
+                    "type": "string"
+                  },
                   "regions": {
                     "$ref": "#/components/schemas/AdGroupRegionsBody",
                     "description": "Locations to target and exclude."
@@ -66443,6 +66470,15 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "medium": {
+                    "description": "The object that shows the ad group's ads. Required in a `physical` campaign.",
+                    "enum": [
+                      "blimp",
+                      "billboard"
+                    ],
+                    "example": "blimp",
+                    "type": "string"
                   },
                   "regions": {
                     "$ref": "#/components/schemas/AdGroupRegionsBody",
@@ -184094,7 +184130,7 @@
                         "type": "string"
                       },
                       "url": {
-                        "description": "The URL the ad links to, without its query string. Parameters belong in `url_parameters`; any you send on `url` are moved there.",
+                        "description": "The URL the ad links to, without its query string. Parameters belong in `url_parameters`. Any you send on `url` are moved there.",
                         "example": "https://shinetime.example/ceramic-coating",
                         "type": [
                           "string",
@@ -184338,10 +184374,11 @@
                         ]
                       },
                       "campaign_type": {
-                        "description": "The kind of campaign, fixed at creation. `standard` runs image and video ads; `search` shows text ads on search results for the ad groups' keywords.",
+                        "description": "The type of campaign. It can't change after the campaign is created.",
                         "enum": [
                           "standard",
-                          "search"
+                          "search",
+                          "physical"
                         ],
                         "example": "standard",
                         "type": "string"
@@ -184709,10 +184746,11 @@
                         ]
                       },
                       "campaign_type": {
-                        "description": "The kind of campaign, fixed at creation. `standard` runs image and video ads; `search` shows text ads on search results for the ad groups' keywords.",
+                        "description": "The type of campaign. It can't change after the campaign is created.",
                         "enum": [
                           "standard",
-                          "search"
+                          "search",
+                          "physical"
                         ],
                         "example": "standard",
                         "type": "string"
@@ -184996,6 +185034,7 @@
                   "issues": [],
                   "languages": [],
                   "learning_progress": null,
+                  "medium": null,
                   "regions": {
                     "exclude": {
                       "cities": [],
@@ -185209,6 +185248,19 @@
                           }
                         ]
                       },
+                      "medium": {
+                        "description": "The object that shows the ad group's ads. `null` outside a `physical` campaign.",
+                        "enum": [
+                          "blimp",
+                          "billboard",
+                          null
+                        ],
+                        "example": "blimp",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "regions": {
                         "$ref": "#/components/schemas/AdGroupRegions",
                         "description": "Locations targeted and excluded."
@@ -185267,6 +185319,7 @@
                       "audiences",
                       "languages",
                       "devices",
+                      "medium",
                       "ad_campaign",
                       "created_at",
                       "updated_at",
