@@ -33887,6 +33887,14 @@
             "example": "pay_xxxxxxxxxxxxxx",
             "type": "string"
           },
+          "insured": {
+            "description": "True when the Whop Dispute Insurance Program covers fraud disputes on this payment. False when the account is in the program but this payment is not covered. Null when the account is not in the program, and when you read the payment as its buyer.",
+            "example": null,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "ip_address": {
             "description": "IP address that Whop captured from the buyer's browser at checkout. Null when the buyer was not present at checkout, for example a subscription renewal or a charge made without the buyer. Also null when you read the payment as its buyer.",
             "example": null,
@@ -34396,6 +34404,7 @@
           "response_due_at",
           "settlement_time_at",
           "holds",
+          "insured",
           "client_secret"
         ],
         "type": "object"
@@ -194137,6 +194146,7 @@
                   "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
+                  "insured": null,
                   "ip_address": null,
                   "last_payment_attempt_at": null,
                   "line_items": [
@@ -194449,6 +194459,7 @@
                   "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
+                  "insured": null,
                   "ip_address": null,
                   "last_payment_attempt_at": null,
                   "line_items": [
@@ -194761,6 +194772,7 @@
                   "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
+                  "insured": null,
                   "ip_address": null,
                   "last_payment_attempt_at": null,
                   "line_items": [
@@ -195073,6 +195085,7 @@
                   "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
+                  "insured": null,
                   "ip_address": null,
                   "last_payment_attempt_at": "2026-01-01T12:00:00.000Z",
                   "line_items": [
@@ -195385,6 +195398,7 @@
                   "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
+                  "insured": null,
                   "ip_address": null,
                   "last_payment_attempt_at": null,
                   "line_items": [
@@ -195690,6 +195704,7 @@
                   "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
+                  "insured": null,
                   "ip_address": null,
                   "last_payment_attempt_at": null,
                   "line_items": [
@@ -196002,6 +196017,7 @@
                   "financing_max_qualified_amount": null,
                   "holds": [],
                   "id": "pay_xxxxxxxxxxxxxx",
+                  "insured": null,
                   "ip_address": null,
                   "last_payment_attempt_at": null,
                   "line_items": [
