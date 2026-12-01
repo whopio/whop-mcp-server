@@ -223,6 +223,7 @@ describe("profile scopes", () => {
 			"partner:email:read",
 			"partner:commission_advance:update",
 			"partner:commission_advance:accept",
+			"partner:business:delete",
 			"referral:basic:read",
 			"membership:create",
 			"crypto_wallet:manage",

@@ -517,6 +517,10 @@
     "bot": true,
     "user": true
   },
+  "partner:business:delete": {
+    "bot": false,
+    "user": true
+  },
   "partner:commission_advance:accept": {
     "bot": false,
     "user": true

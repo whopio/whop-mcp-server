@@ -42,6 +42,8 @@ const OP_ID_OVERRIDES: Record<string, string> = {
 	"GET /partners/businesses": "list",
 	"GET /partners/businesses/{id}": "get",
 	"GET /partners/businesses/{id}/earnings": "earnings",
+	// PATCH and DELETE both infer "businesses" from the static path segment.
+	"DELETE /partners/businesses/{id}": "delete",
 	"GET /workforce/bounties": "list",
 	"GET /workforce/bounties/{id}": "get",
 	// Root-collection GET infers "list", which GET /financial-activity already claims in the Ledgers tag.

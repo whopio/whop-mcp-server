@@ -43251,6 +43251,7 @@
           "oauth:token_exchange",
           "openid",
           "partner:basic:read",
+          "partner:business:delete",
           "partner:commission_advance:accept",
           "partner:commission_advance:update",
           "partner:create",
@@ -43555,6 +43556,7 @@
           "OauthTokenExchange",
           "Openid",
           "PartnerBasicRead",
+          "PartnerBusinessDelete",
           "PartnerCommissionAdvanceAccept",
           "PartnerCommissionAdvanceUpdate",
           "PartnerCreate",
@@ -133638,6 +133640,68 @@
       "x-whop-surface": "native"
     },
     "/partners/businesses/{id}": {
+      "delete": {
+        "description": "Ends the authenticated partner's attribution on a referred business. The partner business stays readable with `status` `removed`. The partner earns no commission on activity after the removal. Whop cancels commissions that have not settled. When the partner is first tier, the call also removes the second-tier partner business for the same account. The call also removes the fees the partner set for the account. When the partner business came from a lead offer, the call also deletes that offer. The call fails while the partner business has an active commission advance. The call also fails while those fees apply to sales that have not settled.",
+        "operationId": "deletePartnerBusiness",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "description": "Always true.",
+                      "example": true,
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "description": "ID of the deleted partner business.",
+                      "example": "coma_xxxxxxxxxxxxxx",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "partner business deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "credential lacks the delete scope"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "the partner business belongs to another partner"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "the partner business has an active commission advance"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "partner:business:delete"
+            ]
+          }
+        ],
+        "summary": "Delete a partner business",
+        "tags": [
+          "Partners"
+        ],
+        "x-whop-credentials": [
+          "oauth_token"
+        ]
+      },
       "get": {
         "description": "Retrieves a single referred business and its referral terms. The original referrer or a caller with company:basic:read on the business credited for the referral can read it.",
         "operationId": "retrievePartnerBusiness",
