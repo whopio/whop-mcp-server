@@ -28,9 +28,13 @@ export const HIDDEN_OUTPUTS: ReadonlySet<string> = new Set([
 /**
  * Secrets directory routes strip from responses only inside the named parent
  * object, as "parent.field", because the field name alone is too common to
- * strip everywhere: an API key's `token` and a domain transfer's `code`.
+ * strip everywhere: an API key's `token`, a domain transfer's `code`, and a
+ * company formation's documents and signing links, which carry the founder's
+ * SSN on the EIN letter and SS-4.
  */
 export const HIDDEN_NESTED_OUTPUTS: ReadonlySet<string> = new Set([
 	"api_key.token",
+	"company_formation.documents",
+	"company_formation.signatures",
 	"transfer.code",
 ]);

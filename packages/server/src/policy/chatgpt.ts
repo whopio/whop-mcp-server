@@ -93,7 +93,8 @@ export const CHATGPT_ADDITIVE_WRITES: ReadonlySet<string> = new Set([
 
 /**
  * OpenAPI tags whose writes act on public storefronts, external ad networks,
- * public checkout links, apps, or domains. On the ChatGPT route every write in
+ * public checkout links, apps, domains, codes that customers redeem, or cases
+ * that card networks and customers see. On the ChatGPT route every write in
  * these tags carries `openWorldHint: true` so sibling operations cannot drift.
  */
 export const CHATGPT_OPEN_WORLD_TAGS: ReadonlySet<string> = new Set([
@@ -103,14 +104,19 @@ export const CHATGPT_OPEN_WORLD_TAGS: ReadonlySet<string> = new Set([
 	"Ads",
 	"Apps",
 	"Checkout Configurations",
+	"Disputes",
 	"Domains",
 	"Products",
+	"Promo Codes",
+	"Resolution Center Cases",
 	"Variants",
 ]);
 
 /**
- * Individual writes outside `CHATGPT_OPEN_WORLD_TAGS` that publish externally.
+ * Individual writes outside `CHATGPT_OPEN_WORLD_TAGS` that publish externally
+ * or create a link another person can claim.
  */
 export const CHATGPT_OPEN_WORLD_OPERATIONS: ReadonlySet<string> = new Set([
 	"POST /app_builds/{id}/promote",
+	"POST /memberships/{id}/transfer",
 ]);

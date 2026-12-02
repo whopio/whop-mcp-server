@@ -409,6 +409,27 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 		}
 	});
 
+	const formationAccount = {
+		body: {
+			id: "biz_1",
+			company_formation: {
+				status: "pending_signatures",
+				legal_name: "Acme, LLC",
+				documents: [{ type: "signed_ss4", url: "https://cdn.test/ss4.pdf" }],
+				signatures: {
+					ss4: { status: "pending", url: "https://sign.test/ss4" },
+				},
+			},
+		},
+		shown: {
+			id: "biz_1",
+			company_formation: {
+				status: "pending_signatures",
+				legal_name: "Acme, LLC",
+			},
+		},
+	};
+
 	it.each([
 		{
 			opKey: "GET /apps/{id}",
@@ -430,6 +451,26 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 				issues: [{ code: "dns_record_missing" }],
 				transfer: { state: "ready" },
 			},
+		},
+		{
+			opKey: "GET /domains",
+			args: { account_id: "biz_1" },
+			body: {
+				data: [
+					{ id: "dom_1", transfer: { code: "whop_dt_1", state: "ready" } },
+				],
+			},
+			shown: { data: [{ id: "dom_1", transfer: { state: "ready" } }] },
+		},
+		{
+			opKey: "GET /accounts/{id}",
+			args: { id: "biz_1", verbose: true },
+			...formationAccount,
+		},
+		{
+			opKey: "PATCH /accounts/{id}",
+			args: { id: "biz_1", title: "Acme" },
+			...formationAccount,
 		},
 		{
 			opKey: "GET /financial_activity",

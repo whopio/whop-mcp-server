@@ -69,8 +69,9 @@ operation tools above and no `docs_query` or feedback tools, and registry tool
 names are not callable on it. It does not accept or return tax identifiers,
 dates of birth, or card expiry dates. It does not charge a saved card for a
 domain, move a domain in or out, or change automatic refund settings, and it
-leaves API key tokens, client secrets, app secrets, domain transfer codes and
-payout security answers out of results.
+leaves API key tokens, client secrets, app secrets, domain transfer codes,
+payout security answers, and company formation documents and signing links out
+of results.
 
 ### Tool names
 
