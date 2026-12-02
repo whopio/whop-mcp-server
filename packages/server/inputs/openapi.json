@@ -6783,11 +6783,15 @@
           "medium": {
             "description": "The object that shows the ad group's ads. `null` outside a `physical` campaign.",
             "enum": [
-              "blimp",
               "billboard",
+              "screen",
+              "poster",
+              "bus",
+              "truck",
+              "blimp",
               null
             ],
-            "example": "blimp",
+            "example": "billboard",
             "type": [
               "string",
               "null"
@@ -66646,10 +66650,13 @@
                   "medium": {
                     "description": "The object that shows the ad group's ads. Required in a `physical` campaign.",
                     "enum": [
-                      "blimp",
-                      "billboard"
+                      "billboard",
+                      "screen",
+                      "poster",
+                      "bus",
+                      "truck"
                     ],
-                    "example": "blimp",
+                    "example": "billboard",
                     "type": "string"
                   },
                   "regions": {
@@ -67184,10 +67191,13 @@
                   "medium": {
                     "description": "The object that shows the ad group's ads. Required in a `physical` campaign.",
                     "enum": [
-                      "blimp",
-                      "billboard"
+                      "billboard",
+                      "screen",
+                      "poster",
+                      "bus",
+                      "truck"
                     ],
-                    "example": "blimp",
+                    "example": "billboard",
                     "type": "string"
                   },
                   "regions": {
@@ -186267,11 +186277,15 @@
                       "medium": {
                         "description": "The object that shows the ad group's ads. `null` outside a `physical` campaign.",
                         "enum": [
-                          "blimp",
                           "billboard",
+                          "screen",
+                          "poster",
+                          "bus",
+                          "truck",
+                          "blimp",
                           null
                         ],
-                        "example": "blimp",
+                        "example": "billboard",
                         "type": [
                           "string",
                           "null"
