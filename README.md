@@ -67,8 +67,10 @@ the description given there), plus `search`, `fetch`, `get_connection_status`,
 `search_docs`, and `get_company_formation_link`. It has none of the four
 operation tools above and no `docs_query` or feedback tools, and registry tool
 names are not callable on it. It does not accept or return tax identifiers,
-dates of birth, or card expiry dates, does not charge a saved card for a
-domain, and leaves API key tokens and client secrets out of results.
+dates of birth, or card expiry dates. It does not charge a saved card for a
+domain, move a domain in or out, or change automatic refund settings, and it
+leaves API key tokens, client secrets, app secrets, domain transfer codes and
+payout security answers out of results.
 
 ### Tool names
 

@@ -97,18 +97,22 @@ export function chatgptAnnotations(operation: OperationDef): ToolAnnotations {
 	};
 }
 
-function withoutInput(schema: JsonSchema, path: readonly string[]): JsonSchema {
-	const [name, ...rest] = path;
+function withoutInput(
+	schema: JsonSchema,
+	[name, ...rest]: readonly string[],
+	parentDescription: string | undefined,
+): JsonSchema {
 	const property = schema.properties?.[name];
 	if (!property) return schema;
 	const properties = { ...schema.properties };
 	if (rest.length > 0) {
-		properties[name] = withoutInput(property, rest);
+		properties[name] = withoutInput(property, rest, parentDescription);
 		return { ...schema, properties };
 	}
 	delete properties[name];
 	return {
 		...schema,
+		...(parentDescription ? { description: parentDescription } : {}),
 		properties,
 		...(schema.required
 			? { required: schema.required.filter((entry) => entry !== name) }
@@ -118,7 +122,8 @@ function withoutInput(schema: JsonSchema, path: readonly string[]): JsonSchema {
 
 function stripRemovedInputs(schema: JsonSchema, key: string): JsonSchema {
 	return (CHATGPT_REMOVED_INPUTS[key] ?? []).reduce(
-		(current, removed) => withoutInput(current, removed.path),
+		(current, removed) =>
+			withoutInput(current, removed.path, removed.parentDescription),
 		withoutRestrictedProperties(schema),
 	);
 }

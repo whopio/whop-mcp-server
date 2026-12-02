@@ -21,23 +21,47 @@ export const CHATGPT_FLAGGED_KEEP: ReadonlySet<string> = new Set([
 export interface ChatgptRemovedInput {
 	path: readonly string[];
 	instead: string;
+	/** Replaces the description of the object that held the input, when it names the input. */
+	parentDescription?: string;
 }
 
-const DOMAIN_SAVED_CARD: ChatgptRemovedInput = {
-	path: ["registration", "payment_method_id"],
-	instead:
-		"The person pays on Whop's payment page, at the registration.purchase_url link this tool returns.",
-};
+const DOMAIN_REMOVED_INPUTS: readonly ChatgptRemovedInput[] = [
+	{
+		path: ["registration", "payment_method_id"],
+		instead:
+			"The person pays on Whop's payment page, at the registration.purchase_url link this tool returns.",
+	},
+	{
+		path: ["registration", "auth_code"],
+		instead:
+			"The person enters the transfer code themselves in their Whop dashboard.",
+		parentDescription:
+			"Buy the domain through Whop, then renew it every year and let Whop run its DNS. Pass `null` to release an unpaid or failed purchase, or to cancel a transfer while its current registrar can still stop it.",
+	},
+	{
+		path: ["transfer"],
+		instead:
+			"The person moves a domain out in their Whop dashboard, where its transfer code is shown.",
+	},
+];
 
 /**
- * Per-operation inputs removed on the ChatGPT route. A domain is paid for on
- * Whop's payment page, never by charging a saved card from a chat.
+ * Per-operation inputs removed on the ChatGPT route: anything that charges a
+ * saved card, takes or produces a secret, or changes automatic refunds. The
+ * person does those on Whop instead.
  */
 export const CHATGPT_REMOVED_INPUTS: Readonly<
 	Partial<Record<string, readonly ChatgptRemovedInput[]>>
 > = {
-	"POST /domains": [DOMAIN_SAVED_CARD],
-	"PATCH /domains/{id}": [DOMAIN_SAVED_CARD],
+	"POST /domains": DOMAIN_REMOVED_INPUTS,
+	"PATCH /domains/{id}": DOMAIN_REMOVED_INPUTS,
+	"PATCH /accounts/{id}": [
+		{
+			path: ["payment_controls"],
+			instead:
+				"The person changes automatic refund settings themselves in their Whop dashboard.",
+		},
+	],
 };
 
 /**

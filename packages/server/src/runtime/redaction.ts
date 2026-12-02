@@ -1,5 +1,5 @@
 import {
-	API_KEY_OBJECTS,
+	HIDDEN_NESTED_OUTPUTS,
 	HIDDEN_OUTPUTS,
 	RESTRICTED_FIELDS,
 } from "../policy/redaction.ts";
@@ -57,7 +57,7 @@ function hiddenInResults(key: string, parent: string | undefined): boolean {
 	return (
 		RESTRICTED_FIELDS.has(key) ||
 		HIDDEN_OUTPUTS.has(key) ||
-		(key === "token" && parent !== undefined && API_KEY_OBJECTS.has(parent))
+		(parent !== undefined && HIDDEN_NESTED_OUTPUTS.has(`${parent}.${key}`))
 	);
 }
 

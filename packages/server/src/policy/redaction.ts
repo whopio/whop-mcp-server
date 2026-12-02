@@ -13,19 +13,24 @@ export const RESTRICTED_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Secrets directory routes strip from every response, at any depth.
+ * Secrets directory routes strip from every response, at any depth: an app's
+ * production secrets, API key secrets, payment client secrets, preview passes,
+ * and the security answer of a payout destination.
  */
 export const HIDDEN_OUTPUTS: ReadonlySet<string> = new Set([
 	"client_secret",
 	"preview_token",
 	"secret_key",
+	"secrets",
+	"security_answer",
 ]);
 
 /**
- * Objects whose own `token` directory routes strip from responses. `token` is
- * too common a name to strip everywhere.
+ * Secrets directory routes strip from responses only inside the named parent
+ * object, as "parent.field", because the field name alone is too common to
+ * strip everywhere: an API key's `token` and a domain transfer's `code`.
  */
-export const API_KEY_OBJECTS: ReadonlySet<string> = new Set([
-	"api_key",
-	"default_api_key",
+export const HIDDEN_NESTED_OUTPUTS: ReadonlySet<string> = new Set([
+	"api_key.token",
+	"transfer.code",
 ]);

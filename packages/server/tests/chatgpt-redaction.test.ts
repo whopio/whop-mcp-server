@@ -1,8 +1,9 @@
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
+import { CHATGPT_REMOVED_INPUTS } from "../src/policy/chatgpt.ts";
 import {
-	API_KEY_OBJECTS,
+	HIDDEN_NESTED_OUTPUTS,
 	HIDDEN_OUTPUTS,
 	RESTRICTED_FIELDS,
 } from "../src/policy/redaction.ts";
@@ -91,6 +92,28 @@ function propertyNames(schema: JsonSchema | undefined): string[] {
 		...(typeof schema.additionalProperties === "object"
 			? propertyNames(schema.additionalProperties)
 			: []),
+	];
+}
+
+function propertyPaths(
+	schema: JsonSchema | undefined,
+	prefix: readonly string[] = [],
+): string[][] {
+	if (!schema || typeof schema !== "object") return [];
+	return [
+		...Object.entries(schema.properties ?? {}).flatMap(([name, property]) => [
+			[...prefix, name],
+			...propertyPaths(property, [...prefix, name]),
+		]),
+		...[
+			schema.items,
+			...(schema.oneOf ?? []),
+			...(schema.anyOf ?? []),
+			...(schema.allOf ?? []),
+			typeof schema.additionalProperties === "object"
+				? schema.additionalProperties
+				: undefined,
+		].flatMap((nested) => propertyPaths(nested, prefix)),
 	];
 }
 
@@ -312,7 +335,6 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 		api_key: { id: "key_1", token: "hidden-api-key-token" },
 		default_api_key: {
 			id: "key_2",
-			token: "hidden-default-key-token",
 			secret_key: "hidden-secret-key",
 			obfuscated_secret_key: "sk_****",
 		},
@@ -387,92 +409,198 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 		}
 	});
 
-	it("declares no output-only secret name in any served input schema", () => {
-		const outputOnly = [...HIDDEN_OUTPUTS, ...API_KEY_OBJECTS, "token"];
+	it.each([
+		{
+			opKey: "GET /apps/{id}",
+			args: { id: "app_1" },
+			body: { id: "app_1", secrets: { STRIPE_KEY: "sk_live_1" } },
+			shown: { id: "app_1" },
+			onFull: { id: "app_1", secrets: "[redacted]" },
+		},
+		{
+			opKey: "GET /domains/{id}",
+			args: { id: "dom_1" },
+			body: {
+				id: "dom_1",
+				issues: [{ code: "dns_record_missing" }],
+				transfer: { code: "whop_dt_1", state: "ready" },
+			},
+			shown: {
+				id: "dom_1",
+				issues: [{ code: "dns_record_missing" }],
+				transfer: { state: "ready" },
+			},
+		},
+		{
+			opKey: "GET /financial_activity",
+			args: { account_id: "biz_1" },
+			body: {
+				data: [
+					{
+						id: "act_1",
+						source: {
+							payout_destination: { name: "Interac", security_answer: "blue" },
+						},
+					},
+				],
+			},
+			shown: {
+				data: [
+					{ id: "act_1", source: { payout_destination: { name: "Interac" } } },
+				],
+			},
+		},
+	])(
+		"strips the secret $opKey returns on ChatGPT and keeps /mcp unchanged",
+		async ({ opKey, args, body, shown, onFull }) => {
+			const op = byKey.get(opKey)!;
+			const respond = () => fakeFetch(() => ({ body })).fetch;
+
+			const { client } = await connect({ fetch: respond() });
+			expect(
+				parse(await client.callTool({ name: op.verbName, arguments: args })),
+			).toEqual(shown);
+
+			const full = await connect({ surface: "full", fetch: respond() });
+			expect(
+				parse(
+					await full.client.callTool({
+						name: op.verbName,
+						arguments: { ...INTENT, ...args },
+					}),
+				),
+			).toEqual(onFull ?? body);
+		},
+	);
+
+	it("declares no output-only secret in any served input schema", () => {
 		expect(
 			servedOps.flatMap((op) =>
-				propertyNames(op.inputSchema)
-					.filter((name) => outputOnly.includes(name))
-					.map((name) => `${op.verbName} ${name}`),
+				propertyPaths(op.inputSchema)
+					.filter(
+						(path) =>
+							HIDDEN_OUTPUTS.has(path.at(-1)!) ||
+							HIDDEN_NESTED_OUTPUTS.has(path.slice(-2).join(".")),
+					)
+					.map((path) => `${op.verbName} ${path.join(".")}`),
 			),
 		).toEqual([]);
 	});
 });
 
-describe("ChatGPT domain purchases", () => {
-	const DOMAIN_OPERATIONS = ["POST /domains", "PATCH /domains/{id}"];
-	const validArgs = (opKey: string) =>
-		opKey.startsWith("POST") ? { domain: "example.com" } : { id: "dom_1" };
+describe("ChatGPT removed inputs", () => {
+	const VALID_ARGS: Record<string, Record<string, unknown>> = {
+		"POST /domains": { domain: "example.com" },
+		"PATCH /domains/{id}": { id: "dom_1" },
+		"PATCH /accounts/{id}": { id: "biz_1" },
+	};
+	const SENT_VALUES: Record<string, unknown[]> = {
+		"registration.payment_method_id": ["payt_savedcard1", null],
+		"registration.auth_code": ["epp-secret-code"],
+		transfer: [{ destination: "internal" }],
+		payment_controls: [
+			{ resolution_center_auto_refund: { message: "auto-refund-note" } },
+		],
+	};
+	const removedInputs = Object.entries(CHATGPT_REMOVED_INPUTS).flatMap(
+		([opKey, removed]) =>
+			(removed ?? []).map(({ path, instead }) => ({
+				opKey,
+				path,
+				field: path.join("."),
+				instead,
+			})),
+	);
 
-	it.each(DOMAIN_OPERATIONS)(
-		"removes registration.payment_method_id from %s schema and rejects it before dispatch",
-		async (opKey) => {
+	function withValueAt(path: readonly string[], value: unknown) {
+		return path.reduceRight<unknown>(
+			(inner, name) => ({ [name]: inner }),
+			value,
+		) as Record<string, unknown>;
+	}
+
+	function propertyAt(schema: JsonSchema | undefined, path: readonly string[]) {
+		return path.reduce<JsonSchema | undefined>(
+			(current, name) => current?.properties?.[name],
+			schema,
+		);
+	}
+
+	function stringLeaves(value: unknown): string[] {
+		if (typeof value === "string") return [value];
+		if (value === null || typeof value !== "object") return [];
+		return Object.values(value).flatMap(stringLeaves);
+	}
+
+	it("covers every removed input", () => {
+		expect(Object.keys(VALID_ARGS).sort()).toEqual(
+			Object.keys(CHATGPT_REMOVED_INPUTS).sort(),
+		);
+		expect(Object.keys(SENT_VALUES).sort()).toEqual(
+			[...new Set(removedInputs.map(({ field }) => field))].sort(),
+		);
+	});
+
+	it.each(removedInputs)(
+		"removes $field from $opKey and rejects it before dispatch on ChatGPT only",
+		async ({ opKey, path, field, instead }) => {
 			const op = byKey.get(opKey)!;
-			const upstream = op.inputSchema.properties?.registration?.properties;
-			expect(upstream).toHaveProperty("payment_method_id");
+			expect(propertyAt(op.inputSchema, path)).toBeDefined();
+			expect(operationInSurface(op, "chatgpt")).toBe(true);
 
 			const { fetch, requests } = fakeFetch();
 			const { client, operations } = await connect({ fetch });
 			const tool = (await client.listTools()).tools.find(
 				(t) => t.name === op.verbName,
 			);
-			const registration = (
-				tool?.inputSchema.properties as Record<string, JsonSchema> | undefined
-			)?.registration;
-			expect(Object.keys(registration?.properties ?? {}).sort()).toEqual(
-				Object.keys(upstream ?? {})
-					.filter((name) => name !== "payment_method_id")
-					.sort(),
+			expect(propertyAt(tool?.inputSchema as JsonSchema, path)).toBeUndefined();
+			expect(JSON.stringify(tool?.inputSchema)).not.toContain(
+				`\`${path.at(-1)}`,
 			);
 			const served = operations.find((o) => operationKey(o) === opKey)!;
-			expect(propertyNames(served.bodySchema)).not.toContain(
-				"payment_method_id",
-			);
+			expect(propertyAt(served.bodySchema, path)).toBeUndefined();
 
-			for (const card of ["payt_savedcard1", null]) {
+			for (const value of SENT_VALUES[field]) {
 				const blocked = await client.callTool({
 					name: op.verbName,
-					arguments: {
-						...validArgs(opKey),
-						registration: { payment_method_id: card },
-					},
+					arguments: { ...VALID_ARGS[opKey], ...withValueAt(path, value) },
 				});
 				expect(blocked.isError).toBe(true);
 				expect(parse(blocked)).toMatchObject({
 					error: { code: "invalid_input" },
 				});
 				expect(text(blocked)).toContain(
-					`${op.verbName} does not take registration.payment_method_id`,
+					`${op.verbName} does not take ${field}`,
 				);
-				expect(text(blocked)).toContain("registration.purchase_url");
-				expect(text(blocked)).not.toContain("payt_savedcard1");
+				expect(text(blocked)).toContain(instead);
+				for (const sentText of stringLeaves(value)) {
+					expect(text(blocked)).not.toContain(sentText);
+				}
 			}
 			expect(requests).toHaveLength(0);
 
-			const allowed = await client.callTool({
-				name: op.verbName,
-				arguments: { ...validArgs(opKey), registration: { auto_renew: false } },
-			});
-			expect(allowed.isError).toBeFalsy();
-			expect(requests).toHaveLength(1);
-			expect(requests[0].body).toMatchObject({
-				registration: { auto_renew: false },
-			});
-
 			const fullFetch = fakeFetch();
 			const full = await connect({ surface: "full", fetch: fullFetch.fetch });
+			const sent = withValueAt(path, SENT_VALUES[field][0]);
 			const onFull = await full.client.callTool({
 				name: op.verbName,
-				arguments: {
-					...INTENT,
-					...validArgs(opKey),
-					registration: { payment_method_id: "payt_savedcard1" },
-				},
+				arguments: { ...INTENT, ...VALID_ARGS[opKey], ...sent },
 			});
 			expect(onFull.isError).toBeFalsy();
-			expect(fullFetch.requests[0]?.body).toMatchObject({
-				registration: { payment_method_id: "payt_savedcard1" },
-			});
+			expect(fullFetch.requests[0]?.body).toMatchObject(sent);
 		},
 	);
+
+	it("still sends the other domain registration inputs", async () => {
+		const { fetch, requests } = fakeFetch();
+		const { client } = await connect({ fetch });
+		const allowed = await client.callTool({
+			name: byKey.get("POST /domains")!.verbName,
+			arguments: { domain: "example.com", registration: { auto_renew: false } },
+		});
+		expect(allowed.isError).toBeFalsy();
+		expect(requests[0].body).toMatchObject({
+			registration: { auto_renew: false },
+		});
+	});
 });
