@@ -271,6 +271,14 @@
               "null"
             ]
           },
+          "deleted_at": {
+            "description": "When the account was deleted, as an ISO 8601 timestamp. `null` when the account is not deleted.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "description": "Account promotional description.",
             "example": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
@@ -875,6 +883,7 @@
           "total_earned_usd",
           "status",
           "status_reason",
+          "deleted_at",
           "funds_release_at",
           "volume_usd",
           "volume_l30d_usd",
@@ -183414,6 +183423,7 @@
                   "country": "us",
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "customers_l30d": null,
+                  "deleted_at": null,
                   "description": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
                   "dispute_fighter_enabled": false,
                   "economic_intelligence": false,
@@ -183746,6 +183756,7 @@
                   "country": "us",
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "customers_l30d": null,
+                  "deleted_at": null,
                   "description": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
                   "dispute_fighter_enabled": false,
                   "economic_intelligence": false,
@@ -184211,6 +184222,7 @@
                   "country": "us",
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "customers_l30d": null,
+                  "deleted_at": null,
                   "description": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
                   "dispute_fighter_enabled": false,
                   "economic_intelligence": false,
