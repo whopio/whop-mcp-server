@@ -4079,6 +4079,13 @@
             "description": "The account's Whop Ads services and payment authorization agreement. `status` is `not_required`, `pending_signature` (a signature has been requested and campaign launch is blocked until it is provided), or `signed`. While pending, read the fields to answer from `GET /verifications/{id}` and sign by submitting them via `PATCH /verifications/{id}`.",
             "type": "object"
           },
+          "ads_certifications": {
+            "items": {
+              "description": "The account's advertising certifications, one entry per certification type Whop offers. `status` is `not_started`, `pending_information` (an application is open and waiting for answers), `approved`, or `denied`. Start an application by setting a type's `status` to `pending_information` here, then answer the fields it requests via `GET`/`PATCH /verifications/{id}`. The application is approved when every field is answered. While a certification is approved, every ad on the account must link to its `url`'s domain.",
+              "type": "object"
+            },
+            "type": "array"
+          },
           "ads_payment_methods": {
             "description": "How the account pays for Whop Ads spend. `primary` is charged first; `backup` covers the charge when it fails. Each entry has a `type` of `platform_balance` (id `ldgr_`) or `card` (id `payt_`), plus display fields so the configured source renders even for a viewer who doesn't own it. `backup` is `null` when only one method is configured. `null` until ads billing has been configured.",
             "type": [
@@ -4285,6 +4292,7 @@
           "ads_reporting_currency",
           "ads_scheduling_timezone",
           "ads_agreement",
+          "ads_certifications",
           "ads_triple_whale_integration",
           "cards_auto_top_up",
           "cards_notifications",
@@ -60968,6 +60976,97 @@
                       ],
                       "type": "object"
                     },
+                    "ads_certifications": {
+                      "description": "The account's advertising certifications, one entry per certification type Whop offers. Start an application by setting a type's `status` to `pending_information` via `PATCH`, then answer the fields it requests via `GET`/`PATCH /verifications/{id}`. The application is approved when every field is answered.",
+                      "items": {
+                        "properties": {
+                          "business_name": {
+                            "description": "The business name on the latest application.",
+                            "example": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "business_type": {
+                            "description": "The kind of business on the latest application. `null` until the account applies.",
+                            "enum": [
+                              "online_pharmacy",
+                              "pharmaceutical_manufacturer",
+                              "telehealth_provider",
+                              null
+                            ],
+                            "example": "online_pharmacy",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "certification_type": {
+                            "description": "The certification this entry describes.",
+                            "enum": [
+                              "prescription_drug_ads"
+                            ],
+                            "example": "prescription_drug_ads",
+                            "type": "string"
+                          },
+                          "countries": {
+                            "description": "Countries the latest application covers, as ISO 3166-1 alpha-2 codes.",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "denial_reason": {
+                            "description": "Why the latest application was denied. `null` unless `status` is `denied`.",
+                            "example": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "request_id": {
+                            "description": "The latest application's request ID, prefixed `inrq_`. `null` until the account applies.",
+                            "example": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "description": "`not_started` until the account applies, `pending_information` while an application waits for answers, and `approved` once every field is answered. `denied` appears only on applications Whop closed.",
+                            "enum": [
+                              "not_started",
+                              "pending_information",
+                              "approved",
+                              "denied"
+                            ],
+                            "example": "not_started",
+                            "type": "string"
+                          },
+                          "url": {
+                            "description": "The LegitScript-certified website on the latest application. While the certification is approved, every ad on the account must link to this domain.",
+                            "example": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "certification_type",
+                          "status",
+                          "request_id",
+                          "business_name",
+                          "url",
+                          "business_type",
+                          "countries",
+                          "denial_reason"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "ads_payment_methods": {
                       "description": "How the account pays for Whop Ads spend. `primary` is charged first; `backup` covers the charge when the primary fails. `null` until ads billing has been configured.",
                       "properties": {
@@ -61477,6 +61576,7 @@
                     "ads_reporting_currency",
                     "ads_scheduling_timezone",
                     "ads_agreement",
+                    "ads_certifications",
                     "ads_triple_whale_integration",
                     "merchant_of_record",
                     "cards_auto_top_up",
@@ -61563,7 +61663,7 @@
         }
       ],
       "patch": {
-        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `covers_subaccount_negative_balances`, `merchant_of_record`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `customer_tracking`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
+        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`, `ads_certifications`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `covers_subaccount_negative_balances`, `merchant_of_record`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `customer_tracking`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
         "operationId": "updateAccountPreferences",
         "parameters": [
           {
@@ -61575,6 +61675,30 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "ads_certifications": {
+                    "additionalProperties": {
+                      "properties": {
+                        "status": {
+                          "description": "Must be `pending_information`.",
+                          "enum": [
+                            "pending_information"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "Opens an advertising certification application, keyed by certification type (`prescription_drug_ads`). Set the entry's `status` to `pending_information` to start, then answer the requested fields with `PATCH /verifications/{id}`. The application is approved when every field is answered. Only one application per type can be open at a time. Requires the `ad_campaign:create` scope on your API key.",
+                    "example": {
+                      "prescription_drug_ads": {
+                        "status": "pending_information"
+                      }
+                    },
+                    "type": "object"
+                  },
                   "ads_payment_methods": {
                     "description": "How the account pays for Whop Ads spend. Requires `primary`; `backup` is optional and covers the charge when the primary fails. Requires the `ad_campaign:create` scope on your API key. Configuring a `card` requires a user token; account API keys can configure only `platform_balance` sources.",
                     "properties": {
@@ -62016,6 +62140,97 @@
                         "accepted_at"
                       ],
                       "type": "object"
+                    },
+                    "ads_certifications": {
+                      "description": "The account's advertising certifications, one entry per certification type Whop offers. Start an application by setting a type's `status` to `pending_information` via `PATCH`, then answer the fields it requests via `GET`/`PATCH /verifications/{id}`. The application is approved when every field is answered.",
+                      "items": {
+                        "properties": {
+                          "business_name": {
+                            "description": "The business name on the latest application.",
+                            "example": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "business_type": {
+                            "description": "The kind of business on the latest application. `null` until the account applies.",
+                            "enum": [
+                              "online_pharmacy",
+                              "pharmaceutical_manufacturer",
+                              "telehealth_provider",
+                              null
+                            ],
+                            "example": "online_pharmacy",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "certification_type": {
+                            "description": "The certification this entry describes.",
+                            "enum": [
+                              "prescription_drug_ads"
+                            ],
+                            "example": "prescription_drug_ads",
+                            "type": "string"
+                          },
+                          "countries": {
+                            "description": "Countries the latest application covers, as ISO 3166-1 alpha-2 codes.",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "denial_reason": {
+                            "description": "Why the latest application was denied. `null` unless `status` is `denied`.",
+                            "example": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "request_id": {
+                            "description": "The latest application's request ID, prefixed `inrq_`. `null` until the account applies.",
+                            "example": "inrq_xxxxxxxxxxxxxx",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "description": "`not_started` until the account applies, `pending_information` while an application waits for answers, and `approved` once every field is answered. `denied` appears only on applications Whop closed.",
+                            "enum": [
+                              "not_started",
+                              "pending_information",
+                              "approved",
+                              "denied"
+                            ],
+                            "example": "not_started",
+                            "type": "string"
+                          },
+                          "url": {
+                            "description": "The LegitScript-certified website on the latest application. While the certification is approved, every ad on the account must link to this domain.",
+                            "example": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "certification_type",
+                          "status",
+                          "request_id",
+                          "business_name",
+                          "url",
+                          "business_type",
+                          "countries",
+                          "denial_reason"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
                     },
                     "ads_payment_methods": {
                       "description": "How the account pays for Whop Ads spend. `primary` is charged first; `backup` covers the charge when the primary fails. `null` until ads billing has been configured.",
@@ -62524,6 +62739,7 @@
                     "ads_reporting_currency",
                     "ads_scheduling_timezone",
                     "ads_agreement",
+                    "ads_certifications",
                     "ads_triple_whale_integration",
                     "merchant_of_record",
                     "cards_auto_top_up",
@@ -62572,6 +62788,10 @@
           "404": {
             "$ref": "#/components/responses/NotFound",
             "description": "account not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "an application for that certification is already open"
           }
         },
         "security": [
