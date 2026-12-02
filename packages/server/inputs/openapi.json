@@ -9044,6 +9044,17 @@
               "null"
             ]
           },
+          "migrated_from_website": {
+            "description": "The owner's own website that Whop is rebuilding, or rebuilt, as this website for the owner to publish, with how fast each loads. `null` when there is none, once the website has a published build, or when the caller lacks the `developer:manage_builds` permission on the app's account.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppMigratedFromWebsite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "description": "Display name shown on the app store and in experience navigation.",
             "example": "Shine Time Booking",
@@ -9251,6 +9262,7 @@
           "published_reviews_count",
           "average_review_rating",
           "is_whop_app",
+          "migrated_from_website",
           "app_store_description",
           "requested_permissions",
           "api_key",
@@ -9964,6 +9976,17 @@
             "example": false,
             "type": "boolean"
           },
+          "migrated_from_website": {
+            "description": "The owner's own website that Whop is rebuilding, or rebuilt, as this website for the owner to publish, with how fast each loads. `null` when there is none, once the website has a published build, or when the caller lacks the `developer:manage_builds` permission on the app's account.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppMigratedFromWebsite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "description": "Display name shown on the app store and in experience navigation.",
             "example": "Shine Time Booking",
@@ -10060,7 +10083,46 @@
           "category",
           "published_reviews_count",
           "average_review_rating",
-          "is_whop_app"
+          "is_whop_app",
+          "migrated_from_website"
+        ],
+        "type": "object"
+      },
+      "AppMigratedFromWebsite": {
+        "properties": {
+          "load_ms": {
+            "description": "Milliseconds this website's draft took to send its home page from Whop's servers, timed alongside `source_load_ms`. `null` while `building` or when it could not be timed.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_load_ms": {
+            "description": "Milliseconds the owner's own website took to send its home page from Whop's servers, the middle of three timings. `null` while `building` or when it could not be timed.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_url": {
+            "description": "The address of the owner's own website that Whop rebuilt this website from, such as `https://shop.example.com`.",
+            "type": "string"
+          },
+          "status": {
+            "description": "`building` while Whop is still rebuilding the site, `ready` once the rebuilt site is drafted and waiting for the owner to publish it.",
+            "enum": [
+              "building",
+              "ready"
+            ],
+            "example": "building",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "source_url",
+          "source_load_ms",
+          "load_ms"
         ],
         "type": "object"
       },
