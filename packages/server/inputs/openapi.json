@@ -8316,7 +8316,8 @@
         "description": "The AI agent that handles an AI chat.",
         "enum": [
           "general",
-          "support"
+          "support",
+          "automation_editor"
         ],
         "type": "string"
       },
