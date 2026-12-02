@@ -290,6 +290,30 @@ rules:
       financial: true
       confirmation: true
 
+  # ── A card-present session mints the short-lived secret a reader connects with,
+  #    which lets that device collect payments for the account. ──────────────
+  - name: card-present-session
+    match:
+      operations:
+        - POST /payment_method_types/card_present/session
+    set:
+      classification: mutating
+      credential: true
+      idempotency: supported
+      confirmation: true
+
+  # ── Attaching a buyer emails them their receipt and can move the sale and its
+  #    membership to their Whop account, which cannot be undone. ─────────────
+  - name: in-person-buyer-attach
+    match:
+      operations:
+        - POST /payments/{id}/attach_buyer
+    set:
+      classification: mutating
+      externalPublication: true
+      idempotency: supported
+      confirmation: true
+
   - name: setup-intent-creation
     match:
       operations:

@@ -12950,6 +12950,118 @@
         ],
         "type": "string"
       },
+      "CardPresentOnboarding": {
+        "description": "Where an account stands with in-person collection on one Tap to Pay platform. `platform` picks the variant, so switching on it gives you exactly that platform's answer.",
+        "discriminator": {
+          "mapping": {
+            "android": "#/components/schemas/CardPresentOnboardingAndroid",
+            "ios": "#/components/schemas/CardPresentOnboardingIos"
+          },
+          "propertyName": "platform"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CardPresentOnboardingIos"
+          },
+          {
+            "$ref": "#/components/schemas/CardPresentOnboardingAndroid"
+          }
+        ]
+      },
+      "CardPresentOnboardingAndroid": {
+        "properties": {
+          "object": {
+            "description": "Always `card_present_onboarding`.",
+            "enum": [
+              "card_present_onboarding"
+            ],
+            "example": "card_present_onboarding",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Always `android`: this answer is for Tap to Pay on Android.",
+            "enum": [
+              "android"
+            ],
+            "example": "android",
+            "type": "string"
+          },
+          "status": {
+            "description": "Whether the account can collect in-person payments. `active`: the account can collect. `needs_onboarding`: the account is eligible but not enabled, so request onboarding. `pending`: onboarding was requested and Whop is still enabling card payments on the account. `unsupported`: the country, the account state, or the payment account does not allow it.",
+            "enum": [
+              "unsupported",
+              "needs_onboarding",
+              "pending",
+              "active"
+            ],
+            "example": "unsupported",
+            "type": "string"
+          },
+          "supported_countries": {
+            "items": {
+              "description": "The seller countries Tap to Pay on Android is offered in. Two-letter ISO 3166-1 codes.",
+              "example": "GB",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "object",
+          "platform",
+          "status",
+          "supported_countries"
+        ],
+        "title": "Android",
+        "type": "object"
+      },
+      "CardPresentOnboardingIos": {
+        "properties": {
+          "object": {
+            "description": "Always `card_present_onboarding`.",
+            "enum": [
+              "card_present_onboarding"
+            ],
+            "example": "card_present_onboarding",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Always `ios`: this answer is for Tap to Pay on iPhone.",
+            "enum": [
+              "ios"
+            ],
+            "example": "ios",
+            "type": "string"
+          },
+          "status": {
+            "description": "Whether the account can collect in-person payments. `active`: the account can collect. `needs_onboarding`: the account is eligible but not enabled, so request onboarding. `pending`: onboarding was requested and Whop is still enabling card payments on the account. `unsupported`: the country, the account state, or the payment account does not allow it.",
+            "enum": [
+              "unsupported",
+              "needs_onboarding",
+              "pending",
+              "active"
+            ],
+            "example": "active",
+            "type": "string"
+          },
+          "supported_countries": {
+            "items": {
+              "description": "The seller countries Tap to Pay on iPhone is offered in. Two-letter ISO 3166-1 codes.",
+              "example": "AT",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "object",
+          "platform",
+          "status",
+          "supported_countries"
+        ],
+        "title": "iOS",
+        "type": "object"
+      },
       "CardSurchargePreferences": {
         "properties": {
           "enabled": {
@@ -41276,6 +41388,49 @@
             "type": "object"
           }
         ],
+        "type": "object"
+      },
+      "PaymentMethodTypeSessionCardPresent": {
+        "$ref": "#/components/schemas/PaymentMethodTypeSessionCardPresentReader",
+        "description": "The credentials a reader connects with."
+      },
+      "PaymentMethodTypeSessionCardPresentReader": {
+        "properties": {
+          "location_id": {
+            "description": "The location the reader registers against. Pass it with `secret` when the reader connects.",
+            "example": "tml_abc",
+            "type": "string"
+          },
+          "on_behalf_of_account": {
+            "description": "The account the reader settles payments on. Pass it with `secret` when the reader connects. `null` when Whop settles the payment in the seller's country.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "platform": {
+            "description": "The platform the session was created for.",
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "example": "android",
+            "type": "string"
+          },
+          "secret": {
+            "description": "The short-lived secret the reader connects with. It expires after one hour. Create a new session for each reader connection.",
+            "example": "pst_test_abc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "secret",
+          "location_id",
+          "on_behalf_of_account"
+        ],
+        "title": "Reader",
         "type": "object"
       },
       "PaymentMethodTypes": {
@@ -137984,6 +138139,167 @@
       },
       "x-whop-surface": "native"
     },
+    "/payment_method_types/card_present/onboarding": {
+      "get": {
+        "description": "Returns whether the account can collect in-person payments with Tap to Pay on the named platform. `status` is `active` when the account can collect, and `needs_onboarding` when it is eligible but not enabled yet. It is `pending` while Whop enables card payments on the account, and `unsupported` otherwise. Tap to Pay is offered in different countries on each platform.",
+        "operationId": "retrieveCardPresentOnboarding",
+        "parameters": [
+          {
+            "description": "The account (`biz_`) to answer for. Defaults to the caller's own account.",
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The Tap to Pay platform to answer for.",
+            "in": "query",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ios",
+                "android"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardPresentOnboarding"
+                }
+              }
+            },
+            "description": "Onboarding state retrieved"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve Card Present onboarding",
+        "tags": [
+          "Payment Method Types"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "x-whop-surface": "native"
+    },
+    "/payment_method_types/card_present/session": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Creates the short-lived credentials a device needs to collect in-person payments for the account. The credentials let a device collect payments for the account, so the caller must hold `payment:charge` on it. Create a new session for each reader connection.",
+        "operationId": "createCardPresentPaymentMethodTypeSession",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account (`biz_`) the device collects for. The caller must hold `payment:charge` on it.",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "platform": {
+                    "description": "The platform the reader runs on. Tap to Pay is offered in different countries on each platform, so Whop checks the account against the named one.",
+                    "enum": [
+                      "ios",
+                      "android"
+                    ],
+                    "example": "ios",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "platform",
+                  "account_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A short-lived provider grant for collecting one payment method type.",
+                  "properties": {
+                    "object": {
+                      "enum": [
+                        "payment_method_type_session"
+                      ],
+                      "example": "payment_method_type_session",
+                      "type": "string"
+                    },
+                    "session": {
+                      "$ref": "#/components/schemas/PaymentMethodTypeSessionCardPresent"
+                    },
+                    "type": {
+                      "enum": [
+                        "card_present"
+                      ],
+                      "example": "card_present",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "type",
+                    "session"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "card present connection token for Android"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "a session without a platform"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create Card Present Session",
+        "tags": [
+          "Payment Method Types"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
     "/payment_methods": {
       "get": {
         "description": "Returns a paginated list of saved payment methods for a member or account, or for the authenticated user when you pass neither.\n\nRequired permissions:\n - `member:payment_methods:read`",
@@ -144048,6 +144364,85 @@
           }
         ],
         "summary": "Update Payment",
+        "tags": [
+          "Payments"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/payments/{id}/attach_buyer": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Attaches the buyer's email address to an in-person payment after the card was tapped. When the payment is `paid`, Whop sends its order confirmation email to the buyer. When the email belongs to a Whop account, the payment and any membership move to that account. Otherwise the anonymous in-person customer takes the email, and a membership sends its `membership.activated` webhook again. The request is refused for a payment taken online, and for a payment that the buyer's card already linked to their Whop account. A retry with the same `Idempotency-Key` returns the first response. A retry with a new key sends the email again.",
+        "operationId": "attachBuyerPayment",
+        "parameters": [
+          {
+            "description": "The unique identifier of the payment.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "email": {
+                    "description": "The buyer's email address, as the buyer gave it at the point of sale.",
+                    "example": "buyer@shinetime.example",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStatus"
+                }
+              }
+            },
+            "description": "Buyer attached"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "Missing email"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Payment not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Attach a buyer to an in-person payment",
         "tags": [
           "Payments"
         ]
@@ -183403,6 +183798,11 @@
       "x-whop-summary": "A short-lived reference to payment details collected from a buyer."
     },
     {
+      "description": "A Payment Method Type is one way a buyer can pay an account. Examples are a card, a wallet, and a card tapped on the seller's phone (`card_present`).\n\nUse the Payment Method Types API to [check whether an account can take in-person payments](/api-reference/payment-method-types/retrieve-card-present-onboarding) with Tap to Pay. Then [create the short-lived credentials](/api-reference/payment-method-types/create-card-present-session) that a reader connects with. After the reader connects, [create a payment](/api-reference/payments/create-payment) with a `card_present` payment method. To send the buyer a receipt, [attach their email](/api-reference/payments/attach-a-buyer-to-an-in-person-payment).\n",
+      "name": "Payment Method Types",
+      "x-whop-summary": "The ways a buyer can pay, and what a seller's phone needs to take a card in person."
+    },
+    {
       "description": "A Payment Quote prices a purchase exactly as a payment for it will be charged: the same line pricing, promo code, and tax, for a buyer located by the address, country, or IP address you send. A quote is priced once, can be consumed by one payment, and expires.\n\nUse the Payment Quotes API to show a buyer the total, tax, and currency before they pay, then pass the quote's `id` as `quote_id` when you create the payment to charge exactly that quote. Quote again whenever the cart, promo code, or address changes.\n",
       "name": "Payment Quotes",
       "x-whop-summary": "A purchase priced before it is paid: its lines, promo code and tax."
@@ -204740,6 +205140,7 @@
         "Payments",
         "Invoices",
         "Confirmation Tokens",
+        "Payment Method Types",
         "Payment Quotes",
         "Setup Intents",
         "Refunds",
