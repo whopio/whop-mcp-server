@@ -10112,7 +10112,7 @@
             ]
           },
           "source_load_ms": {
-            "description": "Milliseconds the owner's own website took to send its home page from Whop's servers, the middle of three timings. `null` while `building` or when it could not be timed.",
+            "description": "Milliseconds the owner's own website took to send its home page from Whop's servers, the middle of five timings taken after two warm-up loads. `null` while `building` or when it could not be timed.",
             "type": [
               "integer",
               "null"
