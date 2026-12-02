@@ -2,6 +2,7 @@ import type { AuthRequest } from "@cloudflare/workers-oauth-provider";
 import { normalizeMcpClientName } from "./grant.ts";
 import { errorPage, escapeHtml, htmlResponse, whopLogoSvg } from "./html.ts";
 import { openJson, sealJson } from "./pending-state.ts";
+import { serverCardResponse } from "./server-card.ts";
 import { registry } from "./registry.ts";
 import {
 	routeForAuthorizeRequest,
@@ -261,6 +262,8 @@ export const defaultHandler = {
 		const url = new URL(request.url);
 		const verification = domainVerificationResponse(url.pathname, env);
 		if (verification) return verification;
+		const card = serverCardResponse(url.pathname, env.MCP_BASE_URL);
+		if (card) return card;
 		try {
 			// Awaited so rejections reach the catch instead of unhandled 500s.
 			if (url.pathname === "/authorize") {

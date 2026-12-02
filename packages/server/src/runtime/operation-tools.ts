@@ -60,6 +60,7 @@ const STOP_WORDS = new Set([
 	"with",
 	"from",
 	"please",
+	"whop",
 ]);
 
 /**
@@ -92,6 +93,9 @@ const VERBS: Record<string, string> = {
 };
 const READ_VERBS = new Set(["list", "get"]);
 
+/** Whop-wide market questions all land on the platform trends report. */
+const PLATFORM_TRENDS = ["platform", "trend"];
+
 const SYNONYMS: Record<string, string[]> = {
 	sell: ["product", "variant", "checkout"],
 	sale: ["payment"],
@@ -118,7 +122,6 @@ const SYNONYMS: Record<string, string[]> = {
 	business: ["account"],
 	company: ["account"],
 	store: ["account", "product"],
-	whop: ["product"],
 	dm: ["dm", "channel", "message"],
 	chat: ["message", "channel"],
 	inbox: ["dm", "channel"],
@@ -127,7 +130,18 @@ const SYNONYMS: Record<string, string[]> = {
 	lesson: ["course"],
 	metric: ["stat"],
 	analytic: ["stat"],
-	trend: ["stat", "series"],
+	trend: ["stat", "series", ...PLATFORM_TRENDS],
+	industry: PLATFORM_TRENDS,
+	niche: PLATFORM_TRENDS,
+	market: PLATFORM_TRENDS,
+	marketplace: PLATFORM_TRENDS,
+	category: PLATFORM_TRENDS,
+	growth: PLATFORM_TRENDS,
+	grow: PLATFORM_TRENDS,
+	grew: PLATFORM_TRENDS,
+	fast: PLATFORM_TRENDS,
+	discover: PLATFORM_TRENDS,
+	top: PLATFORM_TRENDS,
 	withdraw: ["payout"],
 	cashout: ["payout"],
 	webhook: ["webhook"],
@@ -168,8 +182,10 @@ function stem(token: string): string {
 	if (token.length > 4 && token.endsWith("ies"))
 		return `${token.slice(0, -3)}y`;
 	if (token.length > 3 && token.endsWith("s") && !token.endsWith("ss")) {
-		return token.slice(0, -1);
+		return stem(token.slice(0, -1));
 	}
+	if (token.length > 5 && token.endsWith("ing")) return token.slice(0, -3);
+	if (token.length > 5 && token.endsWith("est")) return token.slice(0, -3);
 	return token;
 }
 
@@ -486,15 +502,16 @@ export function operationTools(
 					MAX_SEARCH_LIMIT,
 				);
 				const verb = queryVerb(args.query as string);
-				const words = tokenize(args.query as string).filter(
-					(token) => !STOP_TOKENS.has(token),
-				);
+				const words = tokenize(args.query as string)
+					.filter((token) => !STOP_TOKENS.has(token))
+					.slice(0, 1);
 				const matches = index
 					.map((entry) => ({ entry, ...score(entry, terms) }))
 					.filter((match) => match.total > 0)
 					.sort(
 						(a, b) =>
 							b.total - a.total ||
+							(verb ? 0 : b.literal - a.literal) ||
 							verbPreference(b.entry, verb, words) -
 								verbPreference(a.entry, verb, words) ||
 							b.literal - a.literal ||

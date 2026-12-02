@@ -108,11 +108,13 @@ overrides:
   # time series carries 75 optional filters, so it lists the common ones.
   "GET /stats/time_series/{metric}":
     description: >-
-      Chart a business metric over time for an account or user, as points
-      over a date range. Use it for trend questions. Find the metric names
-      with stats_time-series_list. Traffic metrics allow at most 30 days
-      per request: split longer ranges into 30-day windows. For a single total that is not bucketed
-      over time, use a report from stats_reports_list.
+      Chart one business's own metric over time, as points over a date range.
+      For Whop-wide industry or niche trends use stats_reports_platform_trends.
+      Find metric names with stats_time-series_list; a metric marked "only
+      available with account_id=platform" is Whop-wide: use mode=public and no
+      account_id. Traffic metrics allow at most 30 days per request: split
+      longer ranges into 30-day windows. For a single total not bucketed over
+      time, use a report from stats_reports_list.
     listedSchemaOnly:
       - account_id
       - breakdown_by
@@ -125,6 +127,18 @@ overrides:
       - product
       - time_zone
       - user_id
+
+  "GET /stats/reports/platform_trends":
+    description: >-
+      Whop-wide market data from whop.com/trends: which industries, niches and
+      product categories make the most money and grow fastest. Public, no
+      account needed: never pass account_id or mode. Set breakdown_by
+      (industry_type, product_category) and windows such as "30d,prev:30d" to
+      compare growth.
+    listedSchemaOnly:
+      - breakdown_by
+      - first
+      - windows
 
   "GET /apps":
     listedSchemaOnly:
@@ -828,6 +842,7 @@ core:
   - "PATCH /accounts/{id}"
   - "GET /stats/time_series"
   - "GET /stats/time_series/{metric}"
+  - "GET /stats/reports/platform_trends"
   - "GET /payments"
   - "GET /recommended_actions"
   - "POST /recommended_actions/{id}/dismiss"

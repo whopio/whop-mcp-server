@@ -87,6 +87,34 @@ describe("search_operations", () => {
 		});
 	}
 
+	it("finds the platform trends report from market questions", async () => {
+		const client = await connect();
+		for (const query of [
+			"top industries on whop",
+			"trending niches on whop",
+			"which industries on Whop grew fastest in the last 30 days?",
+			"whop trends",
+			"discover",
+			"which niches make the most money on whop by category",
+		]) {
+			const names = await searchNames(client, query);
+			expect(names[0], query).toBe("stats_reports_platform_trends");
+		}
+	});
+
+	it("keeps destructive writes behind reads for a read intent", async () => {
+		const client = await connect();
+		const names = await searchNames(client, "stats report");
+		expect(names.slice(0, 2)).toContain("stats_reports_platform_trends");
+		expect(names[0]).not.toBe("ads_report-stats");
+	});
+
+	it("stems -ing and -est so inflected words still match", () => {
+		expect(expandQuery("trending")[0]).toEqual(expandQuery("trend")[0]);
+		expect(expandQuery("fastest")[0]).toEqual(expandQuery("fast")[0]);
+		expect(expandQuery("industries")[0]?.[0]).toBe("industry");
+	});
+
 	it("returns the input schema for the best match only", async () => {
 		const client = await connect();
 		const result = await client.callTool({
@@ -187,6 +215,22 @@ describe("search_operations", () => {
 		expect(await searchNames(readOnly, "create a promo code")).not.toContain(
 			"promo-codes_create",
 		);
+	});
+});
+
+describe("platform trends discovery", () => {
+	it("lists the report as a tool and points market questions at it", async () => {
+		const client = await connect();
+		const tools = (await client.listTools()).tools;
+		const trends = tools.find(
+			(tool) => tool.name === "get_platform_trends_report",
+		);
+		expect(trends?.description).toContain("whop.com/trends");
+		expect(trends?.inputSchema.properties).not.toHaveProperty("account_id");
+		expect(trends?.inputSchema.properties).toHaveProperty("breakdown_by");
+		expect(client.getInstructions()).toContain("get_platform_trends_report");
+		const series = tools.find((tool) => tool.name === "get_metric_time_series");
+		expect(series?.description).toContain("get_platform_trends_report");
 	});
 });
 

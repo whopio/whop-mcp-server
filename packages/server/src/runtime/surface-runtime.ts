@@ -69,6 +69,9 @@ export interface SurfaceRuntime {
 const GUIDES_INSTRUCTION =
 	"Step-by-step guides for common Whop workflows are resources under whop://guides/. whop://guides/finding-tools shows how to reach operations that aren't in the tool list.";
 
+const PLATFORM_TRENDS_INSTRUCTION =
+	"For market questions about all of Whop (top industries, niches or categories, what grows fastest), call stats_reports_platform_trends: public data, no account needed.";
+
 function formatInstructions(
 	ctx: SurfaceInstructionsContext,
 	options: {
@@ -107,6 +110,9 @@ function formatInstructions(
 			? [
 					"For each user message, generate one UUID intent_id and reuse it for every tool call that asks for intent_id while fulfilling that message. Copy the original user request into intent. Both fields are attribution metadata and are not sent as Whop API arguments.",
 				]
+			: []),
+		...(operations.some((op) => op.toolName === "stats_reports_platform_trends")
+			? [PLATFORM_TRENDS_INSTRUCTION]
 			: []),
 		...builtins.flatMap((tool) => tool.instruction ?? []),
 		...(guides ? [GUIDES_INSTRUCTION] : []),

@@ -440,3 +440,27 @@ describe("OAuth authorize", () => {
 		expect(pendingWrites).toBe(0);
 	});
 });
+
+describe("MCP server card", () => {
+	it("serves the card without auth, listing the endpoint, OAuth and platform trends", async () => {
+		const response = await defaultHandler.fetch(
+			new Request("https://mcp.whop.com/.well-known/mcp/server-card.json"),
+			envStub({ MCP_BASE_URL: "https://mcp.whop.com" }),
+		);
+		expect(response.status).toBe(200);
+		const card = (await response.json()) as {
+			name: string;
+			remotes: { type: string; url: string }[];
+			authentication: { schemes: string[] };
+			publicData: { tool: string }[];
+		};
+		expect(card.name).toBe("com.whop/mcp");
+		expect(card.remotes).toEqual([
+			{ type: "streamable-http", url: "https://mcp.whop.com/mcp" },
+		]);
+		expect(card.authentication.schemes).toContain("oauth2");
+		expect(card.publicData.map((entry) => entry.tool)).toContain(
+			"get_platform_trends_report",
+		);
+	});
+});
