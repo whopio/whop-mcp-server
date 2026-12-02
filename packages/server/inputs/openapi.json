@@ -297,6 +297,14 @@
             "example": false,
             "type": "boolean"
           },
+          "dispute_rate": {
+            "description": "Share of the account's paid receipts that were disputed, as a percentage (`1.0` is 1%). Computed only on `list` for callers with `stats:read` on the account, and `null` otherwise.",
+            "example": 0.0,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "economic_intelligence": {
             "description": "Whether Economic Intelligence is on for the account. It turns off automatically when its committed period ends. While it is off, the account can't activate an experiment or run a recommendation.",
             "example": false,
@@ -889,6 +897,7 @@
           "volume_l30d_usd",
           "customers_l30d",
           "ads_spend_usd",
+          "dispute_rate",
           "level",
           "capabilities",
           "payment_controls",
@@ -58373,7 +58382,7 @@
             }
           },
           {
-            "description": "The field to sort accounts by. `volume` requires `stats:read` on the parent account.",
+            "description": "The field to sort accounts by. `volume` and `dispute_rate` require `stats:read` on the parent account, and `dispute_rate` requires `parent_account_id`.",
             "in": "query",
             "name": "order",
             "required": false,
@@ -58381,7 +58390,8 @@
               "default": "created_at",
               "enum": [
                 "created_at",
-                "volume"
+                "volume",
+                "dispute_rate"
               ],
               "type": "string"
             }
@@ -183821,6 +183831,7 @@
                   "deleted_at": null,
                   "description": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
                   "dispute_fighter_enabled": false,
+                  "dispute_rate": null,
                   "economic_intelligence": false,
                   "email": "marcus@shinetime.example",
                   "eula": null,
@@ -184154,6 +184165,7 @@
                   "deleted_at": null,
                   "description": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
                   "dispute_fighter_enabled": false,
+                  "dispute_rate": null,
                   "economic_intelligence": false,
                   "email": "marcus@shinetime.example",
                   "eula": null,
@@ -184620,6 +184632,7 @@
                   "deleted_at": null,
                   "description": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
                   "dispute_fighter_enabled": false,
+                  "dispute_rate": null,
                   "economic_intelligence": false,
                   "email": "marcus@shinetime.example",
                   "eula": null,
