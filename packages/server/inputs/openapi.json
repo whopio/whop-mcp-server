@@ -15093,6 +15093,115 @@
         ],
         "type": "string"
       },
+      "CheckoutSessionBranding": {
+        "properties": {
+          "background_color": {
+            "description": "Page background, as a `#rrggbb` hex color.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "background_text_color": {
+            "description": "`black` or `white`, whichever reads against the background.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "border_style": {
+            "description": "The corner style the seller chose.",
+            "enum": [
+              "rounded",
+              "pill",
+              "rectangular",
+              null
+            ],
+            "example": "rounded",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "button_color": {
+            "description": "Pay button fill, as a `#rrggbb` hex color.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "button_radius": {
+            "description": "The CSS `border-radius` for buttons at that border style.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "button_text_color": {
+            "description": "`black` or `white`, whichever reads against the button.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "container_radius": {
+            "description": "The CSS `border-radius` for containers at that border style.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "font_family": {
+            "description": "The font the seller chose.",
+            "enum": [
+              "system",
+              "roboto",
+              "open_sans",
+              null
+            ],
+            "example": "system",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "font_url": {
+            "description": "The stylesheet to load for that font, or `null` for the system font.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "input_radius": {
+            "description": "The CSS `border-radius` for inputs at that border style.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolved_font_family": {
+            "description": "The CSS `font-family` value for that font, or `null` for the system font.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "background_color",
+          "background_text_color",
+          "button_color",
+          "button_text_color",
+          "font_family",
+          "resolved_font_family",
+          "font_url",
+          "border_style",
+          "button_radius",
+          "input_radius",
+          "container_radius"
+        ],
+        "type": "object"
+      },
       "CheckoutSessionPaymentMethodConfiguration": {
         "properties": {
           "disabled": {
@@ -22220,7 +22329,9 @@
               "app",
               "app_build",
               "product",
-              "plan"
+              "plan",
+              "account",
+              "checkout_configuration"
             ],
             "example": "app",
             "type": "string"
@@ -47267,7 +47378,7 @@
             "type": "string"
           },
           "preview": {
-            "description": "The website change the action makes when it runs. `type` picks the shape. New types can be added, so skip a preview whose `type` you do not know. `null` while the action is `preparing`, or when the action does not change a website.",
+            "description": "The change the action makes when it runs, to show before running it. `type` picks the shape. New types can be added, so skip a preview whose `type` you do not know. `null` while the action is `preparing`, or when the action has nothing to show.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/RecommendedActionPreview"
@@ -47339,7 +47450,8 @@
               "create_message_automation",
               "improve_landing_page",
               "fix_broken_website",
-              "clone_and_ab_test_site"
+              "clone_and_ab_test_site",
+              "optimize_checkout"
             ],
             "example": "improve_landing_page",
             "type": "string"
@@ -47403,10 +47515,73 @@
         ],
         "type": "object"
       },
+      "RecommendedActionCheckoutChangePreview": {
+        "properties": {
+          "control": {
+            "$ref": "#/components/schemas/RecommendedActionCheckoutPreviewSide",
+            "description": "The checkout as it stands."
+          },
+          "plan_id": {
+            "description": "Plan the two checkouts are previewed on, prefixed `plan_`.",
+            "type": "string"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/RecommendedActionCheckoutPreviewSide",
+            "description": "The checkout with the change."
+          },
+          "type": {
+            "description": "Always `checkout_change`. Running the action tests the checkout with the change against the checkout as it stands.",
+            "enum": [
+              "checkout_change"
+            ],
+            "example": "checkout_change",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "plan_id",
+          "control",
+          "treatment"
+        ],
+        "type": "object"
+      },
+      "RecommendedActionCheckoutPreviewSide": {
+        "properties": {
+          "branding": {
+            "description": "The checkout's appearance, resolved plan first, then account. `null` when nobody set any.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutSessionBranding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_method_configuration": {
+            "description": "The configuration governing the checkout's payment methods, resolved plan first, then account. Apply it over the payment method types catalogue for the offerable set. `null` means platform defaults apply.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutSessionPaymentMethodConfiguration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "branding",
+          "payment_method_configuration"
+        ],
+        "type": "object"
+      },
       "RecommendedActionPreview": {
-        "description": "The website change a recommended action makes when it runs. `type` picks the shape. New types can be added, so skip a preview whose `type` you do not know.",
+        "description": "The change a recommended action makes when it runs, to show before running it. `type` picks the shape. New types can be added, so skip a preview whose `type` you do not know.",
         "discriminator": {
           "mapping": {
+            "checkout_change": "#/components/schemas/RecommendedActionCheckoutChangePreview",
             "website_ab_test": "#/components/schemas/RecommendedActionWebsiteAbTestPreview",
             "website_change": "#/components/schemas/RecommendedActionWebsiteChangePreview"
           },
@@ -47418,6 +47593,9 @@
           },
           {
             "$ref": "#/components/schemas/RecommendedActionWebsiteAbTestPreview"
+          },
+          {
+            "$ref": "#/components/schemas/RecommendedActionCheckoutChangePreview"
           }
         ]
       },
@@ -90634,6 +90812,46 @@
                     "example": "tanyacole",
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "checkout_styling": {
+                    "description": "Checkout appearance over the variant's and account's: hex colors, a font key and a corner shape.",
+                    "properties": {
+                      "background_color": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "border_style": {
+                        "enum": [
+                          "rounded",
+                          "pill",
+                          "rectangular",
+                          null
+                        ],
+                        "example": "rounded",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "button_color": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "font_family": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
