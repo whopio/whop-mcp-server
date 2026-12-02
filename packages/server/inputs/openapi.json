@@ -193575,7 +193575,7 @@
     },
     "identity_profile.updated": {
       "post": {
-        "description": "Sent whenever an identity profile changes state — a verification is approved, needs action, or is rejected, or a Whop review opens or clears. Every other identity_profile event is also delivered as an identity_profile.updated, so you can subscribe to this single event and re-fetch the verification to read its current status.\n\nRequired permissions:\n - `identity:read`\n - `webhook_receive:identity_profiles`",
+        "description": "Sent whenever an identity profile changes state. That happens when a verification is approved, needs action, or is rejected, or when a Whop review opens or clears. Every other identity_profile event is also delivered as an identity_profile.updated. Subscribe to this single event and re-fetch the verification to read its current status.\n\nRequired permissions:\n - `identity:read`\n - `webhook_receive:identity_profiles`",
         "parameters": [
           {
             "in": "header",
