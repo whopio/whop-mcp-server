@@ -11280,7 +11280,8 @@
           "subscription_update",
           "one_time",
           "manual",
-          "subscription"
+          "subscription",
+          "add_on"
         ],
         "example": "subscription_create",
         "type": "string"
@@ -33827,7 +33828,7 @@
             ]
           },
           "billing_reason": {
-            "description": "Why the charge was created: a first purchase, a renewal, a one-time payment, or a manual charge.",
+            "description": "Why the charge was created: a first purchase, a renewal, a one-time payment, or a manual charge. `add_on` is a one-time charge that added items to an existing membership.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BillingReasons"
@@ -58704,13 +58705,13 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden",
-            "description": "credential lacks the required balance-read scope"
+            "description": "credential lacks the required basic-read scope"
           }
         },
         "security": [
           {
             "bearerAuth": [
-              "company:balance:read"
+              "company:basic:read"
             ]
           }
         ],
@@ -140685,7 +140686,8 @@
                 "subscription_update",
                 "one_time",
                 "manual",
-                "subscription"
+                "subscription",
+                "add_on"
               ],
               "type": "string"
             }
@@ -140861,7 +140863,8 @@
                   "subscription_update",
                   "one_time",
                   "manual",
-                  "subscription"
+                  "subscription",
+                  "add_on"
                 ],
                 "example": "subscription_cycle",
                 "type": "string"
@@ -141976,6 +141979,14 @@
                           "null"
                         ]
                       },
+                      "membership_id": {
+                        "description": "The order to add this payment to as a one-time add-on, prefixed `mem_`. Only with `member_id` and `payment_method_id`. The membership must belong to the member and be `active`, `trialing` or `completed`. A membership that renews, expires or has no items is not supported yet. Every variant must be one-time, in stock, not free, without `expiration_days`, and priced in the membership's currency. The membership's first paid payment must be less than 24 hours old. Once the payment is paid, each item becomes a line on the membership. An item whose variant the membership already has adds to that line's quantity. The membership's status, renewal dates and payment method do not change. When `shipping_address` is left out, the payment ships to the address of the membership's last paid payment. Cannot be combined with `promo_code`, `promo_code_id`, `affiliate_code` or `quote_id`.",
+                        "example": "mem_xxxxxxxxxxxxxx",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "metadata": {
                         "additionalProperties": {
                           "type": "string"
@@ -141991,7 +142002,7 @@
                       },
                       "off_session": {
                         "description": "Whether the buyer is absent from your checkout and can't authenticate. Pass true when you charge the card without the buyer, such as a renewal on your own schedule. Pass false when the buyer is present, such as a one-click upsell right after checkout: the charge is processed as a customer-initiated card-on-file payment, and if the issuer asks the buyer to authenticate, the payment's status is `requires_action` with a `next_action` to send them to, after which they return to `return_url`. From API version 2026-10-07-1 it defaults to false when `return_url` is provided and to true otherwise; before that version it defaults to true. A saved Apple Pay, Google Pay or PayPal payment method is always charged with `off_session` true. Ignored unless `member_id` and `payment_method_id` are provided.",
-                        "example": true,
+                        "example": false,
                         "type": [
                           "boolean",
                           "null"
@@ -143063,7 +143074,8 @@
                   "subscription_update",
                   "one_time",
                   "manual",
-                  "subscription"
+                  "subscription",
+                  "add_on"
                 ],
                 "example": "subscription_cycle",
                 "type": "string"
@@ -156116,11 +156128,12 @@
                     "type": "string"
                   },
                   "amount_off": {
-                    "description": "The discount. For `percentage`, a whole percent from 0.01 to 100 (25 means 25% off). Responses return it as a fraction, 0.25. For `flat_amount`, an amount in `base_currency` units, such as dollars (5 means $5.00).",
+                    "description": "The discount. For `percentage`, a whole percent from 1 to 100 (25 means 25% off). Responses return it as a fraction, 0.25. For `flat_amount`, an amount in `base_currency` units, such as dollars (5 means $5.00).",
                     "example": 25,
                     "type": "number"
                   },
                   "base_currency": {
+                    "description": "Defaults to the currency of the account's country, or `usd`.",
                     "enum": [
                       "usd",
                       "sgd",
@@ -156238,6 +156251,7 @@
                     ]
                   },
                   "new_users_only": {
+                    "description": "Defaults to false.",
                     "example": true,
                     "type": "boolean"
                   },
@@ -156253,7 +156267,7 @@
                     ]
                   },
                   "promo_duration_months": {
-                    "description": "How many billing cycles the discount applies to: 0 for every payment, 1 for the first payment only, N to cover the first N payments.",
+                    "description": "How many billing cycles the discount applies to: 0 for every payment, 1 for the first payment only, N to cover the first N payments. Defaults to 0.",
                     "example": 3,
                     "type": "integer"
                   },
@@ -156289,10 +156303,7 @@
                 "required": [
                   "account_id",
                   "amount_off",
-                  "base_currency",
                   "code",
-                  "new_users_only",
-                  "promo_duration_months",
                   "promo_type"
                 ],
                 "type": "object"
@@ -202882,7 +202893,7 @@
     },
     "shipping_address.changed": {
       "post": {
-        "description": "Sent while a buyer picks a shipping address on PayPal's page, for a purchase the seller prices. Whop calls the account's oldest enabled `https` webhook with this event and waits up to 4 seconds for the reply: a Money total for every line in `line_items`, tax and shipping included, or `{ \"decline\": true }`. A late, failed or invalid reply refuses the address, and the buyer picks another. The call isn't retried and has no test event",
+        "description": "Sent while a buyer picks a shipping address on PayPal's page, for a purchase the seller prices. Whop calls every enabled `https` webhook subscribed to this event, up to 5, oldest first. The calls go out at the same time, and Whop waits up to 4 seconds for the replies. A valid reply is a Money total for every line in `line_items`, tax and shipping included. The first valid total prices the address. A webhook can reply `{ \"decline\": true }` instead. A decline refuses the address only when no webhook replies with a total. A late, failed or invalid reply is ignored. If no webhook replies with a total, the buyer picks another address. Each request is signed with that webhook's own secret. The calls aren't retried and have no test event",
         "parameters": [
           {
             "in": "header",
