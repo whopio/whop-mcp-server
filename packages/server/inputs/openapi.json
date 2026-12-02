@@ -5684,6 +5684,13 @@
               }
             ]
           },
+          "account_ads_certifications": {
+            "items": {
+              "$ref": "#/components/schemas/AdsCertification",
+              "description": "The account's approved advertising certifications, one per type, such as its LegitScript certification for prescription drug ads. Set on campaigns you run or can claim for another account. Empty on your own account's campaigns and when the account has none."
+            },
+            "type": "array"
+          },
           "added_to_cart_value": {
             "description": "USD value attributed to add-to-cart events. Sums the value sent with each event, normalized to USD; events without a value contribute 0.",
             "example": 12650.0,
@@ -6227,6 +6234,7 @@
           "created_at",
           "updated_at",
           "account",
+          "account_ads_certifications",
           "target_cost_per_result",
           "target_result_event",
           "issues"
@@ -7903,6 +7911,61 @@
         "required": [
           "language",
           "text"
+        ],
+        "type": "object"
+      },
+      "AdsCertification": {
+        "properties": {
+          "business_name": {
+            "description": "The business name on the certification.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "business_type": {
+            "description": "The kind of certified business.",
+            "enum": [
+              "online_pharmacy",
+              "pharmaceutical_manufacturer",
+              "telehealth_provider",
+              null
+            ],
+            "example": "online_pharmacy",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "certification_type": {
+            "description": "The certification, such as `prescription_drug_ads` for a LegitScript certification.",
+            "enum": [
+              "prescription_drug_ads"
+            ],
+            "example": "prescription_drug_ads",
+            "type": "string"
+          },
+          "countries": {
+            "items": {
+              "description": "Countries the certification covers, as ISO 3166-1 alpha-2 codes.",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "The LegitScript-certified website. Every ad on the account links to this domain.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "certification_type",
+          "business_name",
+          "url",
+          "business_type",
+          "countries"
         ],
         "type": "object"
       },
@@ -184803,6 +184866,7 @@
                     "route": "biz_xxxxxxxxxxxxxx",
                     "title": "Shine Time Auto Detailing"
                   },
+                  "account_ads_certifications": [],
                   "budget_amount": 50.0,
                   "budget_amount_local": 50.0,
                   "budget_currency": "usd",
@@ -184863,6 +184927,13 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "account_ads_certifications": {
+                        "items": {
+                          "$ref": "#/components/schemas/AdsCertification",
+                          "description": "The account's approved advertising certifications, one per type, such as its LegitScript certification for prescription drug ads. Set on campaigns you run or can claim for another account. Empty on your own account's campaigns and when the account has none."
+                        },
+                        "type": "array"
                       },
                       "budget_amount": {
                         "description": "The campaign's budget in USD, which is what it is stored and billed in. `null` when each ad group sets its own budget instead.",
@@ -185069,6 +185140,7 @@
                       "created_at",
                       "updated_at",
                       "account",
+                      "account_ads_certifications",
                       "target_cost_per_result",
                       "target_result_event",
                       "issues"
@@ -185172,6 +185244,7 @@
                     "route": "biz_xxxxxxxxxxxxxx",
                     "title": "Shine Time Auto Detailing"
                   },
+                  "account_ads_certifications": [],
                   "budget_amount": 50.0,
                   "budget_amount_local": 50.0,
                   "budget_currency": "usd",
@@ -185235,6 +185308,13 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "account_ads_certifications": {
+                        "items": {
+                          "$ref": "#/components/schemas/AdsCertification",
+                          "description": "The account's approved advertising certifications, one per type, such as its LegitScript certification for prescription drug ads. Set on campaigns you run or can claim for another account. Empty on your own account's campaigns and when the account has none."
+                        },
+                        "type": "array"
                       },
                       "budget_amount": {
                         "description": "The campaign's budget in USD, which is what it is stored and billed in. `null` when each ad group sets its own budget instead.",
@@ -185441,6 +185521,7 @@
                       "created_at",
                       "updated_at",
                       "account",
+                      "account_ads_certifications",
                       "target_cost_per_result",
                       "target_result_event",
                       "issues"
