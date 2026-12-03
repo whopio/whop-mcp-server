@@ -1,3 +1,6 @@
+import { CHATGPT_SERVER } from "../policy/chatgpt.ts";
+import { GEMINI_V1_SERVER } from "../policy/gemini.ts";
+import type { PinnedServer } from "../policy/pins.ts";
 import type { SurfaceName } from "../policy/surfaces.ts";
 import type { PrincipalContext } from "../policy/types.ts";
 import type { JsonSchema, OperationDef } from "../registry/types.ts";
@@ -62,6 +65,8 @@ export interface SurfaceRuntime {
 	transformOperations?(operations: OperationDef[]): OperationDef[];
 	validateCall?(operation: OperationDef, args: Record<string, unknown>): void;
 	fixedBody?(operation: OperationDef): Record<string, unknown> | undefined;
+	/** A server pinned to one API version for a listing that a third party snapshotted or reviewed. */
+	readonly pinned?: PinnedServer;
 	builtins(ctx: SurfaceBuiltinsContext): BuiltinTool[];
 	instructions(ctx: SurfaceInstructionsContext): string;
 }
@@ -188,6 +193,7 @@ const CHATGPT_SURFACE: SurfaceRuntime = {
 	redactResponse: withoutHiddenFields,
 	transformOperations: chatgptOperations,
 	validateCall: rejectRemovedInputs,
+	pinned: CHATGPT_SERVER,
 	builtins: (ctx) =>
 		chatgptBuiltins({
 			operations: ctx.operations,
@@ -218,6 +224,7 @@ const GEMINI_SURFACE: SurfaceRuntime = {
 	transformOperations: geminiOperations,
 	validateCall: geminiValidateCall,
 	fixedBody: geminiFixedBody,
+	pinned: GEMINI_V1_SERVER,
 	builtins: () => [],
 	instructions: () => GEMINI_INSTRUCTIONS,
 };

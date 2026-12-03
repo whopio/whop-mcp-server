@@ -289,15 +289,14 @@ describe("MCP contract", () => {
 					.map((tool) => tool.name)
 					.sort(),
 			).toEqual([
-				"stats_reports_list",
+				"stats_list",
+				"stats_reports_build",
 				"stats_reports_platform_trends",
+				"stats_time-series_build",
 				"stats_time-series_get",
-				"stats_time-series_list",
 			]);
-			await client.callTool({ name: "stats_time-series_list", arguments: {} });
-			expect(new URL(requests[0].url).pathname).toBe(
-				"/api/v1/stats/time_series",
-			);
+			await client.callTool({ name: "stats_list", arguments: {} });
+			expect(new URL(requests[0].url).pathname).toBe("/api/v1/stats");
 			const funnel = await client.callTool({
 				name: "stats_time-series_get",
 				arguments: {
@@ -327,7 +326,8 @@ describe("MCP contract", () => {
 				"stats_metric",
 				"stats_raw",
 				"stats_get",
-				"stats_list",
+				"stats_time-series_list",
+				"stats_reports_list",
 			]) {
 				const result = await client.callTool({ name, arguments: {} });
 				expect(result.isError).toBe(true);

@@ -190,7 +190,7 @@ Count \`canceling\` memberships as upcoming churn, not churn yet. In ${n("member
 Draft every message, reply and decision for the user to approve before you send it. A refund, or accepting a buyer's claim, returns money: show the amount and currency and ask every time.`;
 
 const BUSINESS_INTRO = (n: Name) =>
-	`${n("stats_time-series_list")} lists the metric keys; ${n("stats_time-series_get")} charts one over a period. Keep a summary short: the key numbers, what changed, and one thing worth a closer look.`;
+	`${n("stats_time-series_get")} charts a metric by its key, such as \`gross_revenue\`, over a period. Keep a summary short: the key numbers, what changed, and one thing worth a closer look.`;
 
 interface LimitItem {
 	text: string;

@@ -37,6 +37,7 @@ import {
 } from "./operation-tools.ts";
 import { getPrompt, listedPrompts } from "./prompts.ts";
 import { listedResources, readResource } from "./resources.ts";
+import { pinnedRegistry } from "../policy/pins.ts";
 import { type SurfaceRuntime, surfaceRuntimeFor } from "./surface-runtime.ts";
 import {
 	calledAs,
@@ -334,13 +335,16 @@ export function createWhopMcpServer(
 	const { registry, principal } = options;
 	const surfaceName = options.surface ?? DEFAULT_SURFACE;
 	const surface = surfaceRuntimeFor(surfaceName);
+	const served = surface.pinned
+		? pinnedRegistry(registry, surface.pinned)
+		: registry;
 	const naming =
 		surface.namingMode === "registry"
 			? REGISTRY_NAMING
-			: verbNaming(registry.operations);
+			: verbNaming(served.operations);
 	const errorContent = (error: WhopMcpError) =>
 		errorContentFor(error, surface, naming);
-	const visible = visibleOperations(registry, principal, {
+	const visible = visibleOperations(served, principal, {
 		nativeOnly: options.nativeOnly,
 		surface: surfaceName,
 	});
@@ -365,7 +369,7 @@ export function createWhopMcpServer(
 	const auditSink = options.auditSink ?? new InMemoryAuditSink();
 	const dispatcher = new Dispatcher({
 		baseUrl: options.baseUrl ?? DEFAULT_BASE_URL,
-		apiVersionDate: registry.meta.apiVersionDate,
+		apiVersionDate: served.meta.apiVersionDate,
 		credentialAdapter: options.credentialAdapter,
 		fetch: options.fetch,
 		timeoutMs: options.timeoutMs,
@@ -380,7 +384,7 @@ export function createWhopMcpServer(
 		call: async () =>
 			JSON.stringify(
 				connectionStatus(
-					registry,
+					served,
 					principal,
 					operations,
 					listedOperations,

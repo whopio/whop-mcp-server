@@ -1,11 +1,17 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
-import { GEMINI_TOOLS, GEMINI_V1_LISTING } from "../src/policy/gemini.ts";
+import {
+	GEMINI_TOOLS,
+	GEMINI_V1_LISTING,
+	GEMINI_V1_SERVER,
+} from "../src/policy/gemini.ts";
+import { pinnedRegistry } from "../src/policy/pins.ts";
 import { RESTRICTED_FIELDS } from "../src/policy/redaction.ts";
 import { operationInSurface, operationKey } from "../src/policy/surfaces.ts";
 import { titleFromVerbName } from "../src/registry/generate.ts";
 import type { JsonSchema } from "../src/registry/types.ts";
 import { createWhopMcpServer } from "../src/runtime/server.ts";
+import { verbNaming } from "../src/runtime/tool-names.ts";
 import { InMemoryAuditSink } from "../src/safety/audit.ts";
 import {
 	buildRealRegistry,
@@ -14,7 +20,7 @@ import {
 	staticCredential,
 } from "./helpers.ts";
 
-const registry = buildRealRegistry();
+const registry = pinnedRegistry(buildRealRegistry(), GEMINI_V1_SERVER);
 const byKey = new Map(registry.operations.map((op) => [operationKey(op), op]));
 const geminiOperations = registry.operations.filter((op) =>
 	Object.hasOwn(GEMINI_TOOLS, operationKey(op)),
@@ -179,6 +185,24 @@ describe("frozen gemini-v1.json compatibility with live OpenAPI", () => {
 });
 
 describe("gemini surface listing and dispatch", () => {
+	it("sends its pinned version and keeps the published name of GET /stats/time_series", async () => {
+		const { fetch, requests } = fakeFetch();
+		const client = await connect({ fetch });
+		const names = (await client.listTools()).tools.map((tool) => tool.name);
+		expect(names).toHaveLength(20);
+		expect(names).toContain("list_time_series_metrics");
+		await client.callTool({ name: "list_time_series_metrics", arguments: {} });
+		expect(requests[0]?.url).toBe(
+			"https://api.whop.test/api/v1/stats/time_series",
+		);
+		expect(requests[0]?.headers["api-version-date"]).toBe("2026-11-30");
+		for (const key of Object.keys(GEMINI_V1_SERVER.operations))
+			expect(byKey.get(key), key).toBeDefined();
+		expect(
+			verbNaming(registry.operations).inText("Use stats_time-series_build."),
+		).toBe("Use list_time_series_metrics.");
+	});
+
 	it("serves the frozen v1 contract verbatim with no built-ins, prompts, or resources", async () => {
 		const client = await connect();
 		const { tools } = await client.listTools();

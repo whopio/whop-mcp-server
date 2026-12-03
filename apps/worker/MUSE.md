@@ -63,7 +63,7 @@ Reads change nothing.
 | `refunds_list` | Refunds issued | `payment:basic:read` |
 | `disputes_list` | Chargebacks and disputes | `payment:dispute:read` |
 | `stats_time-series_get` | A business metric over time | `stats:read` |
-| `stats_time-series_list` | The metrics `stats_time-series_get` can chart | none |
+| `stats_list` | The metrics `stats_time-series_build` and `stats_reports_build` read | none |
 | `members_list` | A business's customers, including contact details | `member:basic:read` |
 | `memberships_list` | Memberships and their status | `member:basic:read` |
 | `products_list` | A business's products | none, or `access_pass:basic:read` |

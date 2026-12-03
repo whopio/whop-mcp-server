@@ -110,11 +110,9 @@ overrides:
     description: >-
       Chart one business's own metric over time, as points over a date range.
       For Whop-wide industry or niche trends use stats_reports_platform_trends.
-      Find metric names with stats_time-series_list; a metric marked "only
-      available with account_id=platform" is Whop-wide: use mode=public and no
+      A Whop-wide metric, such as businesses, takes mode=public and no
       account_id. Traffic metrics allow at most 30 days per request: split
-      longer ranges into 30-day windows. For a single total not bucketed over
-      time, use a report from stats_reports_list.
+      longer ranges into 30-day windows.
     listedSchemaOnly:
       - account_id
       - breakdown_by
@@ -464,11 +462,6 @@ overrides:
       see tracking details; accounting fields need payout read access on
       the account.
 
-  "GET /stats/time_series":
-    description: >-
-      List the business metrics you can chart over time, with each one's
-      unit and the properties you can filter or break it down by.
-
   "POST /memberships/{id}/cancel":
     description: >-
       Cancel a customer's membership, now or at the end of the billing
@@ -632,8 +625,6 @@ overrides:
     verbName: resend_referred_business_invite
   "POST /products/{id}/publish":
     verbName: submit_app_product_for_review
-  "GET /stats/reports":
-    verbName: list_stats_reports
   "GET /search":
     verbName: search_account_records
   "POST /ad_stats":
@@ -840,7 +831,7 @@ core:
   - "GET /accounts/{id}"
   - "POST /accounts"
   - "PATCH /accounts/{id}"
-  - "GET /stats/time_series"
+  - "GET /stats"
   - "GET /stats/time_series/{metric}"
   - "GET /stats/reports/platform_trends"
   - "GET /payments"

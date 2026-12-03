@@ -7,6 +7,7 @@ import {
 	CHATGPT_BUILTIN_NAMES,
 	operationInSurface,
 	type SurfaceName,
+	CHATGPT_SERVER,
 } from "@whop/mcp-server";
 import {
 	expandChatgptToWhopScopes,
@@ -284,7 +285,11 @@ describe("per-route tool surfaces", () => {
 	const chatgptNames = [
 		...registry.operations
 			.filter((op) => operationInSurface(op, "chatgpt"))
-			.map((op) => op.verbName),
+			.map(
+				(op) =>
+					CHATGPT_SERVER.operations[`${op.method.toUpperCase()} ${op.path}`]
+						?.verbName ?? op.verbName,
+			),
 		...CHATGPT_BUILTIN_NAMES,
 	];
 

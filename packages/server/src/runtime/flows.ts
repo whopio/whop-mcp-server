@@ -28,19 +28,10 @@ export const FLOWS: readonly Flow[] = [
 		steps: [
 			{ tool: "accounts_list", does: "Pick the business." },
 			{
-				tool: "stats_time-series_list",
-				does: "Find the metric keys for revenue, members and churn.",
-			},
-			{
 				tool: "stats_time-series_get",
-				does: "Chart a metric over the period.",
+				does: "Chart gross_revenue, new_users and cancellations over the period.",
 			},
 			{ tool: "payments_list", does: "Look at recent sales." },
-			{
-				tool: "stats_reports_list",
-				does: "Get totals that aren't charted over time.",
-				optional: true,
-			},
 		],
 	},
 	{

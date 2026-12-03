@@ -23,7 +23,11 @@ vi.mock("@cloudflare/workers-oauth-provider", () => ({
 }));
 
 await import("../src/index.ts");
-import { CHATGPT_BUILTIN_NAMES, operationInSurface } from "@whop/mcp-server";
+import {
+	CHATGPT_BUILTIN_NAMES,
+	CHATGPT_SERVER,
+	operationInSurface,
+} from "@whop/mcp-server";
 import {
 	expandChatgptToWhopScopes,
 	expandGeminiToWhopScopes,
@@ -110,7 +114,11 @@ describe("route table", () => {
 		const expectedChatgpt = [
 			...registry.operations
 				.filter((op) => operationInSurface(op, "chatgpt"))
-				.map((op) => op.verbName),
+				.map(
+					(op) =>
+						CHATGPT_SERVER.operations[`${op.method.toUpperCase()} ${op.path}`]
+							?.verbName ?? op.verbName,
+				),
 			...CHATGPT_BUILTIN_NAMES,
 		];
 		expect(chatgpt).toContain("search");

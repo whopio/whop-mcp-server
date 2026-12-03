@@ -46,6 +46,9 @@ const OP_ID_OVERRIDES: Record<string, string> = {
 	"DELETE /partners/businesses/{id}": "delete",
 	"GET /workforce/bounties": "list",
 	"GET /workforce/bounties/{id}": "get",
+	// Root-collection GET infers "list", but these build a time series or a report from the metrics named.
+	"GET /stats/time_series": "build",
+	"GET /stats/reports": "build",
 	// Root-collection GET infers "list", which GET /financial-activity already claims in the Ledgers tag.
 	"GET /financial_reports": "report",
 	// Root-collection GET infers "list", which GET /cards already claims in the Cards tag.

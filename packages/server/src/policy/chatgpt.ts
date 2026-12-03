@@ -1,3 +1,4 @@
+import type { PinnedServer } from "./pins.ts";
 import chatgptTools from "./chatgpt-tools.json" with { type: "json" };
 
 /**
@@ -7,6 +8,21 @@ import chatgptTools from "./chatgpt-tools.json" with { type: "json" };
  */
 export const CHATGPT_TOOLS: Readonly<Partial<Record<string, string>>> =
 	chatgptTools;
+
+// OpenAI reviewed these tools at API version 2026-12-01, so the ChatGPT server sends that version. An OpenAI resubmission moves it.
+export const CHATGPT_SERVER: PinnedServer = {
+	apiVersionDate: "2026-12-01",
+	operations: {
+		"GET /stats/time_series": {
+			verbName: "list_time_series_metrics",
+			title: "List time series metrics",
+		},
+		"GET /stats/reports": {
+			verbName: "list_stats_reports",
+			title: "List stats reports",
+		},
+	},
+};
 
 /**
  * The ChatGPT surface drops anything flagged financial or credential, so a

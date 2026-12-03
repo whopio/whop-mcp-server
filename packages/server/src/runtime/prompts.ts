@@ -67,18 +67,13 @@ export const GUIDE_PROMPTS: readonly GuidePrompt[] = [
 				},
 			],
 		},
-		requiredTools: [
-			"accounts_list",
-			"stats_time-series_list",
-			"stats_time-series_get",
-			"payments_list",
-		],
+		requiredTools: ["accounts_list", "stats_time-series_get", "payments_list"],
 		render: (args, n) =>
 			[
 				`Give me an overview of how ${business(args)} is doing over ${args.period ?? "the last 30 days"}.`,
 				"",
 				`1. ${findBusiness(n)}`,
-				`2. Find the metric keys for revenue, new members and cancellations with ${n("stats_time-series_list")}, then chart each one over the period with ${n("stats_time-series_get")}.`,
+				`2. Chart \`gross_revenue\`, \`new_users\` and \`cancellations\` over the period with ${n("stats_time-series_get")}.`,
 				`3. Look at recent sales with ${n("payments_list")} and say which products sell best.`,
 				"4. Keep it short: the key numbers, what changed, and one thing worth a closer look.",
 				"",

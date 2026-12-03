@@ -1,4 +1,5 @@
 import type { JsonSchema, ToolAnnotations } from "../registry/types.ts";
+import type { PinnedServer } from "./pins.ts";
 import geminiV1 from "./gemini-v1.json" with { type: "json" };
 
 export interface GeminiFrozenTool {
@@ -28,6 +29,14 @@ export interface GeminiFrozenListing {
  * A breaking or additive listing change ships as `/gemini/mcp/v2`.
  */
 export const GEMINI_V1_LISTING: GeminiFrozenListing = geminiV1;
+
+// Google snapshotted v1 at API version 2026-11-30, so the v1 server sends that version. A /gemini/mcp/v2 listing moves it.
+export const GEMINI_V1_SERVER: PinnedServer = {
+	apiVersionDate: "2026-11-30",
+	operations: {
+		"GET /stats/time_series": { verbName: "list_time_series_metrics" },
+	},
+};
 
 export const GEMINI_TOOLS: Readonly<Partial<Record<string, GeminiFrozenTool>>> =
 	GEMINI_V1_LISTING.tools;

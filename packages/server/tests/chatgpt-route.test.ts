@@ -6,8 +6,10 @@ import {
 	CHATGPT_FLAGGED_KEEP,
 	CHATGPT_OPEN_WORLD_OPERATIONS,
 	CHATGPT_OPEN_WORLD_TAGS,
+	CHATGPT_SERVER,
 	CHATGPT_TOOLS,
 } from "../src/policy/chatgpt.ts";
+import { pinnedRegistry } from "../src/policy/pins.ts";
 import { titleFromVerbName } from "../src/registry/generate.ts";
 import {
 	operationInSurface,
@@ -59,13 +61,17 @@ const INTENT = {
 };
 
 const allowlistedEntries = Object.entries(CHATGPT_TOOLS) as [string, string][];
-const servedOps = registry.operations.filter((op) =>
+const chatgptRegistry = pinnedRegistry(registry, CHATGPT_SERVER);
+const chatgptByKey = new Map(
+	chatgptRegistry.operations.map((op) => [operationKey(op), op]),
+);
+const servedOps = chatgptRegistry.operations.filter((op) =>
 	operationInSurface(op, "chatgpt"),
 );
 const listedToolEntries: [string, string][] = [
 	...allowlistedEntries.map(
 		([opKey, desc]) =>
-			[byKey.get(opKey)?.verbName ?? opKey, desc] as [string, string],
+			[chatgptByKey.get(opKey)?.verbName ?? opKey, desc] as [string, string],
 	),
 	...Object.values(CHATGPT_BUILTINS).map(
 		(tool) => [tool.name, tool.description] as [string, string],
@@ -226,6 +232,34 @@ describe("chatgpt-tools.json and policy invariants", () => {
 });
 
 describe("ChatGPT route listing, annotations and dispatch", () => {
+	it("sends its pinned version and keeps the reviewed stats tools, with no inputs", async () => {
+		const { fetch, requests } = fakeFetch();
+		const { client } = await connect({ fetch });
+		const { tools } = await client.listTools();
+		for (const name of ["list_time_series_metrics", "list_stats_reports"]) {
+			const tool = tools.find((listed) => listed.name === name);
+			expect(tool?.inputSchema.required ?? [], name).toEqual([]);
+			expect(tool?.inputSchema.properties ?? {}, name).not.toHaveProperty(
+				"metrics",
+			);
+			await client.callTool({ name, arguments: {} });
+		}
+		expect(
+			requests.map((request) => [
+				request.url,
+				request.headers["api-version-date"],
+			]),
+		).toEqual([
+			["https://api.whop.test/api/v1/stats/time_series", "2026-12-01"],
+			["https://api.whop.test/api/v1/stats/reports", "2026-12-01"],
+		]);
+		for (const key of Object.keys(CHATGPT_SERVER.operations))
+			expect(byKey.get(key), key).toBeDefined();
+		expect(
+			verbNaming(chatgptRegistry.operations).inText("Use stats_reports_build."),
+		).toBe("Use list_stats_reports.");
+	});
+
 	it("lists exactly chatgpt-tools.json operations and ChatGPT built-ins regardless of listing options", async () => {
 		const { client, operations } = await connect({
 			toolListing: "compact",
