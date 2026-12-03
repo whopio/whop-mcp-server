@@ -138416,6 +138416,68 @@
           "$ref": "#/components/parameters/ApiVersionDate"
         }
       ],
+      "post": {
+        "description": "Requests in-person payments with Tap to Pay for the account, and returns the onboarding state. Whop checks the payment account that the account collects on before it records the request. When the account is eligible, the request enables Tap to Pay, so the returned state moves past `needs_onboarding`. A repeated request returns the current state. Requires the `payout:account:update` scope, because the request changes how the account takes money. A retry with the same `Idempotency-Key` returns the first response, including a refusal. After you fix the cause of a refusal, send the request again with a new key.",
+        "operationId": "requestCardPresentOnboarding",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account (`biz_`) to onboard. Defaults to the caller's own account.",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "platform": {
+                    "description": "The Tap to Pay platform to answer for.",
+                    "enum": [
+                      "ios",
+                      "android"
+                    ],
+                    "example": "ios",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "platform"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardPresentOnboarding"
+                }
+              }
+            },
+            "description": "Request recorded"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Request Card Present onboarding",
+        "tags": [
+          "Payment Method Types"
+        ]
+      },
       "x-whop-surface": "native"
     },
     "/payment_method_types/card_present/session": {
@@ -183896,7 +183958,7 @@
       "x-whop-summary": "A short-lived reference to payment details collected from a buyer."
     },
     {
-      "description": "A Payment Method Type is one way a buyer can pay an account. Examples are a card, a wallet, and a card tapped on the seller's phone (`card_present`).\n\nUse the Payment Method Types API to [check whether an account can take in-person payments](/api-reference/payment-method-types/retrieve-card-present-onboarding) with Tap to Pay. Then [create the short-lived credentials](/api-reference/payment-method-types/create-card-present-session) that a reader connects with. After the reader connects, [create a payment](/api-reference/payments/create-payment) with a `card_present` payment method. To send the buyer a receipt, [attach their email](/api-reference/payments/attach-a-buyer-to-an-in-person-payment).\n",
+      "description": "A Payment Method Type is one way a buyer can pay an account. Examples are a card, a wallet, and a card tapped on the seller's phone (`card_present`).\n\nUse the Payment Method Types API to [check whether an account can take in-person payments](/api-reference/payment-method-types/retrieve-card-present-onboarding) with Tap to Pay. When the answer is `needs_onboarding`, [request onboarding](/api-reference/payment-method-types/request-card-present-onboarding) for the account. Then [create the short-lived credentials](/api-reference/payment-method-types/create-card-present-session) that a reader connects with. After the reader connects, [create a payment](/api-reference/payments/create-payment) with a `card_present` payment method. To send the buyer a receipt, [attach their email](/api-reference/payments/attach-a-buyer-to-an-in-person-payment).\n",
       "name": "Payment Method Types",
       "x-whop-summary": "The ways a buyer can pay, and what a seller's phone needs to take a card in person."
     },

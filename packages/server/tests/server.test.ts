@@ -728,6 +728,7 @@ describe("claude_directory surface", () => {
 				"POST /memberships/{id}/reactivate",
 				"POST /partner_referral_requests/{id}/accept",
 				"POST /partners/businesses/{id}/resend_invite",
+				"POST /payment_method_types/card_present/onboarding",
 				"POST /payments",
 				"POST /payments/{id}/capture",
 				"POST /payments/{id}/refund",
