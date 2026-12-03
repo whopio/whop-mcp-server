@@ -10945,6 +10945,7 @@
               "resolution_center_case.created",
               "resolution_center_case.decided",
               "course_lesson_interaction.completed",
+              "events.created",
               null
             ],
             "example": "payment.succeeded",
@@ -11089,6 +11090,7 @@
               "resolution_center_case.created",
               "resolution_center_case.decided",
               "course_lesson_interaction.completed",
+              "events.created",
               null
             ],
             "example": "payment.succeeded",
@@ -84015,7 +84017,8 @@
                 "dispute.created",
                 "resolution_center_case.created",
                 "resolution_center_case.decided",
-                "course_lesson_interaction.completed"
+                "course_lesson_interaction.completed",
+                "events.created"
               ],
               "type": "string"
             }
@@ -84210,6 +84213,7 @@
                       "resolution_center_case.created",
                       "resolution_center_case.decided",
                       "course_lesson_interaction.completed",
+                      "events.created",
                       null
                     ],
                     "example": "membership.activated",
@@ -84396,6 +84400,7 @@
                       "resolution_center_case.created",
                       "resolution_center_case.decided",
                       "course_lesson_interaction.completed",
+                      "events.created",
                       null
                     ],
                     "example": "payment.succeeded",
@@ -108830,6 +108835,13 @@
                                   "object",
                                   "null"
                                 ]
+                              },
+                              "line_items": {
+                                "description": "On a `checkout_started` event, the cart: one entry per item, shaped like a payment's line items. Amounts are before tax and fees.",
+                                "items": {
+                                  "$ref": "#/components/schemas/ReceiptLineItem"
+                                },
+                                "type": "array"
                               },
                               "payment": {
                                 "properties": {
@@ -194057,7 +194069,7 @@
     },
     "events.created": {
       "post": {
-        "description": "Sent with events recorded by the Whop pixel or `POST /events`: page views, standard events such as `view_content` and `add_to_cart`, and custom events. Each event carries the visitor's `wuid`, UTM parameters and ad click ids as the page reported them. Events are batched: each delivery carries up to 50 of the account's new events in `data.events`, a few minutes after they happen. An event can be delivered twice, so deduplicate on its `id` and `event_name` together. `child_resource_events` does not apply to this event\n\nRequired permissions:\n - `webhook_receive:events`",
+        "description": "Sent with events recorded by the Whop pixel or `POST /events`: page views, standard events such as `view_content` and `add_to_cart`, and custom events. Each event carries the visitor's `wuid`, UTM parameters and ad click ids as the page reported them. Events are batched: each delivery carries up to 50 of the account's new events in `data.events`, a few minutes after they happen. An event can be delivered twice, so deduplicate on its `id` and `event_name` together. A `checkout_started` event is recorded once per checkout, when the buyer first signs in or enters an email in the checkout form. Its `id` ends with the checkout session ID, its `value` is the cart total before tax and fees, and `related.line_items` lists the cart. A later `payment.succeeded` for the same buyer means they completed it. Its `user` email and phone need the `member:email:read` and `member:phone:read` permissions. `child_resource_events` does not apply to this event\n\nRequired permissions:\n - `webhook_receive:events`",
         "parameters": [
           {
             "in": "header",
@@ -194323,6 +194335,19 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "related": {
+                              "description": "Records the event relates to. Left out when the event has none.",
+                              "properties": {
+                                "line_items": {
+                                  "description": "On `checkout_started`, the cart: one entry per item, shaped like a payment's line items. Amounts are before tax and fees.",
+                                  "items": {
+                                    "$ref": "#/components/schemas/ReceiptLineItem"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "type": "object"
                             },
                             "title": {
                               "description": "The page title.",
