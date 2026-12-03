@@ -41,7 +41,7 @@
         }
       },
       "StatsBreakdownByQuery": {
-        "description": "Property that splits the answer into one row for each value, such as `source`. Each metric must have the property. A property also filters the answer: pass its key with a comma-separated list of values.\n\n| Property | Description |\n| --- | --- |\n| `account_country` | Country of the account. |\n| `business_type` | Business type of the account, such as `education`. |\n| `customer_country` | Country of the customer who paid. |\n| `industry_type` | Industry type of the account. Each industry type is in one business type. |\n| `member` | Member of the team of a partner organization, prefixed `mber_`. |\n| `product_category` | Category of the product that was sold. |\n| `source` | Kind of money movement, such as `payments`, `withdrawals` or `card_spend`. |",
+        "description": "Property that splits the answer into one row for each value, such as `source`. Each metric must have the property. A property also filters the answer: pass its key with a comma-separated list of values.\n\n| Property | Description |\n| --- | --- |\n| `account_country` | Country of the account. |\n| `business_type` | Business type of the account, such as `education`. |\n| `category` | Category of the ledger line, such as `application_fee`. |\n| `customer_country` | Country of the customer who paid. |\n| `daily_budget_band` | Band of the daily budget of the ad campaign that spent, in US dollars, such as `100_250` or `no_daily_budget`. |\n| `industry_type` | Industry type of the account. Each industry type is in one business type. |\n| `member` | Member of the team of a partner organization, prefixed `mber_`. |\n| `product_category` | Category of the product that was sold. |\n| `source` | Kind of money movement, such as `payments`, `withdrawals` or `card_spend`. |",
         "in": "query",
         "name": "breakdown_by",
         "required": false,
@@ -72,7 +72,7 @@
         }
       },
       "StatsMetricsQuery": {
-        "description": "Comma-separated keys of 1 to 10 metrics. List the metrics with `GET /stats`.\n\n| Metric | Description |\n| --- | --- |\n| `gmv_usd` | Gross merchandise value in US dollars, from the ledger. It counts payments into the balance of a business and passthrough GMV, less reversals. With mode=global or mode=public, across Whop. Without a mode, of the account named. |\n| `network_volume_usd` | Network volume in US dollars. With mode=global, across Whop. With mode=platforms and account_id, of the connected accounts of that platform. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. Without a mode, of the account named. |",
+        "description": "Comma-separated keys of 1 to 10 metrics. List the metrics with `GET /stats`.\n\n| Metric | Description |\n| --- | --- |\n| `ad_spend_usd` | Ad spend in US dollars, as each business is charged it. With mode=global, across Whop. |\n| `gmv_usd` | Gross merchandise value in US dollars, from the ledger. It counts payments into the balance of a business and passthrough GMV, less reversals. With mode=global or mode=public, across Whop. Without a mode, of the account named. |\n| `gross_profit_usd` | Whop's gross profit in US dollars, from the ledger. It is Whop's income less its costs, without FX gains and losses. A cost counts when its payment settles, so the last few days are too high until their costs count. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `income_usd` | Whop's own income in US dollars, from the ledger. It is the signed sum of the ledger lines that Whop books as income. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `network_volume_usd` | Network volume in US dollars. With mode=global, across Whop. With mode=platforms and account_id, of the connected accounts of that platform. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. Without a mode, of the account named. |",
         "in": "query",
         "name": "metrics",
         "required": true,
@@ -165899,7 +165899,7 @@
                           },
                           "description": {
                             "description": "What the metric measures.",
-                            "example": "Network volume in US dollars. With mode=global, across Whop. With mode=platforms and account_id, of the connected accounts of that platform. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. Without a mode, of the account named.",
+                            "example": "Whop's gross profit in US dollars, from the ledger. It is Whop's income less its costs, without FX gains and losses. A cost counts when its payment settles, so the last few days are too high until their costs count. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires.",
                             "nullable": true,
                             "type": "string"
                           },
@@ -165913,7 +165913,7 @@
                           },
                           "key": {
                             "description": "Key of the metric. Pass it in `metrics`.",
-                            "example": "network_volume_usd",
+                            "example": "gross_profit_usd",
                             "type": "string"
                           },
                           "modes": {
