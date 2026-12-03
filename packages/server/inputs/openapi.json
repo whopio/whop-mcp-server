@@ -66379,7 +66379,7 @@
         }
       ],
       "post": {
-        "description": "Resumes a paused ad campaign. Requires an ads payment method on the account.",
+        "description": "Resumes a paused ad campaign. At least one ad group in the campaign must be active. Requires an ads payment method on the account.",
         "operationId": "unpauseAdCampaign",
         "parameters": [
           {
@@ -67741,7 +67741,7 @@
         }
       ],
       "post": {
-        "description": "Pauses delivery of an ad group.",
+        "description": "Pauses delivery of an ad group. Also pauses its ad campaign when every other ad group in the campaign is paused.",
         "operationId": "pauseAdGroup",
         "parameters": [
           {
@@ -67793,7 +67793,7 @@
         }
       ],
       "post": {
-        "description": "Resumes delivery of a paused ad group.",
+        "description": "Resumes delivery of a paused ad group and every paused ad in it. If its ad campaign is paused, resumes the campaign too.",
         "operationId": "unpauseAdGroup",
         "parameters": [
           {
@@ -69610,7 +69610,7 @@
         }
       ],
       "post": {
-        "description": "Pauses an active ad.",
+        "description": "Pauses an active ad. Also pauses its ad group when every other ad in the ad group is paused.",
         "operationId": "pauseAd",
         "parameters": [
           {
@@ -69662,7 +69662,7 @@
         }
       ],
       "post": {
-        "description": "Resumes a paused ad.",
+        "description": "Resumes a paused ad. If its ad group is paused, resumes the ad group and pauses every other ad in it. If its ad campaign is paused, resumes the campaign too.",
         "operationId": "unpauseAd",
         "parameters": [
           {
