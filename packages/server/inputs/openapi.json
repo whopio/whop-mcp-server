@@ -9044,6 +9044,19 @@
             "example": false,
             "type": "boolean"
           },
+          "localized_description": {
+            "description": "The description to show a reader, in the language of the request when Whop has a current translation of `description` in that language. Otherwise the same as `description`.",
+            "example": "Let members book a mobile detailing appointment without leaving your whop.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "localized_name": {
+            "description": "The name to show a reader, in the language of the request when Whop has a current translation of `name` in that language. Otherwise the same as `name`.",
+            "example": "Shine Time Booking",
+            "type": "string"
+          },
           "marketplace_status": {
             "description": "Approval status of the app's product listing on the Whop app store, or `null` when the app has no associated product.",
             "enum": [
@@ -9250,6 +9263,8 @@
           "id",
           "name",
           "description",
+          "localized_name",
+          "localized_description",
           "status",
           "base_url",
           "domain_id",
@@ -9990,6 +10005,19 @@
             "example": false,
             "type": "boolean"
           },
+          "localized_description": {
+            "description": "The description to show a reader, in the language of the request when Whop has a current translation of `description` in that language. Otherwise the same as `description`.",
+            "example": "Let members book a mobile detailing appointment without leaving your whop.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "localized_name": {
+            "description": "The name to show a reader, in the language of the request when Whop has a current translation of `name` in that language. Otherwise the same as `name`.",
+            "example": "Shine Time Booking",
+            "type": "string"
+          },
           "migrated_from_website": {
             "description": "The owner's own website that Whop is rebuilding, or rebuilt, as this website for the owner to publish, with how fast each loads. `null` when there is none, once the website has a published build, or when the caller lacks the `developer:manage_builds` permission on the app's account.",
             "oneOf": [
@@ -10072,6 +10100,8 @@
           "id",
           "name",
           "description",
+          "localized_name",
+          "localized_description",
           "status",
           "base_url",
           "domain_id",
