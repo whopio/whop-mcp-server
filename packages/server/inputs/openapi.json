@@ -66188,7 +66188,7 @@
         }
       ],
       "post": {
-        "description": "Attributes the whole campaign and its daily budget to the calling user as its runner. One runner holds a campaign at a time. Takes the runner's Whop session, or a user API key with `ad_campaign:update`. The caller also needs active advertiser-supplier program access. Everyone else gets a 404. Returns 403 until the caller has verified their identity and added a phone number and a social account. Returns 409 when another user holds the campaign. Changes nothing when the caller already holds it. Returns 429 when the caller already claimed the campaign in the last hour: a runner can claim each campaign once an hour.",
+        "description": "Attributes the whole campaign and its daily budget to the calling user as its runner. One runner holds a campaign at a time. Takes the runner's Whop session, or a user API key with `ad_campaign:update`. The caller also needs active access to the open advertising supply protocol. Everyone else gets a 404. Returns 403 until the caller has verified their identity and added a phone number and a social account. Returns 409 when another user holds the campaign. Changes nothing when the caller already holds it. Returns 429 when the caller already claimed the campaign in the last hour: a runner can claim each campaign once an hour.",
         "operationId": "claimAdCampaign",
         "parameters": [
           {
@@ -184642,7 +184642,7 @@
       "x-whop-summary": "Reusable targeting lists for ad groups."
     },
     {
-      "description": "An Ad Pixel connects a pixel you own on an ad platform to a business whose campaigns you claimed through the advertiser supplier program. Whop sends that pixel the conversions credited to your claimed campaigns for that business, using the access token you provide.\n\nUse the Ad Pixels API to add one pixel per business on each ad platform, list or retrieve your pixels, replace an access token the ad platform rejected, and remove a pixel to stop deliveries.\n",
+      "description": "An Ad Pixel connects a pixel you own on an ad platform to a business whose campaigns you claimed through the open advertising supply protocol. Whop sends that pixel the conversions credited to your claimed campaigns for that business, using the access token you provide.\n\nUse the Ad Pixels API to add one pixel per business on each ad platform. You can list and retrieve your pixels. When the ad platform rejects an access token, replace it. Remove a pixel to stop deliveries.\n",
       "name": "Ad Pixels",
       "x-whop-summary": "Your own pixels that receive conversions from campaigns you claimed."
     },
