@@ -35868,7 +35868,7 @@
       "PaymentInstrument": {
         "properties": {
           "card": {
-            "description": "Card, Apple Pay, and Google Pay payments only: the card's network, last four, issuer identification number, expiry, and network transaction id.",
+            "description": "Card, Apple Pay, and Google Pay payments only: the card's network, last four, issuer identification number, issuing country, expiry, and network transaction id.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/PaymentInstrumentCard"
@@ -35956,6 +35956,14 @@
               "null"
             ]
           },
+          "issuing_country": {
+            "description": "The country of the bank that issued the card, as an ISO 3166-1 alpha-2 code, such as `US`. Null for Apple Pay and Google Pay, for a removed payment method, and when the issuing country is not known.",
+            "example": "US",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "last4": {
             "description": "The card's last four digits, when captured.",
             "example": "4242",
@@ -35977,6 +35985,7 @@
           "brand",
           "last4",
           "issuer_identification_number",
+          "issuing_country",
           "exp_month",
           "exp_year",
           "network_transaction_id"
@@ -50940,7 +50949,7 @@
             ]
           },
           "payment_instrument": {
-            "description": "The method behind this setup shaped for display: a buyer-facing name, the standard icon set, and the card's brand, last four, issuer identification number, expiry, and network transaction id when it was a card. Null until a method was collected.",
+            "description": "The method behind this setup, shaped for display with a buyer-facing name and the standard icon set. A card also carries its brand, last four, issuer identification number, issuing country, expiry, and network transaction id. Null until a method was collected.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/PaymentInstrument"
@@ -196702,6 +196711,7 @@
                       "exp_month": null,
                       "exp_year": null,
                       "issuer_identification_number": null,
+                      "issuing_country": null,
                       "last4": "4242",
                       "network_transaction_id": null
                     },
@@ -197015,6 +197025,7 @@
                       "exp_month": null,
                       "exp_year": null,
                       "issuer_identification_number": null,
+                      "issuing_country": null,
                       "last4": "4242",
                       "network_transaction_id": null
                     },
@@ -197328,6 +197339,7 @@
                       "exp_month": null,
                       "exp_year": null,
                       "issuer_identification_number": null,
+                      "issuing_country": null,
                       "last4": "4242",
                       "network_transaction_id": null
                     },
@@ -197641,6 +197653,7 @@
                       "exp_month": null,
                       "exp_year": null,
                       "issuer_identification_number": null,
+                      "issuing_country": null,
                       "last4": "4242",
                       "network_transaction_id": null
                     },
@@ -198260,6 +198273,7 @@
                       "exp_month": null,
                       "exp_year": null,
                       "issuer_identification_number": null,
+                      "issuing_country": null,
                       "last4": "4242",
                       "network_transaction_id": null
                     },
@@ -198573,6 +198587,7 @@
                       "exp_month": null,
                       "exp_year": null,
                       "issuer_identification_number": null,
+                      "issuing_country": null,
                       "last4": "4242",
                       "network_transaction_id": null
                     },
@@ -204160,6 +204175,7 @@
                       "exp_month": 11,
                       "exp_year": 2030,
                       "issuer_identification_number": null,
+                      "issuing_country": null,
                       "last4": "4242",
                       "network_transaction_id": null
                     },
