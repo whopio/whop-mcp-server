@@ -118043,6 +118043,99 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "balances": {
+                      "description": "Balances that make up the account total, each with its opening value, movements and closing value in USD. Set only on `balance_activity` reports in USD with no `line_types` or `direction` filter. The opening and closing values add up to `beginning_balance` and `ending_balance`. A balance with no value and no movement in the report is left out.",
+                      "items": {
+                        "properties": {
+                          "balance": {
+                            "description": "Name of the balance. `treasury` holds USDT, `savings` holds whopUSD shares, and `card_collateral` funds the card.",
+                            "enum": [
+                              "main",
+                              "treasury",
+                              "savings",
+                              "card_collateral"
+                            ],
+                            "example": "main",
+                            "type": "string"
+                          },
+                          "closing_balance": {
+                            "$ref": "#/components/schemas/Money",
+                            "description": "Value of the balance at the end of the report, in USD. Savings shares use the share price at that time."
+                          },
+                          "closing_units": {
+                            "$ref": "#/components/schemas/Money",
+                            "description": "Units in the balance at the end of the report, in the balance's currency."
+                          },
+                          "currency": {
+                            "description": "Currency code of the units in the balance. `whop_usd` units are savings shares.",
+                            "example": "usd",
+                            "type": "string"
+                          },
+                          "movements": {
+                            "description": "Money that came into or went out of the balance during the report. Each item adds up one category in one direction.",
+                            "items": {
+                              "properties": {
+                                "amount": {
+                                  "$ref": "#/components/schemas/Money",
+                                  "description": "Signed movement in USD. A savings movement uses the share price when it posted."
+                                },
+                                "counterpart_balance": {
+                                  "description": "Other balance in a move between balances. `null` for all other movements.",
+                                  "enum": [
+                                    "main",
+                                    "treasury",
+                                    "savings",
+                                    "card_collateral",
+                                    null
+                                  ],
+                                  "example": "main",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "line_category": {
+                                  "description": "Line category of the movement. `balance_transfer_in` and `balance_transfer_out` are moves between the account's balances.",
+                                  "example": "payment_gross",
+                                  "type": "string"
+                                },
+                                "units": {
+                                  "$ref": "#/components/schemas/Money",
+                                  "description": "Signed movement in the balance's currency. `savings_revaluation` has zero units."
+                                }
+                              },
+                              "required": [
+                                "line_category",
+                                "counterpart_balance",
+                                "amount",
+                                "units"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "opening_balance": {
+                            "$ref": "#/components/schemas/Money",
+                            "description": "Value of the balance at the start of the report, in USD. Savings shares use the share price at that time."
+                          },
+                          "opening_units": {
+                            "$ref": "#/components/schemas/Money",
+                            "description": "Units in the balance at the start of the report, in the balance's currency."
+                          }
+                        },
+                        "required": [
+                          "balance",
+                          "currency",
+                          "opening_balance",
+                          "opening_units",
+                          "movements",
+                          "closing_balance",
+                          "closing_units"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "beginning_balance": {
                       "example": 11480.02,
                       "type": [
