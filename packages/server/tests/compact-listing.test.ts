@@ -23,7 +23,7 @@ import {
 } from "./helpers.ts";
 
 const registry = buildRealRegistry();
-const TOOL_LIST_BUDGET_BYTES = 262_000;
+const TOOL_LIST_BUDGET_BYTES = 267_000;
 const MAX_LISTED_OPERATIONS = 100;
 const OPERATION_TOOLS = [
 	"search_operations",

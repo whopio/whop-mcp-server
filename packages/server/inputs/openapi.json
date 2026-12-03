@@ -45508,6 +45508,11 @@
             "example": 0.0,
             "type": "number"
           },
+          "collect_shipping_address": {
+            "description": "Whether checkout collects a shipping address, so the product ships physically. Fulfillment apps use it to skip digital items in mixed carts.",
+            "example": false,
+            "type": "boolean"
+          },
           "created_at": {
             "description": "When the product was created, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -45570,6 +45575,17 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "dimensions": {
+            "description": "Dimensions of one item, excluding packaging, in the supplied unit. `null` if no dimensions are set.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProductDimensions"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "experiences": {
@@ -45774,6 +45790,17 @@
               "string",
               "null"
             ]
+          },
+          "weight": {
+            "description": "Weight of one item, excluding packaging, in the supplied unit. `null` if no weight is set.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProductWeight"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -45790,6 +45817,9 @@
           "published_reviews_count",
           "average_review_rating",
           "external_identifier",
+          "collect_shipping_address",
+          "weight",
+          "dimensions",
           "metadata",
           "labels",
           "account",
@@ -45909,6 +45939,44 @@
           "profile_picture",
           "badges",
           "email"
+        ],
+        "type": "object"
+      },
+      "ProductDimensions": {
+        "properties": {
+          "height": {
+            "description": "Height in the specified unit.",
+            "example": 2.0,
+            "type": "number"
+          },
+          "length": {
+            "description": "Length in the specified unit.",
+            "example": 6.5,
+            "type": "number"
+          },
+          "unit": {
+            "description": "Unit of length, width, and height.",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "in",
+              "ft"
+            ],
+            "example": "in",
+            "type": "string"
+          },
+          "width": {
+            "description": "Width in the specified unit.",
+            "example": 4.0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "length",
+          "width",
+          "height",
+          "unit"
         ],
         "type": "object"
       },
@@ -46290,6 +46358,11 @@
             "example": 0.0,
             "type": "number"
           },
+          "collect_shipping_address": {
+            "description": "Whether checkout collects a shipping address, so the product ships physically. Fulfillment apps use it to skip digital items in mixed carts.",
+            "example": false,
+            "type": "boolean"
+          },
           "created_at": {
             "description": "When the product was created, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -46312,6 +46385,17 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "dimensions": {
+            "description": "Dimensions of one item, excluding packaging, in the supplied unit. `null` if no dimensions are set.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProductDimensions"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "experiences": {
@@ -46427,6 +46511,17 @@
               "string",
               "null"
             ]
+          },
+          "weight": {
+            "description": "Weight of one item, excluding packaging, in the supplied unit. `null` if no weight is set.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProductWeight"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -46443,6 +46538,9 @@
           "published_reviews_count",
           "average_review_rating",
           "external_identifier",
+          "collect_shipping_address",
+          "weight",
+          "dimensions",
           "metadata",
           "labels",
           "account",
@@ -46549,6 +46647,31 @@
           "services"
         ],
         "type": "string"
+      },
+      "ProductWeight": {
+        "properties": {
+          "unit": {
+            "description": "Unit of weight.",
+            "enum": [
+              "g",
+              "kg",
+              "oz",
+              "lb"
+            ],
+            "example": "oz",
+            "type": "string"
+          },
+          "value": {
+            "description": "Weight in the specified unit.",
+            "example": 8.0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ],
+        "type": "object"
       },
       "PromoCode": {
         "properties": {
@@ -84338,7 +84461,7 @@
         }
       ],
       "post": {
-        "description": "Publishes the draft version: new members start on it, and the automation becomes `active`. Members already in the automation move onto it. A member stays on the same step when it's still there. When the draft removed that step, the member moves to the step that now follows the nearest earlier step the draft kept. The draft is then copied into the next draft version, whose steps get new IDs and keep their `key`. Every draft step's `issues` must be empty. When the draft has no edits since the last publish, no new version is made. Publishing then only makes a `closed` or `stopped` automation `active` again. The account must have Economic Intelligence turned on.",
+        "description": "Publishes the draft version: new members start on it, and the automation becomes `active`. Members already in the automation move onto it. A member stays on the same step when it's still there. When the draft removed that step, the member moves to the step that now follows the nearest earlier step the draft kept. The draft is then copied into the next draft version, whose steps get new IDs and keep their `key`. Every draft step's `issues` must be empty. When the draft has no edits since the last publish, no new version is made. Publishing then only makes a `closed` or `stopped` automation `active` again. Publishing requires Economic Intelligence unless this is the account's copy of a Whop default.",
         "operationId": "publishAutomation",
         "parameters": [
           {
@@ -156975,6 +157098,24 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "examples": {
+                "physical_product": {
+                  "summary": "Create a product with measurements",
+                  "value": {
+                    "dimensions": {
+                      "height": 2,
+                      "length": 6.5,
+                      "unit": "in",
+                      "width": 4
+                    },
+                    "title": "Detailing brush",
+                    "weight": {
+                      "unit": "oz",
+                      "value": 8
+                    }
+                  }
+                }
+              },
               "schema": {
                 "properties": {
                   "account_id": {
@@ -157036,6 +157177,55 @@
                     "maxLength": 1500,
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "dimensions": {
+                    "additionalProperties": false,
+                    "description": "Dimensions of one item, excluding packaging. Replaces all dimensions. Send `null` to clear them.",
+                    "properties": {
+                      "height": {
+                        "description": "Item height in the specified unit.",
+                        "example": 2,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      },
+                      "length": {
+                        "description": "Item length in the specified unit.",
+                        "example": 6.5,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      },
+                      "unit": {
+                        "description": "Unit for length, width, and height.",
+                        "enum": [
+                          "mm",
+                          "cm",
+                          "m",
+                          "in",
+                          "ft"
+                        ],
+                        "example": "in",
+                        "type": "string"
+                      },
+                      "width": {
+                        "description": "Item width in the specified unit.",
+                        "example": 4,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "length",
+                      "width",
+                      "height",
+                      "unit"
+                    ],
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -157161,7 +157351,7 @@
                   },
                   "title": {
                     "description": "The display name of the product. Maximum 80 characters.",
-                    "example": "Interior Deep Clean",
+                    "example": "Detailing brush",
                     "maxLength": 80,
                     "type": "string"
                   },
@@ -157169,6 +157359,38 @@
                     "description": "Whether the product is visible to customers.",
                     "example": "visible",
                     "type": "string"
+                  },
+                  "weight": {
+                    "additionalProperties": false,
+                    "description": "Weight of one item, excluding packaging. Replaces the whole weight. Send `null` to clear it.",
+                    "properties": {
+                      "unit": {
+                        "description": "Unit of weight.",
+                        "enum": [
+                          "g",
+                          "kg",
+                          "oz",
+                          "lb"
+                        ],
+                        "example": "oz",
+                        "type": "string"
+                      },
+                      "value": {
+                        "description": "Weight in the specified unit, with up to six decimal places.",
+                        "example": 8.5,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "unit"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -157312,6 +157534,18 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "examples": {
+                "measurements": {
+                  "summary": "Set the weight and clear the dimensions",
+                  "value": {
+                    "dimensions": null,
+                    "weight": {
+                      "unit": "kg",
+                      "value": 0.25
+                    }
+                  }
+                }
+              },
               "schema": {
                 "properties": {
                   "banner_image": {
@@ -157339,6 +157573,55 @@
                     "maxLength": 1500,
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "dimensions": {
+                    "additionalProperties": false,
+                    "description": "Dimensions of one item, excluding packaging. Replaces all dimensions. Send `null` to clear them.",
+                    "properties": {
+                      "height": {
+                        "description": "Item height in the specified unit.",
+                        "example": 2,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      },
+                      "length": {
+                        "description": "Item length in the specified unit.",
+                        "example": 6.5,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      },
+                      "unit": {
+                        "description": "Unit for length, width, and height.",
+                        "enum": [
+                          "mm",
+                          "cm",
+                          "m",
+                          "in",
+                          "ft"
+                        ],
+                        "example": "in",
+                        "type": "string"
+                      },
+                      "width": {
+                        "description": "Item width in the specified unit.",
+                        "example": 4,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "length",
+                      "width",
+                      "height",
+                      "unit"
+                    ],
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -157421,6 +157704,38 @@
                     "description": "Whether the product is visible to customers.",
                     "example": "visible",
                     "type": "string"
+                  },
+                  "weight": {
+                    "additionalProperties": false,
+                    "description": "Weight of one item, excluding packaging. Replaces the whole weight. Send `null` to clear it.",
+                    "properties": {
+                      "unit": {
+                        "description": "Unit of weight.",
+                        "enum": [
+                          "g",
+                          "kg",
+                          "oz",
+                          "lb"
+                        ],
+                        "example": "oz",
+                        "type": "string"
+                      },
+                      "value": {
+                        "description": "Weight in the specified unit, with up to six decimal places.",
+                        "example": 8.5,
+                        "maximum": 999999999.999999,
+                        "minimum": 1e-06,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "unit"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -202217,12 +202532,14 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
                   "custom_cta_url": null,
                   "custom_statement_descriptor": null,
                   "default_variant": null,
                   "description": "Two-stage paint correction, a three-year ceramic coating, and sealed wheel faces.",
+                  "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
                   "gallery_images": [],
@@ -202250,7 +202567,8 @@
                   "variant_attributes": null,
                   "variants": null,
                   "verified": false,
-                  "visibility": "visible"
+                  "visibility": "visible",
+                  "weight": null
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
@@ -202380,12 +202698,14 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
                   "custom_cta_url": null,
                   "custom_statement_descriptor": null,
                   "default_variant": null,
                   "description": "Two-stage paint correction, a three-year ceramic coating, and sealed wheel faces.",
+                  "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
                   "gallery_images": [],
@@ -202413,7 +202733,8 @@
                   "variant_attributes": null,
                   "variants": null,
                   "verified": false,
-                  "visibility": "visible"
+                  "visibility": "visible",
+                  "weight": null
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
@@ -202543,12 +202864,14 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
                   "custom_cta_url": null,
                   "custom_statement_descriptor": null,
                   "default_variant": null,
                   "description": "Two-stage paint correction, a three-year ceramic coating, and sealed wheel faces.",
+                  "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
                   "gallery_images": [],
@@ -202576,7 +202899,8 @@
                   "variant_attributes": null,
                   "variants": null,
                   "verified": false,
-                  "visibility": "visible"
+                  "visibility": "visible",
+                  "weight": null
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
@@ -202706,12 +203030,14 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
                   "custom_cta_url": null,
                   "custom_statement_descriptor": null,
                   "default_variant": null,
                   "description": "Two-stage paint correction, a three-year ceramic coating, and sealed wheel faces.",
+                  "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
                   "gallery_images": [],
@@ -202739,7 +203065,8 @@
                   "variant_attributes": null,
                   "variants": null,
                   "verified": false,
-                  "visibility": "hidden"
+                  "visibility": "hidden",
+                  "weight": null
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
@@ -202869,12 +203196,14 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
                   "custom_cta_url": null,
                   "custom_statement_descriptor": null,
                   "default_variant": null,
                   "description": "Two-stage paint correction, a three-year ceramic coating, and sealed wheel faces.",
+                  "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
                   "gallery_images": [],
@@ -202902,7 +203231,8 @@
                   "variant_attributes": null,
                   "variants": null,
                   "verified": false,
-                  "visibility": "visible"
+                  "visibility": "visible",
+                  "weight": null
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
