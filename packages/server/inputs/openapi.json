@@ -14444,6 +14444,11 @@
             },
             "type": "array"
           },
+          "reply_count": {
+            "description": "Number of direct replies in the same channel, excluding deleted replies. Zero for a deleted message.",
+            "example": 0,
+            "type": "integer"
+          },
           "replying_to_message": {
             "description": "The replied-to message. Omitted unless `include_replying_to_message=true`. Includes all message fields except `replying_to_message`. `null` when this message is deleted or no same-channel target exists.",
             "oneOf": [
@@ -14505,6 +14510,7 @@
           "custom_author",
           "link_previews",
           "reaction_counts",
+          "reply_count",
           "view_count",
           "author",
           "gifs",
