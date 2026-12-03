@@ -14482,7 +14482,7 @@
           },
           "view_count": {
             "description": "Experience view count. `null` for DM-backed channels.",
-            "example": null,
+            "example": 0,
             "type": [
               "integer",
               "null"
@@ -131774,6 +131774,299 @@
       },
       "x-whop-surface": "native"
     },
+    "/messages/search": {
+      "get": {
+        "description": "Search messages in chats and direct messages accessible to the authenticated user. Select the channel kinds to search with the kind filter. Results use the same message fields as channel history. An account filter includes only chat messages and direct messages belonging to that account. Use a channel filter to search within one chat. Support chats are not included. Search indexes can take time to reflect changes. Changes to chat membership can take up to 60 seconds to affect search access. Pages can contain fewer than `first` messages, or no messages, even when `has_next_page` is `true`. Continue with `end_cursor` and the same filters while `has_next_page` is `true`.",
+        "operationId": "searchMessages",
+        "parameters": [
+          {
+            "description": "Channel kinds to search. Required unless `channel_id` or `experience_id` identifies the kind. `private` includes direct messages and groups. `community` includes chats.",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "private",
+                  "community"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Text to search for. Omit to filter accessible messages.",
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Account ID, prefixed `biz_`. Limits chat messages and direct messages to this account.",
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Experience ID, prefixed `exp_`. Limits messages to this experience and excludes direct messages.",
+            "in": "query",
+            "name": "experience_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Channel ID. Search messages in this channel only.",
+            "in": "query",
+            "name": "channel_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "User ID of the message author, prefixed `user_`.",
+            "in": "query",
+            "name": "author_user_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Return messages that mention any of these user IDs.",
+            "in": "query",
+            "name": "mentioned_user_ids",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Return messages with any of these attachment or content types.",
+            "in": "query",
+            "name": "content_types",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "image",
+                  "video",
+                  "audio",
+                  "file",
+                  "poll",
+                  "link",
+                  "embed"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Filter messages by whether they are pinned.",
+            "in": "query",
+            "name": "pinned",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Message type to search. System messages are excluded from search.",
+            "in": "query",
+            "name": "message_type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "regular",
+                "system",
+                "automated"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Return messages created after this ISO 8601 timestamp.",
+            "in": "query",
+            "name": "created_after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Return messages created before this ISO 8601 timestamp.",
+            "in": "query",
+            "name": "created_before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "How to sort messages.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "created_at",
+              "enum": [
+                "created_at"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the start of the range.",
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/ChatMessage"
+                      },
+                      "type": "array"
+                    },
+                    "page_info": {
+                      "properties": {
+                        "end_cursor": {
+                          "example": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "has_next_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "start_cursor": {
+                          "example": "WyJjdXJzb3IiLDFd",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "start_cursor",
+                        "end_cursor",
+                        "has_next_page",
+                        "has_previous_page"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page_info"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Matching messages"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "Invalid filter"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Authentication required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Missing read scope"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Unknown search context"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Search unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "chat:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "dms:read"
+            ]
+          }
+        ],
+        "summary": "Search Messages",
+        "tags": [
+          "Messages"
+        ],
+        "x-whop-credentials": [
+          "oauth_token",
+          "account_user_token"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "x-whop-surface": "native"
+    },
     "/messages/{id}": {
       "delete": {
         "description": "Deletes a message as its author or a permitted moderator. Deleted messages remain available as redacted entries through list synchronization.",
@@ -184399,7 +184692,7 @@
       "x-whop-summary": "Channel participants and personal membership state."
     },
     {
-      "description": "A Message is one post in a channel. It holds Markdown content and can carry attachments, a poll, or a reply to another message.\n\nUse the Messages API to [send](/api-reference/messages/send-message), [edit](/api-reference/messages/update-message), [delete](/api-reference/messages/delete-message) and [pin](/api-reference/messages/pin-message) messages. [List a channel's messages](/api-reference/messages/list-messages) to read its history and to sync edits and deletions. You can also [react](/api-reference/messages/react-to-message) with an emoji, [list who reacted](/api-reference/messages/list-message-reactions), and [vote](/api-reference/messages/vote-on-message) once on a poll. Each message shows its reaction and vote counts and whether you reacted or voted, but not who else voted.\n",
+      "description": "A Message is one post in a channel. It holds Markdown content and can carry attachments, a poll, or a reply to another message.\n\nUse the Messages API to [send](/api-reference/messages/send-message), [edit](/api-reference/messages/update-message), [delete](/api-reference/messages/delete-message) and [pin](/api-reference/messages/pin-message) messages. [List a channel's messages](/api-reference/messages/list-messages) to read its history and to sync edits and deletions. You can also [react](/api-reference/messages/react-to-message) with an emoji, [list who reacted](/api-reference/messages/list-message-reactions), and [vote](/api-reference/messages/vote-on-message) once on a poll. Each message shows its reaction and vote counts and whether you reacted or voted, but not who else voted.\n\n[Search messages](/api-reference/messages/search-messages) across your chats and direct messages with optional account, experience, or channel filters. An account filter includes only chat messages and direct messages belonging to that account.\n",
       "name": "Messages",
       "x-whop-summary": "Chat messages, attachments, reactions and polls."
     },
