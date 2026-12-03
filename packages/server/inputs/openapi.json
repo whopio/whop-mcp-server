@@ -13870,6 +13870,14 @@
               "null"
             ]
           },
+          "external_id": {
+            "description": "Your own identifier for the channel, set when it was created or updated. Null when no identifier is set.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "icon": {
             "description": "The channel icon. Community channels show the experience logo, falling back to the app icon. Support channels show the account logo. Group private channels show their own icon. Null for one-to-one private channels or when no image is set.",
             "oneOf": [
@@ -13967,6 +13975,7 @@
           "account_id",
           "account",
           "experience_id",
+          "external_id",
           "created_at",
           "updated_at",
           "deleted_at",
@@ -14041,6 +14050,14 @@
           },
           "experience_id": {
             "example": "exp_xxxxxxxxxxxxxx",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "external_id": {
+            "description": "Your own identifier for the channel, set when it was created or updated. Null when no identifier is set.",
+            "example": null,
             "type": [
               "string",
               "null"
@@ -14166,6 +14183,7 @@
           "account_id",
           "account",
           "experience_id",
+          "external_id",
           "created_at",
           "updated_at",
           "deleted_at",
@@ -89457,6 +89475,15 @@
             }
           },
           {
+            "description": "Return only the channel with this `external_id`. Requires `account_id`.",
+            "in": "query",
+            "name": "external_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Return only channels whose name contains this text. Private and support channels also match a member's username or name. `%` and `_` match literally.",
             "in": "query",
             "name": "query",
@@ -89745,6 +89772,12 @@
                     "pattern": "\\S",
                     "type": "string"
                   },
+                  "external_id": {
+                    "description": "Your own identifier for the channel, for any channel kind. It must be unique among the account's live channels, and it requires an owning account. If a live channel on the account already has it, that channel is returned with status `200`. Another kind of channel with it returns `409`.",
+                    "maxLength": 255,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
                   "icon": {
                     "additionalProperties": false,
                     "description": "Channel icon as a file reference, for community channels and private channels with two or more participant IDs. Image files only. Group icons can be up to 5 MB. For community channels it sets the experience logo. Used only when a channel is created.",
@@ -90003,6 +90036,15 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "external_id": {
+                    "description": "Your own identifier for the channel. It must be unique among the account's live channels. Another channel with it returns `409`. Send `null` to clear it.",
+                    "maxLength": 255,
+                    "pattern": "\\S",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "icon": {
                     "additionalProperties": false,
                     "description": "Channel icon as a file reference, for community channels and group private channels. Image files only. Group icons can be up to 5 MB. For community channels it sets the experience logo, and `null` restores the app icon. For group private channels it sets the channel's own icon, and `null` clears it. Omit to keep the current icon.",
@@ -191346,6 +191388,7 @@
                   },
                   "channel": {
                     "experience_id": "exp_xxxxxxxxxxxxxx",
+                    "external_id": "market:perp:BTC",
                     "id": "feed_xxxxxxxxxxxxxx",
                     "type": "chat"
                   },
@@ -191464,6 +191507,13 @@
                         "properties": {
                           "experience_id": {
                             "example": "exp_xxxxxxxxxxxxxx",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "external_id": {
+                            "example": "market:perp:BTC",
                             "type": [
                               "string",
                               "null"
@@ -191603,6 +191653,7 @@
                   },
                   "channel": {
                     "experience_id": "exp_xxxxxxxxxxxxxx",
+                    "external_id": "market:perp:BTC",
                     "id": "feed_xxxxxxxxxxxxxx",
                     "type": "chat"
                   },
@@ -191731,6 +191782,13 @@
                         "properties": {
                           "experience_id": {
                             "example": "exp_xxxxxxxxxxxxxx",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "external_id": {
+                            "example": "market:perp:BTC",
                             "type": [
                               "string",
                               "null"
