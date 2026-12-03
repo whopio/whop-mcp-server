@@ -26941,7 +26941,7 @@
             "type": "string"
           },
           "ledger_account_id": {
-            "description": "The ledger account (a ldgr_ identifier) this row belongs to. Present only when the response aggregates owned accounts (include_owned_accounts=true); omitted otherwise. Pair it with `account` to scope drawers and dashboard links to the owning business.",
+            "description": "The ledger account (a `ldgr_` identifier) this row belongs to. Present only when the response aggregates owned accounts (include_owned_accounts=true). Pair it with `account` to scope drawers and dashboard links to the owning business.",
             "example": "ldgr_xxxxxxxxxxxxxx",
             "type": [
               "string",
@@ -27028,6 +27028,10 @@
               "capital_hold_release",
               "capital_remittance",
               "capital_remittance_reversal",
+              "capital_funding",
+              "capital_funding_reversal",
+              "capital_loan_receivable",
+              "capital_loan_receivable_reversal",
               "treasury_payin",
               "treasury_payin_receivable",
               "onchain_deposit",
@@ -28121,7 +28125,7 @@
           },
           "source": {
             "additionalProperties": true,
-            "description": "Source of this ledger activity. Platform markup fees use object platform_fee and the ledger activity ID. Treasury pay-ins use object `crypto_offramp` and an ID prefixed `cofr_`. With `include_resource=false`, a treasury pay-in's source and a deposit's `bank_deposit_id` can be null.",
+            "description": "Source of this ledger activity. Platform markup fees use object `platform_fee` and the ledger activity ID. Treasury pay-ins use object `crypto_offramp` and an ID prefixed `cofr_`. With `include_resource=false`, a treasury pay-in's source and a deposit's `bank_deposit_id` can be null.",
             "properties": {
               "account_id": {
                 "description": "ID of the account that runs the ad campaign (ad_campaign sources only).",
@@ -117356,6 +117360,8 @@
                   "balance_reservation_reversal",
                   "billing_percentage_fee",
                   "buyer_fee",
+                  "capital_funding",
+                  "capital_funding_reversal",
                   "capital_withholding",
                   "capital_withholding_reversal",
                   "card_interchange",
@@ -117860,6 +117866,8 @@
                   "balance_reservation_reversal",
                   "billing_percentage_fee",
                   "buyer_fee",
+                  "capital_funding",
+                  "capital_funding_reversal",
                   "capital_withholding",
                   "capital_withholding_reversal",
                   "card_interchange",
@@ -118332,8 +118340,12 @@
                               "balance_reservation_reversal",
                               "billing_percentage_fee",
                               "buyer_fee",
+                              "capital_funding",
+                              "capital_funding_reversal",
                               "capital_hold",
                               "capital_hold_release",
+                              "capital_loan_receivable",
+                              "capital_loan_receivable_reversal",
                               "capital_remittance",
                               "capital_remittance_reversal",
                               "capital_withholding",
