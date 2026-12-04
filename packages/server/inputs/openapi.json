@@ -26521,6 +26521,141 @@
         ],
         "type": "string"
       },
+      "JsonPatchOperation": {
+        "description": "One RFC 6902 JSON Patch operation. `path` and `from` are RFC 6901 JSON Pointers into the read's answer. As the last token of an `add` path, `-` appends to an array.",
+        "oneOf": [
+          {
+            "properties": {
+              "op": {
+                "const": "add",
+                "type": "string"
+              },
+              "path": {
+                "description": "A JSON Pointer to the value the operation changes or tests.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value the operation adds, puts in place or compares against. Any JSON value."
+              }
+            },
+            "required": [
+              "op",
+              "path",
+              "value"
+            ],
+            "title": "add",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "op": {
+                "const": "remove",
+                "type": "string"
+              },
+              "path": {
+                "description": "A JSON Pointer to the value the operation changes or tests.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "path"
+            ],
+            "title": "remove",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "op": {
+                "const": "replace",
+                "type": "string"
+              },
+              "path": {
+                "description": "A JSON Pointer to the value the operation changes or tests.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value the operation adds, puts in place or compares against. Any JSON value."
+              }
+            },
+            "required": [
+              "op",
+              "path",
+              "value"
+            ],
+            "title": "replace",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "from": {
+                "description": "A JSON Pointer to the value the operation moves or copies.",
+                "type": "string"
+              },
+              "op": {
+                "const": "move",
+                "type": "string"
+              },
+              "path": {
+                "description": "A JSON Pointer to the value the operation changes or tests.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "from",
+              "path"
+            ],
+            "title": "move",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "from": {
+                "description": "A JSON Pointer to the value the operation moves or copies.",
+                "type": "string"
+              },
+              "op": {
+                "const": "copy",
+                "type": "string"
+              },
+              "path": {
+                "description": "A JSON Pointer to the value the operation changes or tests.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "from",
+              "path"
+            ],
+            "title": "copy",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "op": {
+                "const": "test",
+                "type": "string"
+              },
+              "path": {
+                "description": "A JSON Pointer to the value the operation changes or tests.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value the operation adds, puts in place or compares against. Any JSON value."
+              }
+            },
+            "required": [
+              "op",
+              "path",
+              "value"
+            ],
+            "title": "test",
+            "type": "object"
+          }
+        ]
+      },
       "Languages": {
         "description": "The available languages for a course",
         "enum": [
@@ -29321,6 +29456,27 @@
         "required": [
           "event",
           "reason"
+        ],
+        "type": "object"
+      },
+      "LiveStreamPatch": {
+        "description": "A change to the read's answer. Only a request that sent `Prefer: stream-patch=\"application/json-patch+json\"` receives it. Its SSE data is the `operations` array alone. Its SSE `id` is one more than the previous event's. Apply its operations one by one to the answer the previous event left. A `stream.snapshot` can still arrive at any time. It replaces the whole answer. If an `id` arrives out of order, open the stream again for a fresh snapshot. Do the same when a patch cannot be applied.",
+        "properties": {
+          "event": {
+            "const": "stream.patch",
+            "type": "string"
+          },
+          "operations": {
+            "description": "The event's whole data, as an RFC 6902 JSON Patch.",
+            "items": {
+              "$ref": "#/components/schemas/JsonPatchOperation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "event",
+          "operations"
         ],
         "type": "object"
       },
@@ -167041,10 +167197,11 @@
               },
               "text/event-stream": {
                 "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first `stream.snapshot` event is the read's current answer. Another follows each time that answer changes. A `stream.closed` event ends the stream.",
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
                   "discriminator": {
                     "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed"
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
                     },
                     "propertyName": "event"
                   },
@@ -167075,6 +167232,9 @@
                           "type": "object"
                         }
                       ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
                     },
                     {
                       "$ref": "#/components/schemas/LiveStreamClosed"
@@ -167254,10 +167414,11 @@
               },
               "text/event-stream": {
                 "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first `stream.snapshot` event is the read's current answer. Another follows each time that answer changes. A `stream.closed` event ends the stream.",
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
                   "discriminator": {
                     "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed"
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
                     },
                     "propertyName": "event"
                   },
@@ -167292,6 +167453,9 @@
                           "type": "object"
                         }
                       ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
                     },
                     {
                       "$ref": "#/components/schemas/LiveStreamClosed"
@@ -168695,10 +168859,11 @@
               },
               "text/event-stream": {
                 "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first `stream.snapshot` event is the read's current answer. Another follows each time that answer changes. A `stream.closed` event ends the stream.",
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
                   "discriminator": {
                     "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed"
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
                     },
                     "propertyName": "event"
                   },
@@ -168729,6 +168894,9 @@
                           "type": "object"
                         }
                       ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
                     },
                     {
                       "$ref": "#/components/schemas/LiveStreamClosed"
@@ -169787,10 +169955,11 @@
               },
               "text/event-stream": {
                 "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first `stream.snapshot` event is the read's current answer. Another follows each time that answer changes. A `stream.closed` event ends the stream.",
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
                   "discriminator": {
                     "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed"
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
                     },
                     "propertyName": "event"
                   },
@@ -169948,6 +170117,9 @@
                           "type": "object"
                         }
                       ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
                     },
                     {
                       "$ref": "#/components/schemas/LiveStreamClosed"
