@@ -129479,6 +129479,20 @@
             "required": false
           },
           {
+            "description": "Only return customers whose support chat with the account is in this state. `needs_reply` means the customer wrote last and the chat is unresolved. `responded` means the team wrote last and the chat is unresolved. `resolved` means the chat was resolved. Combines with the other filters. Requires `support_chat:read`.",
+            "in": "query",
+            "name": "support_status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "needs_reply",
+                "responded",
+                "resolved"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "description": "Search members by name or username. An exact email address also matches when the credential holds the member:email:read scope.",
             "in": "query",
             "name": "query",
