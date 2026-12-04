@@ -167027,6 +167027,49 @@
                             "example": "gross_profit_usd",
                             "type": "string"
                           },
+                          "live": {
+                            "description": "Whether a time series or report of the metric can get live updates. A read that also names a metric that is not live gets no live updates. With `breakdown_by` or the `average` aggregation, a live update reads the values again after a change.",
+                            "example": true,
+                            "type": "boolean"
+                          },
+                          "mode_params": {
+                            "description": "Params that each value of `mode` takes to name whose figures a read covers.",
+                            "items": {
+                              "properties": {
+                                "mode": {
+                                  "description": "Value of `mode`.",
+                                  "enum": [
+                                    "global",
+                                    "owner",
+                                    "partners",
+                                    "platforms",
+                                    "public"
+                                  ],
+                                  "example": "global",
+                                  "type": "string"
+                                },
+                                "params": {
+                                  "description": "Params that name the account or user whose figures a read in the mode covers. Empty when the mode takes no account. Pass one of them, unless the credential acts for one account. `account_ids` takes 1 to 50 accounts.",
+                                  "items": {
+                                    "enum": [
+                                      "account_id",
+                                      "account_ids",
+                                      "user_id"
+                                    ],
+                                    "example": "account_ids",
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "mode",
+                                "params"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "modes": {
                             "description": "Values of `mode` that the metric takes.",
                             "items": {
@@ -167036,24 +167079,42 @@
                             "type": "array"
                           },
                           "properties": {
-                            "description": "Properties that filter the metric or break it down.",
+                            "description": "Properties that filter the metric or break it down. A filter by one property with a breakdown by another can return a 400 error.",
                             "items": {
                               "properties": {
+                                "breakdown_modes": {
+                                  "description": "Values of `mode` in which `breakdown_by` takes the property. The property breaks the metric down only in these modes. Empty when the metric cannot be broken down.",
+                                  "items": {
+                                    "example": "public",
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
                                 "description": {
                                   "description": "What the property is.",
-                                  "example": "Business type of the account, such as `education`.",
+                                  "example": "Member of the team of a partner organization, prefixed `mber_`.",
                                   "nullable": true,
                                   "type": "string"
                                 },
                                 "key": {
                                   "description": "Key of the property. Pass it as `breakdown_by`, or as a filter with a comma-separated list of values.",
-                                  "example": "business_type",
+                                  "example": "member",
                                   "type": "string"
+                                },
+                                "modes": {
+                                  "description": "Values of `mode` in which the property filters the metric. A read in another mode that filters by it returns a 400 error.",
+                                  "items": {
+                                    "example": "public",
+                                    "type": "string"
+                                  },
+                                  "type": "array"
                                 }
                               },
                               "required": [
                                 "key",
-                                "description"
+                                "description",
+                                "modes",
+                                "breakdown_modes"
                               ],
                               "type": "object"
                             },
@@ -167079,6 +167140,8 @@
                           "cumulative_windows",
                           "properties",
                           "modes",
+                          "live",
+                          "mode_params",
                           "cohort_anchors"
                         ],
                         "type": "object"
