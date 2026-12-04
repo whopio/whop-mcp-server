@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "sourceRepository": "whopio/whop-monorepo",
-  "sourceCommit": "1b3d1ecdb52d0d455e96bf3b5109e28ca32cee64",
+  "sourceCommit": "4db063979413ab289071d9d8d9da4ac5e7f656bd",
   "openapiSha256": "c68071dc6a8cf4a77f848a19284365452a7f4db39361c73cb31413453975dc0c",
   "scopeDefinitionsSha256": "bc8049348777356c131a7a2d11c84e2151b29975d89e0de3b0b7cdf2a598292d",
   "managedTreeSha256": "748ddcf2d343bc11857d7d70d640168b14b431cc60387ba04220853f69ce8a20",
