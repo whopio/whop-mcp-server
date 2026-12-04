@@ -161474,6 +161474,75 @@
       ],
       "x-whop-surface": "native"
     },
+    "/recommended_actions/generate": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Dismisses all of the account's ready actions and generates new ones considering the prompt. Refused while the account has no ready action.",
+        "operationId": "generateRecommendedActions",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account to generate new actions for, prefixed `biz_`.",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "description": "Why the account wants new actions, at most 500 characters. The new ones are generated considering it.",
+                    "example": "I want more repeat buyers",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "account_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "New recommended actions are being generated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "a read-only credential"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "an account the caller cannot read"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "company:update"
+            ]
+          }
+        ],
+        "summary": "Generate Recommended Actions",
+        "tags": [
+          "Recommended Actions"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
     "/recommended_actions/{id}": {
       "get": {
         "description": "Retrieves one recommended action.",

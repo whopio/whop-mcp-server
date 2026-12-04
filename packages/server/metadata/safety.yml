@@ -97,6 +97,15 @@ rules:
       classification: mutating
       idempotency: supported
 
+  - name: recommended-actions-generate
+    match:
+      operations:
+        - POST /recommended_actions/generate
+    set:
+      classification: mutating
+      idempotency: supported
+      confirmation: true
+
   - name: recommended-action-update
     match:
       operations:
