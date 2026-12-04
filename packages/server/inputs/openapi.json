@@ -168942,10 +168942,11 @@
               },
               "text/event-stream": {
                 "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first `stream.snapshot` event is the read's current answer. Another follows each time that answer changes. A `stream.closed` event ends the stream.",
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
                   "discriminator": {
                     "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed"
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
                     },
                     "propertyName": "event"
                   },
@@ -169662,6 +169663,9 @@
                           "type": "object"
                         }
                       ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
                     },
                     {
                       "$ref": "#/components/schemas/LiveStreamClosed"
