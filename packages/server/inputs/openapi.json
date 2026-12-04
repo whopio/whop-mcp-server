@@ -22295,6 +22295,83 @@
             "nullable": true,
             "type": "array"
           },
+          "targeting_rules": {
+            "description": "Rules that decide which subjects qualify for the experiment. A subject that matches an `exclude` rule never qualifies. When there are `include` rules, a subject must match one of them and fall within its `pass_percentage`. Empty means every subject qualifies.",
+            "items": {
+              "properties": {
+                "conditions": {
+                  "description": "Conditions of the rule. The rule matches a subject only when all of its conditions match.",
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "description": "Property name or flag key. Set when `type` is `property` or `flag`.",
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "operator": {
+                        "description": "Comparison to apply. `any` and `none` test whether the subject's value is in `value`. `eq` and `neq` test equality. `gt`, `gte`, `lt` and `lte` compare numbers, or `major.minor.patch` versions on `property` conditions. A condition never matches a subject that has no value for it.",
+                        "enum": [
+                          "any",
+                          "none",
+                          "eq",
+                          "neq",
+                          "gt",
+                          "gte",
+                          "lt",
+                          "lte"
+                        ],
+                        "example": "any",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "What the condition matches. `user_id` matches the subject's user ID. `account_id` matches the subject's account ID, prefixed `biz_`. `property` matches the subject property that `field` names. `flag` matches whether the boolean flag that `field` names is on for the subject. When that flag is not active, the experiment is off for every subject.",
+                        "enum": [
+                          "user_id",
+                          "account_id",
+                          "property",
+                          "flag"
+                        ],
+                        "example": "user_id",
+                        "type": "string"
+                      },
+                      "value": {
+                        "description": "Value to match. An array for `any` and `none`, a single value for the other operators."
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "operator",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 20,
+                  "type": "array"
+                },
+                "pass_percentage": {
+                  "description": "Percentage of matching subjects that this rule lets in, from 0 to 100. Absent when the rule lets in every matching subject. Raising it keeps every subject that the rule already lets in.",
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "type": {
+                  "description": "What the rule does to the subjects it matches. `include` lets them in. `exclude` keeps them out, even when an `include` rule matches them. Absent means `include`.",
+                  "enum": [
+                    "include",
+                    "exclude"
+                  ],
+                  "example": "include",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "conditions"
+              ],
+              "type": "object"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
           "updated_at": {
             "example": "2026-01-01T12:00:00.000Z",
             "format": "date-time",
@@ -22362,7 +22439,8 @@
           "flag_key",
           "name",
           "status",
-          "variants"
+          "variants",
+          "targeting_rules"
         ],
         "type": "object"
       },
@@ -67722,7 +67800,7 @@
         }
       ],
       "post": {
-        "description": "Resumes a paused ad campaign. At least one ad group in the campaign must be active. Requires an ads payment method on the account.",
+        "description": "Resumes a paused ad campaign. At least one ad group in the campaign must be active. Requires an ads payment method on the account. A new account that pays by card can get a temporary hold of up to one day of budget when it resumes. A declined hold refuses the request.",
         "operationId": "unpauseAdCampaign",
         "parameters": [
           {
@@ -114686,6 +114764,83 @@
                     },
                     "type": "array"
                   },
+                  "targeting_rules": {
+                    "description": "Rules that decide which subjects qualify for the experiment. A subject that matches an `exclude` rule never qualifies. When there are `include` rules, a subject must match one of them and fall within its `pass_percentage`. Empty means every subject qualifies. Must be empty for a `beforeafter` experiment.",
+                    "items": {
+                      "properties": {
+                        "conditions": {
+                          "description": "Conditions of the rule. Must not be empty. The rule matches a subject only when all of its conditions match.",
+                          "items": {
+                            "properties": {
+                              "field": {
+                                "description": "Property name or flag key. Required when `type` is `property` or `flag`.",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "operator": {
+                                "description": "Comparison to apply. `any` and `none` test whether the subject's value is in `value`. `eq` and `neq` test equality. `gt`, `gte`, `lt` and `lte` compare numbers, or `major.minor.patch` versions on `property` conditions. A condition never matches a subject that has no value for it.",
+                                "enum": [
+                                  "any",
+                                  "none",
+                                  "eq",
+                                  "neq",
+                                  "gt",
+                                  "gte",
+                                  "lt",
+                                  "lte"
+                                ],
+                                "example": "any",
+                                "type": "string"
+                              },
+                              "type": {
+                                "description": "What the condition matches. `user_id` matches the subject's user ID. `account_id` matches the subject's account ID, prefixed `biz_`. `property` matches the subject property that `field` names. `flag` matches whether the boolean flag that `field` names is on for the subject. Use `eq` with `true` or `false` for a `flag` condition. When that flag is not active, the experiment is off for every subject.",
+                                "enum": [
+                                  "user_id",
+                                  "account_id",
+                                  "property",
+                                  "flag"
+                                ],
+                                "example": "user_id",
+                                "type": "string"
+                              },
+                              "value": {
+                                "description": "Value to match. Pass an array of at most 10,000 values for `any` and `none`. Pass a single value for the other operators."
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "operator",
+                              "value"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
+                        "pass_percentage": {
+                          "description": "Percentage of matching subjects that this rule lets in, from 0 to 100. Omit it to let in every matching subject. Only `include` rules accept it. Raising it keeps every subject that the rule already lets in.",
+                          "maximum": 100,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "type": {
+                          "description": "What the rule does to the subjects it matches. `include` lets them in. `exclude` keeps them out, even when an `include` rule matches them. Defaults to `include`.",
+                          "enum": [
+                            "include",
+                            "exclude"
+                          ],
+                          "example": "include",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "conditions"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
                   "variants": {
                     "description": "Treatment arms to create. Users outside every arm form the implicit `control` group. Required unless `feature_flag_only` is `true`.",
                     "items": {
@@ -114972,6 +115127,83 @@
                     "$ref": "#/components/schemas/ExperimentResourceReference",
                     "description": "Resource owned by the account that this experiment is bound to, such as an app or product. `null` when unbound. Fixed once the experiment first activates.",
                     "nullable": true
+                  },
+                  "targeting_rules": {
+                    "description": "Rules that decide which subjects qualify for the experiment. A subject that matches an `exclude` rule never qualifies. When there are `include` rules, a subject must match one of them and fall within its `pass_percentage`. Empty means every subject qualifies. Must be empty for a `beforeafter` experiment.",
+                    "items": {
+                      "properties": {
+                        "conditions": {
+                          "description": "Conditions of the rule. Must not be empty. The rule matches a subject only when all of its conditions match.",
+                          "items": {
+                            "properties": {
+                              "field": {
+                                "description": "Property name or flag key. Required when `type` is `property` or `flag`.",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "operator": {
+                                "description": "Comparison to apply. `any` and `none` test whether the subject's value is in `value`. `eq` and `neq` test equality. `gt`, `gte`, `lt` and `lte` compare numbers, or `major.minor.patch` versions on `property` conditions. A condition never matches a subject that has no value for it.",
+                                "enum": [
+                                  "any",
+                                  "none",
+                                  "eq",
+                                  "neq",
+                                  "gt",
+                                  "gte",
+                                  "lt",
+                                  "lte"
+                                ],
+                                "example": "any",
+                                "type": "string"
+                              },
+                              "type": {
+                                "description": "What the condition matches. `user_id` matches the subject's user ID. `account_id` matches the subject's account ID, prefixed `biz_`. `property` matches the subject property that `field` names. `flag` matches whether the boolean flag that `field` names is on for the subject. Use `eq` with `true` or `false` for a `flag` condition. When that flag is not active, the experiment is off for every subject.",
+                                "enum": [
+                                  "user_id",
+                                  "account_id",
+                                  "property",
+                                  "flag"
+                                ],
+                                "example": "user_id",
+                                "type": "string"
+                              },
+                              "value": {
+                                "description": "Value to match. Pass an array of at most 10,000 values for `any` and `none`. Pass a single value for the other operators."
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "operator",
+                              "value"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
+                        "pass_percentage": {
+                          "description": "Percentage of matching subjects that this rule lets in, from 0 to 100. Omit it to let in every matching subject. Only `include` rules accept it. Raising it keeps every subject that the rule already lets in.",
+                          "maximum": 100,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "type": {
+                          "description": "What the rule does to the subjects it matches. `include` lets them in. `exclude` keeps them out, even when an `include` rule matches them. Defaults to `include`.",
+                          "enum": [
+                            "include",
+                            "exclude"
+                          ],
+                          "example": "include",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "conditions"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
                   },
                   "variants": {
                     "description": "Grow treatment allocation. Pass every existing treatment with an equal-or-higher weight; append new names to add arms. Weights never decrease and arms are never removed. Omit to leave unchanged.",
@@ -149356,7 +149588,7 @@
                     "type": "string"
                   },
                   "payout_method_id": {
-                    "description": "The saved payout method to deliver to (a potk_ identifier).",
+                    "description": "The saved payout method to deliver to (a potk_ identifier), or `default`. Pass `default` to use the account's default payout method. It must match the method the `quote_token` was quoted for.",
                     "example": "potk_xxxxxxxxxxxxxx",
                     "type": "string"
                   },
@@ -151791,7 +152023,7 @@
                     "type": "string"
                   },
                   "payout_method_id": {
-                    "description": "The saved payout method to quote (a potk_ identifier).",
+                    "description": "The saved payout method to quote (a potk_ identifier), or `default` for the account's default payout method. The request fails with 400 when the account has no default.",
                     "example": "potk_xxxxxxxxxxxxxx",
                     "type": "string"
                   },
@@ -151933,6 +152165,11 @@
                       "example": "payout_quote",
                       "type": "string"
                     },
+                    "payout_method_id": {
+                      "description": "The payout method the quote is for: the one you passed, or the account's default when you omit it.",
+                      "example": "potk_xxxxxxxxxxxxxx",
+                      "type": "string"
+                    },
                     "quote_token": {
                       "description": "Server-signed quote token to submit to POST /payouts.",
                       "example": "signed-payout-quote",
@@ -152012,6 +152249,7 @@
                     "market_exchange_rate_at",
                     "server_time",
                     "expires_at",
+                    "payout_method_id",
                     "quote_token",
                     "recommended_method",
                     "conversion"
@@ -166221,7 +166459,7 @@
         }
       ],
       "post": {
-        "description": "Attaches a carrier tracking number to a payment and begins tracking it.",
+        "description": "Attaches a carrier tracking number to a payment and begins tracking it, up to 50 orders per tracking number.",
         "operationId": "createShipment",
         "parameters": [
           {
@@ -166443,7 +166681,7 @@
         }
       ],
       "patch": {
-        "description": "Updates a shipment's tracking number and re-tracks it with the carrier.",
+        "description": "Updates a shipment's tracking number and re-tracks it with the carrier, up to 50 orders per tracking number.",
         "operationId": "updateShipment",
         "parameters": [],
         "requestBody": {
