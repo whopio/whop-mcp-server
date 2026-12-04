@@ -289,6 +289,7 @@ describe("MCP contract", () => {
 					.map((tool) => tool.name)
 					.sort(),
 			).toEqual([
+				"stats_cohorts_build",
 				"stats_list",
 				"stats_reports_build",
 				"stats_reports_platform_trends",

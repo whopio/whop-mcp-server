@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-03-2",
+          "example": "2026-12-03-3",
           "type": "string"
         }
       },
@@ -8751,9 +8751,10 @@
               "2026-12-01",
               "2026-12-03",
               "2026-12-03-1",
-              "2026-12-03-2"
+              "2026-12-03-2",
+              "2026-12-03-3"
             ],
-            "example": "2026-12-03-2",
+            "example": "2026-12-03-3",
             "type": "string"
           },
           "created_at": {
@@ -52689,6 +52690,96 @@
         ],
         "type": "string"
       },
+      "StatsCohorts": {
+        "properties": {
+          "anchor": {
+            "description": "Event that puts an owner in a cohort.",
+            "example": "first_network_volume_usd",
+            "type": "string"
+          },
+          "cohorts": {
+            "description": "One entry for each cohort that has data, oldest first.",
+            "items": {
+              "properties": {
+                "cohort": {
+                  "description": "UTC date that the cohort starts, as `YYYY-MM-DD`.",
+                  "example": "2026-01-01",
+                  "type": "string"
+                },
+                "points": {
+                  "description": "One point for each age that the cohort has reached, by column key. A metric with no rows for the cohort is `null`. In a cohort it has rows for, an age with no rows is `0`.",
+                  "items": {
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/StatsReportValue"
+                    },
+                    "properties": {
+                      "age": {
+                        "description": "Whole intervals since the start of the cohort.",
+                        "example": 0,
+                        "type": "integer"
+                      },
+                      "complete": {
+                        "description": "Whether the age has ended. The value of an age that has not ended can still grow.",
+                        "example": true,
+                        "type": "boolean"
+                      },
+                      "from": {
+                        "description": "Start of the age, as an ISO 8601 timestamp in UTC.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": "string"
+                      },
+                      "to": {
+                        "description": "End of the age, as an ISO 8601 timestamp in UTC.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "age",
+                      "from",
+                      "to",
+                      "complete"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "cohort",
+                "points"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "columns": {
+            "description": "Each requested metric, in the order of `metrics`.",
+            "items": {
+              "$ref": "#/components/schemas/StatsColumn"
+            },
+            "type": "array"
+          },
+          "data_as_of": {
+            "description": "When the data was read, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "interval": {
+            "description": "Length of each cohort and of each age.",
+            "example": "month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "columns",
+          "anchor",
+          "interval",
+          "cohorts",
+          "data_as_of"
+        ],
+        "type": "object"
+      },
       "StatsColumn": {
         "properties": {
           "aggregation": {
@@ -57322,7 +57413,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-12-03-2",
+            "example": "2026-12-03-3",
             "type": [
               "string",
               "null"
@@ -57924,7 +58015,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-12-03-2",
+            "example": "2026-12-03-3",
             "type": [
               "string",
               "null"
@@ -58334,7 +58425,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-03-2"
+    "x-api-version-date": "2026-12-03-3"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -77544,9 +77635,10 @@
                       "2026-12-01",
                       "2026-12-03",
                       "2026-12-03-1",
-                      "2026-12-03-2"
+                      "2026-12-03-2",
+                      "2026-12-03-3"
                     ],
-                    "example": "2026-12-03-2",
+                    "example": "2026-12-03-3",
                     "type": "string"
                   },
                   "expires_at": {
@@ -78033,9 +78125,10 @@
                       "2026-12-01",
                       "2026-12-03",
                       "2026-12-03-1",
-                      "2026-12-03-2"
+                      "2026-12-03-2",
+                      "2026-12-03-3"
                     ],
-                    "example": "2026-12-03-2",
+                    "example": "2026-12-03-3",
                     "type": "string"
                   },
                   "expires_at": {
@@ -166204,7 +166297,7 @@
     },
     "/stats": {
       "get": {
-        "description": "Lists the metrics that `GET /stats/time_series` and `GET /stats/reports` read, with the unit, intervals, aggregations, properties and modes of each.",
+        "description": "Lists the metrics that `GET /stats/time_series`, `GET /stats/reports` and `GET /stats/cohorts` read, with the unit, intervals, aggregations, properties, modes and cohort anchors of each.",
         "operationId": "listMetrics",
         "responses": {
           "200": {
@@ -166226,6 +166319,45 @@
                               ],
                               "example": "sum",
                               "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "cohort_anchors": {
+                            "description": "Cohorts that `GET /stats/cohorts` builds from the metric. Empty when it builds none.",
+                            "items": {
+                              "properties": {
+                                "anchor": {
+                                  "description": "Value of `anchor`: the event that puts an owner in a cohort.",
+                                  "example": "first_network_volume_usd",
+                                  "type": "string"
+                                },
+                                "intervals": {
+                                  "description": "Values of `interval` that the cohorts take.",
+                                  "items": {
+                                    "example": "week",
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "mode": {
+                                  "description": "Value of `mode` that the cohorts take.",
+                                  "enum": [
+                                    "global",
+                                    "owner",
+                                    "partners",
+                                    "platforms",
+                                    "public"
+                                  ],
+                                  "example": "partners",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "mode",
+                                "anchor",
+                                "intervals"
+                              ],
+                              "type": "object"
                             },
                             "type": "array"
                           },
@@ -166306,7 +166438,8 @@
                           "aggregations",
                           "cumulative_windows",
                           "properties",
-                          "modes"
+                          "modes",
+                          "cohort_anchors"
                         ],
                         "type": "object"
                       },
@@ -166336,6 +166469,168 @@
         "tags": [
           "Stats"
         ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "x-whop-surface": "native"
+    },
+    "/stats/cohorts": {
+      "get": {
+        "description": "Builds cohorts of the metrics you name. A cohort is the owners whose anchor falls in the same interval. Each point is the value of the cohort at one age. An age is a whole interval since the start of the cohort. List the anchors and intervals of each metric with `GET /stats`.",
+        "operationId": "buildCohorts",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StatsMetricsQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsModeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsAccountIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsUserIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsPeriodQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsFromQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsToQuery"
+          },
+          {
+            "description": "Event that puts an owner in a cohort, such as `first_network_volume_usd`. Each metric must have the anchor in `cohort_anchors`.",
+            "in": "query",
+            "name": "anchor",
+            "required": true,
+            "schema": {
+              "example": "first_network_volume_usd",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Length of each cohort and of each age. Each metric must have the interval for the anchor.",
+            "in": "query",
+            "name": "interval",
+            "required": true,
+            "schema": {
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "example": "month",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ages to return, 1 to 120 whole numbers that increase, such as `0,1,2,3,6`. Defaults to every age the cohorts have reached.",
+            "in": "query",
+            "name": "ages",
+            "required": false,
+            "schema": {
+              "example": "0,1,2,3,6",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StatsCohorts"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first `stream.snapshot` event is the read's current answer. Another follows each time that answer changes. A `stream.closed` event ends the stream.",
+                  "discriminator": {
+                    "mapping": {
+                      "stream.closed": "#/components/schemas/LiveStreamClosed"
+                    },
+                    "propertyName": "event"
+                  },
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "data": {
+                              "$ref": "#/components/schemas/StatsCohorts"
+                            }
+                          },
+                          "required": [
+                            "data"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "event": {
+                              "const": "stream.snapshot",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "event"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamClosed"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The cohorts, with a point for each age."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "A parameter or a metric is not valid for the cohorts."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "You cannot read one of the metrics."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "company:basic:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "stats:read"
+            ]
+          }
+        ],
+        "summary": "Build Cohorts",
+        "tags": [
+          "Stats"
+        ],
+        "x-whop-docs-subgroup": "Cohorts"
       },
       "parameters": [
         {
@@ -184039,7 +184334,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-12-03-2",
+                    "example": "2026-12-03-3",
                     "type": [
                       "string",
                       "null"
@@ -184384,7 +184679,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-12-03-2",
+                    "example": "2026-12-03-3",
                     "type": [
                       "string",
                       "null"
@@ -185727,7 +186022,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -186061,7 +186356,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -186395,7 +186690,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -186528,7 +186823,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -186868,7 +187163,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -187208,7 +187503,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -187586,7 +187881,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -187970,7 +188265,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -188392,7 +188687,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -188538,7 +188833,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -188684,7 +188979,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -189105,7 +189400,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -189526,7 +189821,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -189947,7 +190242,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -190368,7 +190663,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -190537,7 +190832,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -190706,7 +191001,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -190875,7 +191170,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -191044,7 +191339,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191185,7 +191480,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191326,7 +191621,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191467,7 +191762,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191608,7 +191903,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191749,7 +192044,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -192014,7 +192309,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -192293,7 +192588,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "completed": true,
                   "course": {
@@ -192437,7 +192732,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -192578,7 +192873,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -192771,7 +193066,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -192964,7 +193259,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -193105,7 +193400,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -193250,7 +193545,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -193395,7 +193690,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -193540,7 +193835,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -193685,7 +193980,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -193830,7 +194125,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -193975,7 +194270,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -194120,7 +194415,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "events": [
                     {
@@ -194556,7 +194851,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -194686,7 +194981,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -194816,7 +195111,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -194956,7 +195251,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -195089,7 +195384,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -195273,7 +195568,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -195457,7 +195752,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -195641,7 +195936,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -195825,7 +196120,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -196009,7 +196304,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "balances": [
                     {
@@ -196153,7 +196448,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -196319,7 +196614,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -196485,7 +196780,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -196662,7 +196957,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -196839,7 +197134,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -197016,7 +197311,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -197330,7 +197625,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -197644,7 +197939,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -197958,7 +198253,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -198272,7 +198567,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -198578,7 +198873,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -198892,7 +199187,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -199206,7 +199501,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -199761,7 +200056,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -200314,7 +200609,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -200861,7 +201156,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -201003,7 +201298,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -201610,7 +201905,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -201927,7 +202222,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -202244,7 +202539,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -202561,7 +202856,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -202727,7 +203022,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -202893,7 +203188,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203059,7 +203354,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203225,7 +203520,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203391,7 +203686,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -203561,7 +203856,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -203731,7 +204026,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203907,7 +204202,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -204079,7 +204374,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -204251,7 +204546,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -204402,7 +204697,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -204550,7 +204845,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -204742,7 +205037,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -204880,7 +205175,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -205018,7 +205313,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -205204,7 +205499,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -205457,7 +205752,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -205847,7 +206142,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -206237,7 +206532,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -206615,7 +206910,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-03-2",
+                "api_version_date": "2026-12-03-3",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,
