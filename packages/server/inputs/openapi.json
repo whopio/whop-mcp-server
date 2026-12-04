@@ -4279,6 +4279,18 @@
               }
             ]
           },
+          "dispute_alert_auto_refund_locked": {
+            "description": "Whether Whop has locked `dispute_alert_auto_refund_threshold_usd`, so the account cannot change it.",
+            "type": "boolean"
+          },
+          "dispute_alert_auto_refund_minimum_usd": {
+            "description": "The lowest `dispute_alert_auto_refund_threshold_usd` the account can set. It is higher for accounts under 60 days old.",
+            "type": "integer"
+          },
+          "dispute_alert_auto_refund_threshold_usd": {
+            "description": "Dispute alerts on payments up to this amount in USD are refunded automatically. Equals `dispute_alert_auto_refund_minimum_usd` until the account sets its own.",
+            "type": "integer"
+          },
           "dispute_fighter_enabled": {
             "description": "Whether Whop assembles and files the evidence response when this account's payments are disputed. Off by default; enabling it also opts the account into the success fee charged only on disputes it wins.",
             "type": "boolean"
@@ -4452,6 +4464,9 @@
           "card_surcharge",
           "apple_iap_fee_payer",
           "affiliate_program",
+          "dispute_alert_auto_refund_threshold_usd",
+          "dispute_alert_auto_refund_minimum_usd",
+          "dispute_alert_auto_refund_locked",
           "pos_receipt"
         ],
         "type": "object"
@@ -62872,6 +62887,21 @@
                         }
                       ]
                     },
+                    "dispute_alert_auto_refund_locked": {
+                      "description": "Whether Whop has locked `dispute_alert_auto_refund_threshold_usd`, so the account cannot change it.",
+                      "example": false,
+                      "type": "boolean"
+                    },
+                    "dispute_alert_auto_refund_minimum_usd": {
+                      "description": "The lowest `dispute_alert_auto_refund_threshold_usd` the account can set. It is higher for accounts under 60 days old.",
+                      "example": 500,
+                      "type": "integer"
+                    },
+                    "dispute_alert_auto_refund_threshold_usd": {
+                      "description": "Dispute alerts on payments up to this amount in USD are refunded automatically. Equals `dispute_alert_auto_refund_minimum_usd` until the account sets its own.",
+                      "example": 500,
+                      "type": "integer"
+                    },
                     "dispute_fighter_enabled": {
                       "description": "Whether Whop assembles and files the evidence response when this account's payments are disputed. Off by default; enabling it also opts the account into the success fee charged only on disputes it wins.",
                       "example": false,
@@ -63131,6 +63161,9 @@
                     "cards_auto_top_up",
                     "cards_notifications",
                     "covers_subaccount_negative_balances",
+                    "dispute_alert_auto_refund_threshold_usd",
+                    "dispute_alert_auto_refund_minimum_usd",
+                    "dispute_alert_auto_refund_locked",
                     "dispute_fighter_enabled",
                     "feedback_options",
                     "economic_intelligence",
@@ -64176,6 +64209,21 @@
                         }
                       ]
                     },
+                    "dispute_alert_auto_refund_locked": {
+                      "description": "Whether Whop has locked `dispute_alert_auto_refund_threshold_usd`, so the account cannot change it.",
+                      "example": false,
+                      "type": "boolean"
+                    },
+                    "dispute_alert_auto_refund_minimum_usd": {
+                      "description": "The lowest `dispute_alert_auto_refund_threshold_usd` the account can set. It is higher for accounts under 60 days old.",
+                      "example": 500,
+                      "type": "integer"
+                    },
+                    "dispute_alert_auto_refund_threshold_usd": {
+                      "description": "Dispute alerts on payments up to this amount in USD are refunded automatically. Equals `dispute_alert_auto_refund_minimum_usd` until the account sets its own.",
+                      "example": 500,
+                      "type": "integer"
+                    },
                     "dispute_fighter_enabled": {
                       "description": "Whether Whop assembles and files the evidence response when this account's payments are disputed. Off by default; enabling it also opts the account into the success fee charged only on disputes it wins.",
                       "example": false,
@@ -64433,6 +64481,9 @@
                     "cards_auto_top_up",
                     "cards_notifications",
                     "covers_subaccount_negative_balances",
+                    "dispute_alert_auto_refund_threshold_usd",
+                    "dispute_alert_auto_refund_minimum_usd",
+                    "dispute_alert_auto_refund_locked",
                     "dispute_fighter_enabled",
                     "feedback_options",
                     "economic_intelligence",
