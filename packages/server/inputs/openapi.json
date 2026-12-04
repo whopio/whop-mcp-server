@@ -25488,6 +25488,272 @@
         ],
         "type": "string"
       },
+      "Import": {
+        "properties": {
+          "account_id": {
+            "description": "The account the data is imported into, prefixed `biz_`.",
+            "example": "biz_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "completed_at": {
+            "description": "When the import ended, as an ISO 8601 timestamp. Null while it runs.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "description": "When the import was created, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "error_count": {
+            "description": "How many records failed in all.",
+            "example": 0,
+            "type": "integer"
+          },
+          "error_message": {
+            "description": "Why the whole import failed. Null otherwise.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ImportFailure",
+              "description": "The first 100 records that failed."
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "Import ID, prefixed `imp_`.",
+            "example": "imp_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "preview": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPreview",
+              "description": "How many records the source has per data type. Empty until `status` is `ready`."
+            },
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ImportCount",
+              "description": "Progress per data type once the import has started."
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "Where the data comes from, like `jobber` or `shopify`.",
+            "enum": [
+              "jobber",
+              "housecall_pro",
+              "servicetitan",
+              "csv_customers",
+              "stripe",
+              "shopify",
+              "woocommerce",
+              "gumroad",
+              "kajabi",
+              "skool",
+              "patreon",
+              "stan",
+              "teachable",
+              "squarespace",
+              "wix",
+              "magento",
+              "nas",
+              "hotmart",
+              "stripe_links"
+            ],
+            "example": "shopify",
+            "type": "string"
+          },
+          "started_at": {
+            "description": "When the import started writing, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "`previewing` reads the source. `ready` has a preview and waits for you to start it. `running` writes the data. `awaiting_transfer` is a Stripe import that wrote everything it could and waits for Stripe to send the saved cards, which subscriptions and payment methods need. `completed` and `failed` are final.",
+            "enum": [
+              "previewing",
+              "ready",
+              "running",
+              "awaiting_transfer",
+              "completed",
+              "failed"
+            ],
+            "example": "running",
+            "type": "string"
+          },
+          "types": {
+            "items": {
+              "description": "The data types this import covers.",
+              "enum": [
+                "customers",
+                "products",
+                "quotes",
+                "invoices",
+                "subscriptions",
+                "payment_methods"
+              ],
+              "example": "customers",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updated_at": {
+            "description": "When the import last changed, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "url": {
+            "description": "The store or creator page address. Null for file and Stripe sources.",
+            "example": "https://shop.example.com",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "source",
+          "status",
+          "types",
+          "url",
+          "preview",
+          "results",
+          "errors",
+          "error_count",
+          "error_message",
+          "created_at",
+          "updated_at",
+          "started_at",
+          "completed_at"
+        ],
+        "type": "object"
+      },
+      "ImportCount": {
+        "properties": {
+          "created": {
+            "description": "Records newly added.",
+            "example": 1,
+            "type": "integer"
+          },
+          "failed": {
+            "description": "Records that could not be imported. See `errors`.",
+            "example": 1,
+            "type": "integer"
+          },
+          "skipped": {
+            "description": "Records left as they were: already imported, or without the data needed to import them.",
+            "example": 0,
+            "type": "integer"
+          },
+          "total": {
+            "description": "Records the source reported for this type.",
+            "example": 3,
+            "type": "integer"
+          },
+          "type": {
+            "description": "The data type these counts are for.",
+            "enum": [
+              "customers",
+              "products",
+              "quotes",
+              "invoices",
+              "subscriptions",
+              "payment_methods"
+            ],
+            "example": "products",
+            "type": "string"
+          },
+          "updated": {
+            "description": "Records that already existed and were updated.",
+            "example": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "total",
+          "created",
+          "updated",
+          "skipped",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "ImportFailure": {
+        "properties": {
+          "message": {
+            "description": "Why the record was not imported.",
+            "example": "Bad price",
+            "type": "string"
+          },
+          "source_id": {
+            "description": "The record's ID in the source.",
+            "example": "p2",
+            "type": "string"
+          },
+          "type": {
+            "description": "The data type of the record that failed.",
+            "enum": [
+              "customers",
+              "products",
+              "quotes",
+              "invoices",
+              "subscriptions",
+              "payment_methods"
+            ],
+            "example": "products",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "source_id",
+          "message"
+        ],
+        "type": "object"
+      },
+      "ImportPreview": {
+        "properties": {
+          "total": {
+            "description": "Records the source has for this type.",
+            "example": 2,
+            "type": "integer"
+          },
+          "type": {
+            "description": "The data type these counts are for.",
+            "enum": [
+              "customers",
+              "products",
+              "quotes",
+              "invoices",
+              "subscriptions",
+              "payment_methods"
+            ],
+            "example": "customers",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "total"
+        ],
+        "type": "object"
+      },
       "IndustryTypeReference": {
         "properties": {
           "business_type": {
@@ -126434,6 +126700,466 @@
         "x-group-title": "Payouts"
       }
     },
+    "/imports": {
+      "get": {
+        "description": "Returns the account's imports, newest first.",
+        "operationId": "listImports",
+        "parameters": [
+          {
+            "description": "Account ID, prefixed `biz_`.",
+            "in": "query",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the start of the range.",
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the end of the range.",
+            "in": "query",
+            "name": "last",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results before this cursor. Use `page_info.start_cursor` from the previous response to fetch the previous page.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "created_at"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Import"
+                      },
+                      "type": "array"
+                    },
+                    "page_info": {
+                      "properties": {
+                        "end_cursor": {
+                          "example": "WyJjdXJzb3IiLDFd",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "has_next_page": {
+                          "example": true,
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "start_cursor": {
+                          "example": "WyJjdXJzb3IiLDFd",
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "start_cursor",
+                        "end_cursor",
+                        "has_next_page",
+                        "has_previous_page"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page_info"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "imports listed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "authentication required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "member management access required"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "account not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:manage"
+            ]
+          }
+        ],
+        "summary": "List imports",
+        "tags": [
+          "Imports"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Creates an import and reads the source for a preview. Poll the import until `status` is `ready`, then confirm it. Imports never email or charge customers: quotes and invoices arrive as unsent drafts.",
+        "operationId": "createImport",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account to import into, prefixed `biz_`.",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "file_ids": {
+                    "description": "The uploaded export files: the IDs of files uploaded through the files API. Required for file sources (`jobber`, `housecall_pro`, `servicetitan`, `csv_customers`).",
+                    "items": {
+                      "example": "file_xxxxxxxxxxxxxx",
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "type": "array"
+                  },
+                  "products_visible": {
+                    "default": false,
+                    "description": "Whether imported products are visible on the storefront.",
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "description": "Where to import from. File sources (`jobber`, `housecall_pro`, `servicetitan`, `csv_customers`) take `file_ids`, store sources like `shopify` take `url`, and `stripe` takes neither.",
+                    "enum": [
+                      "jobber",
+                      "housecall_pro",
+                      "servicetitan",
+                      "csv_customers",
+                      "stripe",
+                      "shopify",
+                      "woocommerce",
+                      "gumroad",
+                      "kajabi",
+                      "skool",
+                      "patreon",
+                      "stan",
+                      "teachable",
+                      "squarespace",
+                      "wix",
+                      "magento",
+                      "nas",
+                      "hotmart",
+                      "stripe_links"
+                    ],
+                    "example": "shopify",
+                    "type": "string"
+                  },
+                  "types": {
+                    "description": "Which data types to preview. Defaults to all the source has.",
+                    "items": {
+                      "enum": [
+                        "customers",
+                        "products",
+                        "quotes",
+                        "invoices",
+                        "subscriptions",
+                        "payment_methods"
+                      ],
+                      "example": "products",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "url": {
+                    "description": "The store or creator page address. Required for store sources (every source except the file sources and `stripe`).",
+                    "example": "https://shop.example.com",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "source"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Import"
+                }
+              }
+            },
+            "description": "import from uploaded files created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "invalid source or input"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "product access required for product imports"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "account not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "an import from the source is already being read"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "the workflow could not start"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:manage",
+              "access_pass:create",
+              "invoice:create",
+              "payment:manage"
+            ]
+          }
+        ],
+        "summary": "Create import",
+        "tags": [
+          "Imports"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/imports/{id}": {
+      "get": {
+        "description": "Returns an import: its preview counts, its progress per data type and the first 100 records that failed. Poll it while `status` is `previewing` or `running`.",
+        "operationId": "retrieveImport",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Import"
+                }
+              }
+            },
+            "description": "import retrieved"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "authentication required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "member management access required"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "import not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:manage"
+            ]
+          }
+        ],
+        "summary": "Retrieve import",
+        "tags": [
+          "Imports"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Import ID, prefixed `imp_`.",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "x-whop-surface": "native"
+    },
+    "/imports/{id}/confirm": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Import ID, prefixed `imp_`.",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Starts writing a `ready` import. Only one import per source runs at a time for an account.",
+        "operationId": "confirmImport",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "products_visible": {
+                    "description": "Whether imported products are visible on the storefront. Defaults to the value set when the import was created.",
+                    "example": true,
+                    "type": "boolean"
+                  },
+                  "types": {
+                    "description": "Which of the import's data types to write. Defaults to all of them.",
+                    "items": {
+                      "enum": [
+                        "customers",
+                        "products",
+                        "quotes",
+                        "invoices",
+                        "subscriptions",
+                        "payment_methods"
+                      ],
+                      "example": "customers",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Import"
+                }
+              }
+            },
+            "description": "a Stripe import already waiting for the transfer does not request it again"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "types outside the import"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "member management access required"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "import not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "an import from the source is already running"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "the workflow could not be signaled"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:manage",
+              "access_pass:create",
+              "invoice:create",
+              "payment:manage"
+            ]
+          }
+        ],
+        "summary": "Confirm",
+        "tags": [
+          "Imports"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
     "/invoices": {
       "get": {
         "description": "Lists receipt-backed invoices for accounts the caller can read. Legacy invoices are excluded.",
@@ -187434,6 +188160,11 @@
       "x-whop-summary": "Deprecated compatibility endpoints for external accounts."
     },
     {
+      "description": "An Import copies data from another tool into an account. Sources are export files, a customer CSV, a store or creator page, or a connected Stripe account. Creating an import reads the source and returns a preview. Starting it writes the data. Imports never email or charge customers.\n\nUse the Imports API to create an import, poll it until the preview is ready, start it, and poll it again until it completes. List an account's imports to show its history. Import IDs are prefixed `imp_`.\n",
+      "name": "Imports",
+      "x-whop-summary": "Bring an account's customers, products, quotes and invoices over from another tool."
+    },
+    {
       "description": "A Payment is one charge against a buyer, for one or more variants. Create an on-session payment with a `confirmation_token` for the method the buyer selected, or an off-session payment with an existing member's stored payment method.\n\nUse the Payments API to charge buyers, list and retrieve payments, and refund, void, capture, or retry them. Collection runs in the background, so the create response is not the outcome. Poll [Retrieve status](/api-reference/payments/retrieve-payment-status) for how far the payment has gone and, while it is `requires_action`, what the buyer must do next: follow a redirect, complete 3D Secure, display transfer instructions, or link a bank account. Update the payment's `return_url` to change where they land afterwards, up until they come back.\n",
       "name": "Payments",
       "x-whop-summary": "A charge against a buyer, and the step they still owe."
@@ -208892,7 +209623,8 @@
         "Team Members",
         "Search",
         "External Accounts",
-        "Social Accounts"
+        "Social Accounts",
+        "Imports"
       ]
     },
     {

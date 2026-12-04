@@ -738,6 +738,16 @@ rules:
   # ── Ordinary resource writes ──────────────────────────────────────────────
   # This tag list is the reviewed vocabulary: a write under a tag not listed
   # here (and not matched above) stays in pendingReview until someone adds it.
+  - name: import-writes
+    match:
+      operations:
+        - POST /imports
+        - POST /imports/{id}/confirm
+    set:
+      classification: mutating
+      idempotency: none
+      confirmation: true
+
   - name: ordinary-writes
     match:
       tags:
