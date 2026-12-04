@@ -167142,15 +167142,15 @@
                             },
                             "type": "array"
                           },
+                          "is_live": {
+                            "description": "Whether a time series or report of the metric can get live updates. A read that also names a metric that is not live gets no live updates. With `breakdown_by` or the `average` aggregation, a live update reads the values again after a change.",
+                            "example": true,
+                            "type": "boolean"
+                          },
                           "key": {
                             "description": "Key of the metric. Pass it in `metrics`.",
                             "example": "gross_profit_usd",
                             "type": "string"
-                          },
-                          "live": {
-                            "description": "Whether a time series or report of the metric can get live updates. A read that also names a metric that is not live gets no live updates. With `breakdown_by` or the `average` aggregation, a live update reads the values again after a change.",
-                            "example": true,
-                            "type": "boolean"
                           },
                           "mode_params": {
                             "description": "Params that each value of `mode` takes to name whose figures a read covers.",
@@ -167260,7 +167260,7 @@
                           "cumulative_windows",
                           "properties",
                           "modes",
-                          "live",
+                          "is_live",
                           "mode_params",
                           "cohort_anchors"
                         ],
