@@ -168939,6 +168939,735 @@
                   ],
                   "type": "object"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first `stream.snapshot` event is the read's current answer. Another follows each time that answer changes. A `stream.closed` event ends the stream.",
+                  "discriminator": {
+                    "mapping": {
+                      "stream.closed": "#/components/schemas/LiveStreamClosed"
+                    },
+                    "propertyName": "event"
+                  },
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "example": {
+                            "data": {
+                              "breakdown_by": "industry_type",
+                              "columns": [
+                                {
+                                  "key": "industry_type",
+                                  "name": "Industry type",
+                                  "type": "property"
+                                },
+                                {
+                                  "key": "business_type",
+                                  "name": "Business type",
+                                  "type": "property"
+                                },
+                                {
+                                  "aggregate": "sum",
+                                  "key": "gross_revenue",
+                                  "name": "Gross revenue",
+                                  "type": "metric",
+                                  "unit": "money",
+                                  "weight": null
+                                },
+                                {
+                                  "aggregate": "sum",
+                                  "key": "businesses",
+                                  "name": "Businesses",
+                                  "type": "metric",
+                                  "unit": "count",
+                                  "weight": null
+                                }
+                              ],
+                              "data_as_of": "2026-10-07T04:48:34Z",
+                              "report": "platform_trends",
+                              "reports": [
+                                {
+                                  "rows": [
+                                    {
+                                      "business_type": {
+                                        "id": "services",
+                                        "name": "Services"
+                                      },
+                                      "businesses": 828,
+                                      "gross_revenue": {
+                                        "amount": "7002670.25",
+                                        "currency": "usd",
+                                        "decimals": 2,
+                                        "display_decimals": 2
+                                      },
+                                      "industry_type": {
+                                        "id": "marketing_agency",
+                                        "name": "Marketing Agency"
+                                      }
+                                    }
+                                  ],
+                                  "window": {
+                                    "as_of": null,
+                                    "from": "2026-09-30T04:00:00Z",
+                                    "key": "7d",
+                                    "kind": "range",
+                                    "time_zone": "Etc/UTC",
+                                    "to": "2026-10-07T04:00:00Z"
+                                  }
+                                },
+                                {
+                                  "rows": [
+                                    {
+                                      "business_type": {
+                                        "id": "services",
+                                        "name": "Services"
+                                      },
+                                      "businesses": 796,
+                                      "gross_revenue": {
+                                        "amount": "5841223.30",
+                                        "currency": "usd",
+                                        "decimals": 2,
+                                        "display_decimals": 2
+                                      },
+                                      "industry_type": {
+                                        "id": "marketing_agency",
+                                        "name": "Marketing Agency"
+                                      }
+                                    }
+                                  ],
+                                  "window": {
+                                    "as_of": null,
+                                    "from": "2026-09-23T04:00:00Z",
+                                    "key": "prev:7d",
+                                    "kind": "range",
+                                    "time_zone": "Etc/UTC",
+                                    "to": "2026-09-30T04:00:00Z"
+                                  }
+                                }
+                              ]
+                            },
+                            "page_info": {
+                              "end_cursor": "MQ",
+                              "has_next_page": true,
+                              "has_previous_page": false,
+                              "start_cursor": "MQ"
+                            }
+                          },
+                          "properties": {
+                            "data": {
+                              "properties": {
+                                "breakdown_by": {
+                                  "description": "What each row is, or `null` for one total row per window.",
+                                  "example": "industry_type",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "columns": {
+                                  "description": "The breakdown first, then each requested property and metric, in row order.",
+                                  "items": {
+                                    "properties": {
+                                      "aggregate": {
+                                        "description": "Metrics only. How to combine the metric across rows.",
+                                        "enum": [
+                                          "sum",
+                                          "average",
+                                          "none"
+                                        ],
+                                        "example": "sum",
+                                        "type": "string"
+                                      },
+                                      "key": {
+                                        "description": "The column's key on each row.",
+                                        "example": "industry_type",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "description": "The column's display name.",
+                                        "example": "Industry type",
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "description": "An attribute of the row, or a number measured over it.",
+                                        "enum": [
+                                          "property",
+                                          "metric"
+                                        ],
+                                        "example": "property",
+                                        "type": "string"
+                                      },
+                                      "unit": {
+                                        "description": "Metrics only. Sets the value's JSON type.",
+                                        "enum": [
+                                          "money",
+                                          "count",
+                                          "rate",
+                                          "months",
+                                          "years"
+                                        ],
+                                        "example": "money",
+                                        "type": "string"
+                                      },
+                                      "weight": {
+                                        "description": "Metrics only. The column an `average` metric is weighted by.",
+                                        "example": null,
+                                        "nullable": true,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "name",
+                                      "type"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                "data_as_of": {
+                                  "description": "When the data was read, as an ISO 8601 timestamp.",
+                                  "example": "2026-01-01T12:00:00.000Z",
+                                  "type": "string"
+                                },
+                                "report": {
+                                  "description": "The report's key.",
+                                  "example": "platform_trends",
+                                  "type": "string"
+                                },
+                                "reports": {
+                                  "description": "One entry per requested window, in request order. Rows line up by index across entries.",
+                                  "items": {
+                                    "properties": {
+                                      "rows": {
+                                        "description": "The page of rows. Only the requested columns are present.",
+                                        "items": {
+                                          "properties": {
+                                            "account_country": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "aov": {
+                                              "description": "Gross revenue per payment.",
+                                              "oneOf": [
+                                                {
+                                                  "$ref": "#/components/schemas/Money"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "avg_business_age": {
+                                              "description": "Average age in months of the businesses that sold.",
+                                              "nullable": true,
+                                              "type": "number"
+                                            },
+                                            "avg_customer_age": {
+                                              "description": "Average age in years of the paying customers.",
+                                              "nullable": true,
+                                              "type": "number"
+                                            },
+                                            "avg_owner_age": {
+                                              "description": "Average age in years of those businesses' owners.",
+                                              "nullable": true,
+                                              "type": "number"
+                                            },
+                                            "business_age_band": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "business_type": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "businesses": {
+                                              "description": "Businesses with a paid payment.",
+                                              "example": 3,
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "checkout_conversion": {
+                                              "description": "Completed checkouts over checkouts, as a fraction.",
+                                              "nullable": true,
+                                              "type": "number"
+                                            },
+                                            "checkouts": {
+                                              "description": "Checkout sessions opened in the window, by the industry of the business selling.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "completed_checkouts": {
+                                              "description": "Of those checkouts, the ones that completed.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "customer_age_band": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "customer_country": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "customers": {
+                                              "description": "Distinct paying customers. A customer who pays in two groups counts in both.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "gross_revenue": {
+                                              "description": "Paid sales, before refunds and fees, measured the way an account's gross revenue is.",
+                                              "oneOf": [
+                                                {
+                                                  "$ref": "#/components/schemas/Money"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "industry_type": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "industry_type_group": {
+                                              "description": "Slug linking the row's `industry_type` with related industry types under other business types, such as trading courses and trading bots. Rides on `industry_type` rows.",
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "median_gross_revenue": {
+                                              "description": "The median paid volume per business that sold.",
+                                              "oneOf": [
+                                                {
+                                                  "$ref": "#/components/schemas/Money"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "new_businesses": {
+                                              "description": "Businesses created in the window that also sold in it.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "new_customers": {
+                                              "description": "Customers who joined Whop in the window and paid in it. A customer who pays in two groups counts in both.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "order_value_band": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "owner_age_band": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "p10_gross_revenue": {
+                                              "description": "The 10th percentile of paid volume per business that sold.",
+                                              "oneOf": [
+                                                {
+                                                  "$ref": "#/components/schemas/Money"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "p25_gross_revenue": {
+                                              "description": "The 25th percentile of paid volume per business that sold.",
+                                              "oneOf": [
+                                                {
+                                                  "$ref": "#/components/schemas/Money"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "p75_gross_revenue": {
+                                              "description": "The 75th percentile of paid volume per business that sold.",
+                                              "oneOf": [
+                                                {
+                                                  "$ref": "#/components/schemas/Money"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "p90_gross_revenue": {
+                                              "description": "The 90th percentile of paid volume per business that sold.",
+                                              "oneOf": [
+                                                {
+                                                  "$ref": "#/components/schemas/Money"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "payment_started": {
+                                              "description": "Of those checkouts, the ones where a payment was submitted.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "payments": {
+                                              "description": "Paid payments.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "payments_per_customer_band": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "product_category": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "products": {
+                                              "description": "Products with a paid payment.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            },
+                                            "products_per_business_band": {
+                                              "nullable": true,
+                                              "properties": {
+                                                "id": {
+                                                  "description": "The value's id, such as `options_trading`.",
+                                                  "example": "education",
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "description": "The value's display name.",
+                                                  "example": "Education",
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "id",
+                                                "name"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "repeat_rate": {
+                                              "description": "Share of customers who paid more than once, as a fraction.",
+                                              "nullable": true,
+                                              "type": "number"
+                                            },
+                                            "whop_index": {
+                                              "description": "Market opportunity score from 0 to 100. It weighs business earnings, businesses above $1,000 per month, customer growth, competition, and newcomers.",
+                                              "nullable": true,
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "type": "object"
+                                        },
+                                        "type": "array"
+                                      },
+                                      "window": {
+                                        "properties": {
+                                          "as_of": {
+                                            "description": "Always `null` for a range window.",
+                                            "example": null,
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          "from": {
+                                            "description": "Start of the data that answered the window, as an ISO 8601 timestamp. `null` for `all_time`.",
+                                            "example": "2026-01-01T12:00:00.000Z",
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          "key": {
+                                            "description": "The window as requested, such as `30d` or `prev:7d`.",
+                                            "example": "prev:7d",
+                                            "type": "string"
+                                          },
+                                          "kind": {
+                                            "description": "Always `range` for this report.",
+                                            "enum": [
+                                              "range"
+                                            ],
+                                            "example": "range",
+                                            "type": "string"
+                                          },
+                                          "time_zone": {
+                                            "description": "The zone the window's boundaries fall in.",
+                                            "example": "Etc/UTC",
+                                            "type": "string"
+                                          },
+                                          "to": {
+                                            "description": "End of the data that answered the window, exclusive, as an ISO 8601 timestamp.",
+                                            "example": "2026-01-01T12:00:00.000Z",
+                                            "nullable": true,
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "key",
+                                          "kind",
+                                          "from",
+                                          "to",
+                                          "as_of",
+                                          "time_zone"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    },
+                                    "required": [
+                                      "window",
+                                      "rows"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "report",
+                                "breakdown_by",
+                                "columns",
+                                "reports",
+                                "data_as_of"
+                              ],
+                              "type": "object"
+                            },
+                            "page_info": {
+                              "properties": {
+                                "end_cursor": {
+                                  "description": "Pass as `after` for the next page.",
+                                  "example": null,
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "has_next_page": {
+                                  "description": "Whether more rows follow this page.",
+                                  "example": false,
+                                  "type": "boolean"
+                                },
+                                "has_previous_page": {
+                                  "description": "Whether rows precede this page.",
+                                  "example": false,
+                                  "type": "boolean"
+                                },
+                                "start_cursor": {
+                                  "description": "The cursor of the first row on this page.",
+                                  "example": "MQ",
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "end_cursor",
+                                "start_cursor",
+                                "has_next_page",
+                                "has_previous_page"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "data",
+                            "page_info"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "event": {
+                              "const": "stream.snapshot",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "event"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamClosed"
+                    }
+                  ]
+                }
               }
             },
             "description": "Platform trends for each requested window, with rows in the same order in every window."
