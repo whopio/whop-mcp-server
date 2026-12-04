@@ -8517,7 +8517,8 @@
         "enum": [
           "general",
           "support",
-          "automation_editor"
+          "automation_editor",
+          "customer_agent"
         ],
         "type": "string"
       },
