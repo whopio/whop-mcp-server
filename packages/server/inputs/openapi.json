@@ -58416,6 +58416,11 @@
         "scheme": "bearer",
         "type": "http"
       },
+      "readerAppCredential": {
+        "description": "The reader app credential secret, prefixed `whop_rdr_`, that the Whop app on a smart reader holds.",
+        "scheme": "bearer",
+        "type": "http"
+      },
       "scopedSessionCookie": {
         "description": "The scoped session credential a session-intent verify installs on first-party (whop.com) pages — HttpOnly, so a page never handles it; the browser simply carries it. It names the intent it was minted by, which is what authorizes that intent's own upgrade when no Bearer is presented.",
         "in": "cookie",
