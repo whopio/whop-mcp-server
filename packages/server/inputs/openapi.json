@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-04",
+          "example": "2026-12-04-1",
           "type": "string"
         }
       },
@@ -5518,6 +5518,7 @@
               "revise_content",
               "issues",
               "scheduled",
+              "off_schedule",
               "learning",
               "active"
             ],
@@ -6037,6 +6038,17 @@
             },
             "type": "object"
           },
+          "delivery_schedule": {
+            "description": "Hours the campaign runs in each week, keyed by day, in the account's scheduling time zone. Whop turns the campaign off outside these hours and on again inside them. Days it doesn't run are omitted. `null` when it runs at every hour.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdGroupDeliverySchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "delivery_status": {
             "description": "Whether the campaign's ads are delivering right now, and if not, why. Content review is in_review; a campaign waiting to start is processing. Account billing failures set payment_failed without changing the configured status. Successful payment retry clears that block and recalculates delivery. When several states apply at once, the highest-precedence one is returned.",
             "enum": [
@@ -6051,6 +6063,7 @@
               "issues",
               "scheduled",
               "completed",
+              "off_schedule",
               "active"
             ],
             "example": "learning",
@@ -6111,6 +6124,14 @@
             "description": "Page views on your destination from people who clicked the ad, recorded by the Whop pixel. Counted the same way on every ad platform.",
             "example": 4400,
             "type": "number"
+          },
+          "next_schedule_change_at": {
+            "description": "When the campaign next turns on or off for its `delivery_schedule`, as an ISO 8601 timestamp. While it's off, `delivery_status` is `off_schedule`: Whop pauses the campaign, and runners must not deliver it. `null` when it has no schedule.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "objective": {
             "description": "The goal the campaign optimizes toward. `awareness` optimizes for impressions. `engagement` appears only on campaigns created before it was retired.",
@@ -6364,6 +6385,8 @@
           "budget_optimization",
           "starts_at",
           "ends_at",
+          "delivery_schedule",
+          "next_schedule_change_at",
           "created_at",
           "updated_at",
           "account",
@@ -6781,7 +6804,7 @@
             "type": "object"
           },
           "delivery_schedule": {
-            "description": "Hours the ad group delivers in each week, keyed by day. Days it doesn't deliver are omitted. `null` when it delivers at every hour. A schedule needs a lifetime budget on the ad group, or on its campaign when the campaign holds the budget. Only ad groups and campaigns that already have one can use it.",
+            "description": "Hours the ad group runs in each week, keyed by day, in the account's scheduling time zone. Whop turns the ad group off outside these hours and on again inside them. Days it doesn't run are omitted. `null` when it runs at every hour.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AdGroupDeliverySchedule"
@@ -6803,6 +6826,7 @@
               "issues",
               "scheduled",
               "completed",
+              "off_schedule",
               "learning",
               "active"
             ],
@@ -6911,6 +6935,14 @@
               null
             ],
             "example": "billboard",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_schedule_change_at": {
+            "description": "When the ad group next turns on or off for its `delivery_schedule`, as an ISO 8601 timestamp. While it's off, `delivery_status` is `off_schedule`: Whop pauses the ad group, and runners must not deliver it. `null` when it has no schedule.",
+            "example": null,
             "type": [
               "string",
               "null"
@@ -7128,6 +7160,7 @@
           "starts_at",
           "ends_at",
           "delivery_schedule",
+          "next_schedule_change_at",
           "regions",
           "demographics",
           "audiences",
@@ -7256,49 +7289,49 @@
           "friday": {
             "items": {
               "$ref": "#/components/schemas/AdGroupDeliveryWindow",
-              "description": "Windows the ad group delivers in on Friday, in time order. Omitted when it doesn't deliver that day."
+              "description": "Windows it runs in on Friday, in time order. Omitted when it doesn't run that day."
             },
             "type": "array"
           },
           "monday": {
             "items": {
               "$ref": "#/components/schemas/AdGroupDeliveryWindow",
-              "description": "Windows the ad group delivers in on Monday, in time order. Omitted when it doesn't deliver that day."
+              "description": "Windows it runs in on Monday, in time order. Omitted when it doesn't run that day."
             },
             "type": "array"
           },
           "saturday": {
             "items": {
               "$ref": "#/components/schemas/AdGroupDeliveryWindow",
-              "description": "Windows the ad group delivers in on Saturday, in time order. Omitted when it doesn't deliver that day."
+              "description": "Windows it runs in on Saturday, in time order. Omitted when it doesn't run that day."
             },
             "type": "array"
           },
           "sunday": {
             "items": {
               "$ref": "#/components/schemas/AdGroupDeliveryWindow",
-              "description": "Windows the ad group delivers in on Sunday, in time order. Omitted when it doesn't deliver that day."
+              "description": "Windows it runs in on Sunday, in time order. Omitted when it doesn't run that day."
             },
             "type": "array"
           },
           "thursday": {
             "items": {
               "$ref": "#/components/schemas/AdGroupDeliveryWindow",
-              "description": "Windows the ad group delivers in on Thursday, in time order. Omitted when it doesn't deliver that day."
+              "description": "Windows it runs in on Thursday, in time order. Omitted when it doesn't run that day."
             },
             "type": "array"
           },
           "tuesday": {
             "items": {
               "$ref": "#/components/schemas/AdGroupDeliveryWindow",
-              "description": "Windows the ad group delivers in on Tuesday, in time order. Omitted when it doesn't deliver that day."
+              "description": "Windows it runs in on Tuesday, in time order. Omitted when it doesn't run that day."
             },
             "type": "array"
           },
           "wednesday": {
             "items": {
               "$ref": "#/components/schemas/AdGroupDeliveryWindow",
-              "description": "Windows the ad group delivers in on Wednesday, in time order. Omitted when it doesn't deliver that day."
+              "description": "Windows it runs in on Wednesday, in time order. Omitted when it doesn't run that day."
             },
             "type": "array"
           }
@@ -7309,7 +7342,7 @@
       "AdGroupDeliveryWindow": {
         "properties": {
           "end": {
-            "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`; a window past midnight is split across two days.",
+            "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`. A window past midnight is split across two days.",
             "example": "12:00",
             "type": "string"
           },
@@ -8755,9 +8788,10 @@
               "2026-12-03-1",
               "2026-12-03-2",
               "2026-12-03-3",
-              "2026-12-04"
+              "2026-12-04",
+              "2026-12-04-1"
             ],
-            "example": "2026-12-04",
+            "example": "2026-12-04-1",
             "type": "string"
           },
           "created_at": {
@@ -57418,7 +57452,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-04-1",
             "type": [
               "string",
               "null"
@@ -58020,7 +58054,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-04-1",
             "type": [
               "string",
               "null"
@@ -58435,7 +58469,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-04"
+    "x-api-version-date": "2026-12-04-1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -66488,6 +66522,214 @@
                     "example": "standard",
                     "type": "string"
                   },
+                  "delivery_schedule": {
+                    "additionalProperties": false,
+                    "description": "Hours the campaign runs in each week, keyed by day, in the account's scheduling time zone. Each window runs from `start` to `end` on the hour, with `24:00` for midnight. A day's windows can't overlap or touch. A day that's empty or left out doesn't run. The schedule is replaced as a whole. `null` runs at every hour. Only for campaigns that own the budget. Setting one removes the schedules its ad groups set for themselves.",
+                    "example": {
+                      "saturday": [
+                        {
+                          "end": "24:00",
+                          "start": "00:00"
+                        }
+                      ],
+                      "sunday": [
+                        {
+                          "end": "24:00",
+                          "start": "00:00"
+                        }
+                      ],
+                      "thursday": [
+                        {
+                          "end": "14:00",
+                          "start": "05:00"
+                        }
+                      ],
+                      "tuesday": [
+                        {
+                          "end": "12:00",
+                          "start": "10:00"
+                        },
+                        {
+                          "end": "20:00",
+                          "start": "16:00"
+                        }
+                      ]
+                    },
+                    "properties": {
+                      "friday": {
+                        "description": "Windows the campaign runs in on Friday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "monday": {
+                        "description": "Windows the campaign runs in on Monday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "saturday": {
+                        "description": "Windows the campaign runs in on Saturday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sunday": {
+                        "description": "Windows the campaign runs in on Sunday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "thursday": {
+                        "description": "Windows the campaign runs in on Thursday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "tuesday": {
+                        "description": "Windows the campaign runs in on Tuesday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "wednesday": {
+                        "description": "Windows the campaign runs in on Wednesday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "desired_cost_per_result": {
                     "description": "The cost per result, in USD, you want this campaign to achieve. A target only: it is not a bid, cost cap, or bid cap, and doesn't change how the campaign's ads bid. An ad group's own `desired_cost_per_result` overrides it. For an `awareness` campaign, it's the cost per 1,000 impressions. Omit or send `null` for no target.",
                     "example": 4.5,
@@ -66769,6 +67011,214 @@
                     ],
                     "example": "standard",
                     "type": "string"
+                  },
+                  "delivery_schedule": {
+                    "additionalProperties": false,
+                    "description": "Hours the campaign runs in each week, keyed by day, in the account's scheduling time zone. Each window runs from `start` to `end` on the hour, with `24:00` for midnight. A day's windows can't overlap or touch. A day that's empty or left out doesn't run. The schedule is replaced as a whole. `null` runs at every hour. Only for campaigns that own the budget. Setting one removes the schedules its ad groups set for themselves.",
+                    "example": {
+                      "saturday": [
+                        {
+                          "end": "24:00",
+                          "start": "00:00"
+                        }
+                      ],
+                      "sunday": [
+                        {
+                          "end": "24:00",
+                          "start": "00:00"
+                        }
+                      ],
+                      "thursday": [
+                        {
+                          "end": "14:00",
+                          "start": "05:00"
+                        }
+                      ],
+                      "tuesday": [
+                        {
+                          "end": "12:00",
+                          "start": "10:00"
+                        },
+                        {
+                          "end": "20:00",
+                          "start": "16:00"
+                        }
+                      ]
+                    },
+                    "properties": {
+                      "friday": {
+                        "description": "Windows the campaign runs in on Friday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "monday": {
+                        "description": "Windows the campaign runs in on Monday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "saturday": {
+                        "description": "Windows the campaign runs in on Saturday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sunday": {
+                        "description": "Windows the campaign runs in on Sunday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "thursday": {
+                        "description": "Windows the campaign runs in on Thursday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "tuesday": {
+                        "description": "Windows the campaign runs in on Tuesday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "wednesday": {
+                        "description": "Windows the campaign runs in on Wednesday.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "description": "When delivery stops, as a 24-hour `HH:00` time up to `24:00` for midnight. Later than `start`.",
+                              "pattern": "^(0[1-9]|1[0-9]|2[0-4]):00$",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "When delivery starts, as a 24-hour `HH:00` time from `00:00` to `23:00`.",
+                              "pattern": "^([01][0-9]|2[0-3]):00$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "desired_cost_per_result": {
                     "description": "The cost per result, in USD, you want this campaign to achieve. A target only: it is not a bid, cost cap, or bid cap, and doesn't change how the campaign's ads bid. An ad group's own `desired_cost_per_result` overrides it. For an `awareness` campaign, it's the cost per 1,000 impressions. `null` clears it.",
@@ -67433,7 +67883,7 @@
                   },
                   "delivery_schedule": {
                     "additionalProperties": false,
-                    "description": "Hours the ad group delivers in each week, keyed by day. Each window runs from `start` to `end` on the hour, with `24:00` for midnight. A day's windows can't overlap or touch. A day that's empty or left out doesn't deliver. The schedule is replaced as a whole. `null` delivers at every hour. A schedule needs a lifetime budget on the ad group, or on its campaign when the campaign holds the budget. Only ad groups and campaigns that already have one can use it.",
+                    "description": "Hours the ad group runs in each week, keyed by day, in the account's scheduling time zone. Each window runs from `start` to `end` on the hour, with `24:00` for midnight. A day's windows can't overlap or touch. A day that's empty or left out doesn't run. The schedule is replaced as a whole. `null` runs at every hour. Can't be set while the ad group's campaign runs on its own schedule.",
                     "example": {
                       "saturday": [
                         {
@@ -67466,7 +67916,7 @@
                     },
                     "properties": {
                       "friday": {
-                        "description": "Windows the ad group delivers in on Friday.",
+                        "description": "Windows the ad group runs in on Friday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -67490,7 +67940,7 @@
                         "type": "array"
                       },
                       "monday": {
-                        "description": "Windows the ad group delivers in on Monday.",
+                        "description": "Windows the ad group runs in on Monday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -67514,7 +67964,7 @@
                         "type": "array"
                       },
                       "saturday": {
-                        "description": "Windows the ad group delivers in on Saturday.",
+                        "description": "Windows the ad group runs in on Saturday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -67540,7 +67990,7 @@
                         "type": "array"
                       },
                       "sunday": {
-                        "description": "Windows the ad group delivers in on Sunday.",
+                        "description": "Windows the ad group runs in on Sunday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -67566,7 +68016,7 @@
                         "type": "array"
                       },
                       "thursday": {
-                        "description": "Windows the ad group delivers in on Thursday.",
+                        "description": "Windows the ad group runs in on Thursday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -67592,7 +68042,7 @@
                         "type": "array"
                       },
                       "tuesday": {
-                        "description": "Windows the ad group delivers in on Tuesday.",
+                        "description": "Windows the ad group runs in on Tuesday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -67618,7 +68068,7 @@
                         "type": "array"
                       },
                       "wednesday": {
-                        "description": "Windows the ad group delivers in on Wednesday.",
+                        "description": "Windows the ad group runs in on Wednesday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -67974,7 +68424,7 @@
                   },
                   "delivery_schedule": {
                     "additionalProperties": false,
-                    "description": "Hours the ad group delivers in each week, keyed by day. Each window runs from `start` to `end` on the hour, with `24:00` for midnight. A day's windows can't overlap or touch. A day that's empty or left out doesn't deliver. The schedule is replaced as a whole. `null` delivers at every hour. A schedule needs a lifetime budget on the ad group, or on its campaign when the campaign holds the budget. Only ad groups and campaigns that already have one can use it.",
+                    "description": "Hours the ad group runs in each week, keyed by day, in the account's scheduling time zone. Each window runs from `start` to `end` on the hour, with `24:00` for midnight. A day's windows can't overlap or touch. A day that's empty or left out doesn't run. The schedule is replaced as a whole. `null` runs at every hour. Can't be set while the ad group's campaign runs on its own schedule.",
                     "example": {
                       "saturday": [
                         {
@@ -68007,7 +68457,7 @@
                     },
                     "properties": {
                       "friday": {
-                        "description": "Windows the ad group delivers in on Friday.",
+                        "description": "Windows the ad group runs in on Friday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -68031,7 +68481,7 @@
                         "type": "array"
                       },
                       "monday": {
-                        "description": "Windows the ad group delivers in on Monday.",
+                        "description": "Windows the ad group runs in on Monday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -68055,7 +68505,7 @@
                         "type": "array"
                       },
                       "saturday": {
-                        "description": "Windows the ad group delivers in on Saturday.",
+                        "description": "Windows the ad group runs in on Saturday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -68081,7 +68531,7 @@
                         "type": "array"
                       },
                       "sunday": {
-                        "description": "Windows the ad group delivers in on Sunday.",
+                        "description": "Windows the ad group runs in on Sunday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -68107,7 +68557,7 @@
                         "type": "array"
                       },
                       "thursday": {
-                        "description": "Windows the ad group delivers in on Thursday.",
+                        "description": "Windows the ad group runs in on Thursday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -68133,7 +68583,7 @@
                         "type": "array"
                       },
                       "tuesday": {
-                        "description": "Windows the ad group delivers in on Tuesday.",
+                        "description": "Windows the ad group runs in on Tuesday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -68159,7 +68609,7 @@
                         "type": "array"
                       },
                       "wednesday": {
-                        "description": "Windows the ad group delivers in on Wednesday.",
+                        "description": "Windows the ad group runs in on Wednesday.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -68302,7 +68752,7 @@
           },
           "400": {
             "$ref": "#/components/responses/InvalidParameters",
-            "description": "a delivery schedule on an ad group without a lifetime budget"
+            "description": "a delivery schedule with overlapping windows"
           }
         },
         "security": [
@@ -77647,9 +78097,10 @@
                       "2026-12-03-1",
                       "2026-12-03-2",
                       "2026-12-03-3",
-                      "2026-12-04"
+                      "2026-12-04",
+                      "2026-12-04-1"
                     ],
-                    "example": "2026-12-04",
+                    "example": "2026-12-04-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -78138,9 +78589,10 @@
                       "2026-12-03-1",
                       "2026-12-03-2",
                       "2026-12-03-3",
-                      "2026-12-04"
+                      "2026-12-04",
+                      "2026-12-04-1"
                     ],
-                    "example": "2026-12-04",
+                    "example": "2026-12-04-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -184381,7 +184833,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-04-1",
                     "type": [
                       "string",
                       "null"
@@ -184726,7 +185178,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-04-1",
                     "type": [
                       "string",
                       "null"
@@ -186069,7 +186521,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -186403,7 +186855,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -186737,7 +187189,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -186870,7 +187322,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -187210,7 +187662,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -187360,6 +187812,7 @@
                           "revise_content",
                           "issues",
                           "scheduled",
+                          "off_schedule",
                           "learning",
                           "active"
                         ],
@@ -187550,7 +188003,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -187567,10 +188020,12 @@
                   "budget_type": "daily",
                   "campaign_type": "standard",
                   "created_at": "2026-01-01T12:00:00.000Z",
+                  "delivery_schedule": null,
                   "delivery_status": "payment_failed",
                   "ends_at": null,
                   "id": "adcamp_xxxxxxxxxxxxxx",
                   "issues": [],
+                  "next_schedule_change_at": null,
                   "objective": null,
                   "special_ad_categories": [],
                   "starts_at": null,
@@ -187690,6 +188145,17 @@
                         "example": "2026-01-01T12:00:00.000Z",
                         "type": "string"
                       },
+                      "delivery_schedule": {
+                        "description": "Hours the campaign runs in each week, keyed by day, in the account's scheduling time zone. Whop turns the campaign off outside these hours and on again inside them. Days it doesn't run are omitted. `null` when it runs at every hour.",
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/AdGroupDeliverySchedule"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "delivery_status": {
                         "description": "Whether the campaign's ads are delivering right now, and if not, why. Content review is in_review; a campaign waiting to start is processing. Account billing failures set payment_failed without changing the configured status. Successful payment retry clears that block and recalculates delivery. When several states apply at once, the highest-precedence one is returned.",
                         "enum": [
@@ -187704,6 +188170,7 @@
                           "issues",
                           "scheduled",
                           "completed",
+                          "off_schedule",
                           "active"
                         ],
                         "example": "learning",
@@ -187736,6 +188203,14 @@
                           "description": "Open issues affecting the campaign and its descendant ad groups and ads."
                         },
                         "type": "array"
+                      },
+                      "next_schedule_change_at": {
+                        "description": "When the campaign next turns on or off for its `delivery_schedule`, as an ISO 8601 timestamp. While it's off, `delivery_status` is `off_schedule`: Whop pauses the campaign, and runners must not deliver it. `null` when it has no schedule.",
+                        "example": null,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "objective": {
                         "description": "The goal the campaign optimizes toward. `awareness` optimizes for impressions. `engagement` appears only on campaigns created before it was retired.",
@@ -187830,6 +188305,8 @@
                       "budget_optimization",
                       "starts_at",
                       "ends_at",
+                      "delivery_schedule",
+                      "next_schedule_change_at",
                       "created_at",
                       "updated_at",
                       "account",
@@ -187889,7 +188366,7 @@
     },
     "ad_campaign.updated": {
       "post": {
-        "description": "Sent when an ad campaign's status, delivery_status, budget_amount, budget_type, or settings change. Its settings are title, objective, special_ad_categories, budget_optimization, starts_at, ends_at, and desired_cost_per_result. Settings edits on a draft campaign send nothing. previous_attributes carries the values the fields changed from. The payload carries no performance stats\n\nRequired permissions:\n - `webhook_receive:ad_campaigns`",
+        "description": "Sent when an ad campaign's status, delivery_status, budget_amount, budget_type, or settings change. Its settings are title, objective, special_ad_categories, budget_optimization, starts_at, ends_at, delivery_schedule, and desired_cost_per_result. Settings edits on a draft campaign send nothing. previous_attributes carries the values the fields changed from. The payload carries no performance stats\n\nRequired permissions:\n - `webhook_receive:ad_campaigns`",
         "parameters": [
           {
             "in": "header",
@@ -187928,7 +188405,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -187945,10 +188422,12 @@
                   "budget_type": "daily",
                   "campaign_type": "standard",
                   "created_at": "2026-01-01T12:00:00.000Z",
+                  "delivery_schedule": null,
                   "delivery_status": "active",
                   "ends_at": null,
                   "id": "adcamp_xxxxxxxxxxxxxx",
                   "issues": [],
+                  "next_schedule_change_at": null,
                   "objective": null,
                   "special_ad_categories": [],
                   "starts_at": null,
@@ -188071,6 +188550,17 @@
                         "example": "2026-01-01T12:00:00.000Z",
                         "type": "string"
                       },
+                      "delivery_schedule": {
+                        "description": "Hours the campaign runs in each week, keyed by day, in the account's scheduling time zone. Whop turns the campaign off outside these hours and on again inside them. Days it doesn't run are omitted. `null` when it runs at every hour.",
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/AdGroupDeliverySchedule"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "delivery_status": {
                         "description": "Whether the campaign's ads are delivering right now, and if not, why. Content review is in_review; a campaign waiting to start is processing. Account billing failures set payment_failed without changing the configured status. Successful payment retry clears that block and recalculates delivery. When several states apply at once, the highest-precedence one is returned.",
                         "enum": [
@@ -188085,6 +188575,7 @@
                           "issues",
                           "scheduled",
                           "completed",
+                          "off_schedule",
                           "active"
                         ],
                         "example": "learning",
@@ -188117,6 +188608,14 @@
                           "description": "Open issues affecting the campaign and its descendant ad groups and ads."
                         },
                         "type": "array"
+                      },
+                      "next_schedule_change_at": {
+                        "description": "When the campaign next turns on or off for its `delivery_schedule`, as an ISO 8601 timestamp. While it's off, `delivery_status` is `off_schedule`: Whop pauses the campaign, and runners must not deliver it. `null` when it has no schedule.",
+                        "example": null,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "objective": {
                         "description": "The goal the campaign optimizes toward. `awareness` optimizes for impressions. `engagement` appears only on campaigns created before it was retired.",
@@ -188211,6 +188710,8 @@
                       "budget_optimization",
                       "starts_at",
                       "ends_at",
+                      "delivery_schedule",
+                      "next_schedule_change_at",
                       "created_at",
                       "updated_at",
                       "account",
@@ -188312,7 +188813,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -188347,6 +188848,7 @@
                   "languages": [],
                   "learning_progress": null,
                   "medium": null,
+                  "next_schedule_change_at": null,
                   "regions": {
                     "exclude": {
                       "cities": [],
@@ -188470,7 +188972,7 @@
                         "type": "string"
                       },
                       "delivery_schedule": {
-                        "description": "Hours the ad group delivers in each week, keyed by day. Days it doesn't deliver are omitted. `null` when it delivers at every hour. A schedule needs a lifetime budget on the ad group, or on its campaign when the campaign holds the budget. Only ad groups and campaigns that already have one can use it.",
+                        "description": "Hours the ad group runs in each week, keyed by day, in the account's scheduling time zone. Whop turns the ad group off outside these hours and on again inside them. Days it doesn't run are omitted. `null` when it runs at every hour.",
                         "oneOf": [
                           {
                             "$ref": "#/components/schemas/AdGroupDeliverySchedule"
@@ -188492,6 +188994,7 @@
                           "issues",
                           "scheduled",
                           "completed",
+                          "off_schedule",
                           "learning",
                           "active"
                         ],
@@ -188577,6 +189080,14 @@
                           "null"
                         ]
                       },
+                      "next_schedule_change_at": {
+                        "description": "When the ad group next turns on or off for its `delivery_schedule`, as an ISO 8601 timestamp. While it's off, `delivery_status` is `off_schedule`: Whop pauses the ad group, and runners must not deliver it. `null` when it has no schedule.",
+                        "example": null,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "regions": {
                         "$ref": "#/components/schemas/AdGroupRegions",
                         "description": "Locations targeted and excluded."
@@ -188630,6 +189141,7 @@
                       "starts_at",
                       "ends_at",
                       "delivery_schedule",
+                      "next_schedule_change_at",
                       "regions",
                       "demographics",
                       "audiences",
@@ -188734,7 +189246,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -188880,7 +189392,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -189026,7 +189538,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -189447,7 +189959,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -189868,7 +190380,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -190289,7 +190801,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -190710,7 +191222,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -190879,7 +191391,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -191048,7 +191560,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -191217,7 +191729,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -191386,7 +191898,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191527,7 +192039,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191668,7 +192180,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191809,7 +192321,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -191950,7 +192462,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -192091,7 +192603,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -192356,7 +192868,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -192635,7 +193147,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "completed": true,
                   "course": {
@@ -192779,7 +193291,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -192920,7 +193432,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -193113,7 +193625,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -193306,7 +193818,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -193447,7 +193959,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -193592,7 +194104,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -193737,7 +194249,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -193882,7 +194394,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -194027,7 +194539,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -194172,7 +194684,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -194317,7 +194829,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -194462,7 +194974,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "events": [
                     {
@@ -194898,7 +195410,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -195028,7 +195540,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -195158,7 +195670,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -195298,7 +195810,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -195431,7 +195943,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -195615,7 +196127,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -195799,7 +196311,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -195983,7 +196495,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -196167,7 +196679,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -196351,7 +196863,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "balances": [
                     {
@@ -196495,7 +197007,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -196661,7 +197173,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -196827,7 +197339,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -197004,7 +197516,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -197181,7 +197693,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -197358,7 +197870,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -197672,7 +198184,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -197986,7 +198498,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -198300,7 +198812,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -198614,7 +199126,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -198920,7 +199432,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -199234,7 +199746,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -199548,7 +200060,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -200103,7 +200615,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -200656,7 +201168,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -201203,7 +201715,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -201345,7 +201857,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -201952,7 +202464,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -202269,7 +202781,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -202586,7 +203098,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -202903,7 +203415,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203069,7 +203581,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203235,7 +203747,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203401,7 +203913,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203567,7 +204079,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -203733,7 +204245,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -203903,7 +204415,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -204073,7 +204585,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -204249,7 +204761,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -204421,7 +204933,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -204593,7 +205105,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -204744,7 +205256,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -204892,7 +205404,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -205084,7 +205596,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -205222,7 +205734,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -205360,7 +205872,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -205546,7 +206058,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -205799,7 +206311,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -206189,7 +206701,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -206579,7 +207091,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -206957,7 +207469,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-04",
+                "api_version_date": "2026-12-04-1",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,
