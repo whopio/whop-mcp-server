@@ -48391,18 +48391,9 @@
           "treatment": {
             "$ref": "#/components/schemas/RecommendedActionCheckoutPreviewSide",
             "description": "The checkout with the change."
-          },
-          "type": {
-            "description": "Always `checkout_change`. Running the action tests the checkout with the change against the checkout as it stands.",
-            "enum": [
-              "checkout_change"
-            ],
-            "example": "checkout_change",
-            "type": "string"
           }
         },
         "required": [
-          "type",
           "plan_id",
           "control",
           "treatment"
@@ -48441,21 +48432,10 @@
         "type": "object"
       },
       "RecommendedActionPreview": {
-        "description": "The change a recommended action makes when it runs, to show before running it. `type` picks the shape. New types can be added, so skip a preview whose `type` you do not know.",
-        "discriminator": {
-          "mapping": {
-            "checkout_change": "#/components/schemas/RecommendedActionCheckoutChangePreview",
-            "website_ab_test": "#/components/schemas/RecommendedActionWebsiteAbTestPreview",
-            "website_change": "#/components/schemas/RecommendedActionWebsiteChangePreview"
-          },
-          "propertyName": "type"
-        },
+        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. New shapes can be added, so skip a preview you do not recognize.",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/RecommendedActionWebsiteChangePreview"
-          },
-          {
-            "$ref": "#/components/schemas/RecommendedActionWebsiteAbTestPreview"
+            "$ref": "#/components/schemas/RecommendedActionWebsitePreview"
           },
           {
             "$ref": "#/components/schemas/RecommendedActionCheckoutChangePreview"
@@ -48504,7 +48484,7 @@
         ],
         "type": "object"
       },
-      "RecommendedActionWebsiteAbTestPreview": {
+      "RecommendedActionWebsitePreview": {
         "properties": {
           "app_id": {
             "description": "App ID of the website, prefixed `app_`.",
@@ -48512,9 +48492,12 @@
             "type": "string"
           },
           "base_build_id": {
-            "description": "App build ID of the live build the draft is tested against, prefixed `apbu_`.",
+            "description": "App build ID of the live build the draft was made from, prefixed `apbu_`. `null` when the website has no live build.",
             "example": "apbu_xxxxxxxxxxxxxx",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "changed_resources": {
             "items": {
@@ -48537,76 +48520,20 @@
             "type": "array"
           },
           "traffic_percent": {
-            "description": "Percentage of visitors who see the drafted build during the test, such as `50`.",
+            "description": "Percentage of visitors who see the drafted build during the test, such as `50`. `null` when running the action publishes the drafted build to every visitor.",
             "example": 50,
-            "type": "integer"
-          },
-          "type": {
-            "description": "Always `website_ab_test`. Running the action tests the drafted build against the live build.",
-            "enum": [
-              "website_ab_test"
-            ],
-            "example": "website_ab_test",
-            "type": "string"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
-          "type",
           "app_id",
           "base_build_id",
           "draft_build_id",
           "page_paths",
           "traffic_percent",
-          "changed_resources"
-        ],
-        "type": "object"
-      },
-      "RecommendedActionWebsiteChangePreview": {
-        "properties": {
-          "app_id": {
-            "description": "App ID of the website, prefixed `app_`.",
-            "type": "string"
-          },
-          "base_build_id": {
-            "description": "App build ID of the live build the draft was made from, prefixed `apbu_`. `null` when the website has no live build.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "changed_resources": {
-            "items": {
-              "$ref": "#/components/schemas/RecommendedActionChangedResource",
-              "description": "Resources besides the website that running the action changes. Each item's `resource_type` names its type."
-            },
-            "type": "array"
-          },
-          "draft_build_id": {
-            "description": "App build ID of the drafted build, prefixed `apbu_`.",
-            "type": "string"
-          },
-          "page_paths": {
-            "items": {
-              "description": "Paths of the pages the draft changes, such as `/` for the home page.",
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "type": {
-            "description": "Always `website_change`. Running the action publishes the drafted build to every visitor.",
-            "enum": [
-              "website_change"
-            ],
-            "example": "website_change",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "app_id",
-          "base_build_id",
-          "draft_build_id",
-          "page_paths",
           "changed_resources"
         ],
         "type": "object"
@@ -162235,8 +162162,7 @@
                             "page_paths": [
                               "/"
                             ],
-                            "traffic_percent": 50,
-                            "type": "website_ab_test"
+                            "traffic_percent": 50
                           },
                           "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
                           "run_by_user_id": null,
@@ -162538,8 +162464,7 @@
                         "page_paths": [
                           "/"
                         ],
-                        "traffic_percent": 50,
-                        "type": "website_ab_test"
+                        "traffic_percent": 50
                       },
                       "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
                       "run_by_user_id": null,
@@ -162864,8 +162789,7 @@
                         "page_paths": [
                           "/"
                         ],
-                        "traffic_percent": 50,
-                        "type": "website_ab_test"
+                        "traffic_percent": 50
                       },
                       "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
                       "run_by_user_id": null,
@@ -163060,8 +162984,7 @@
                         "page_paths": [
                           "/"
                         ],
-                        "traffic_percent": 50,
-                        "type": "website_ab_test"
+                        "traffic_percent": 50
                       },
                       "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
                       "run_by_user_id": "user_Hn4kP0sQ2wEr",
