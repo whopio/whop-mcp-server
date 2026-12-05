@@ -52959,7 +52959,7 @@
           "shipping_options": {
             "items": {
               "$ref": "#/components/schemas/ShippingAddressChangedWebhookReplyShippingOption",
-              "description": "Up to 10 ways to ship to this address. PayPal shows them on their own Shipping line and selects the first. The buyer pays the line totals plus the option they pick. Leave it out to keep shipping inside the line totals."
+              "description": "Up to 10 ways to ship to this address. PayPal shows them on their own Shipping line and selects the first, and the buyer pays the line totals plus the option they pick. Every other payment method charges the first option. Leave it out to keep shipping inside the line totals."
             },
             "type": "array"
           },
@@ -207893,7 +207893,7 @@
     },
     "shipping_address.changed": {
       "post": {
-        "description": "Sent while a buyer picks a shipping address on PayPal's page, for a purchase the seller prices. Whop calls every enabled `https` webhook subscribed to this event, up to 5, oldest first. The calls go out at the same time, and Whop waits up to 4 seconds for the replies. A valid reply is a Money total for every line in `line_items`, tax and shipping included. The first valid total prices the address. A webhook can reply `{ \"decline\": true }` instead. A decline refuses the address only when no webhook replies with a total. A late, failed or invalid reply is ignored. If no webhook replies with a total, the buyer picks another address. Each request is signed with that webhook's own secret. The calls aren't retried and have no test event",
+        "description": "Sent when a buyer sets the shipping address of a checkout session the seller prices, on any payment method. Also sent while a buyer picks a shipping address on PayPal's page. The webhook named by the checkout session's `shipping_webhook_id` prices the address. Without one, Whop prices the session. On PayPal's page only, Whop then calls every enabled `https` webhook subscribed to this event, up to 5, oldest first. The calls go out at the same time, and Whop waits up to 4 seconds for the replies. A valid reply is a Money price for every line in `line_items`, before tax and shipping. Send tax in `tax` and shipping in `shipping_options`. The first valid reply prices the address. A webhook can reply `{ \"decline\": true }` instead. A decline refuses the address only when no webhook replies with prices. A late, failed or invalid reply is ignored. If no webhook replies with prices, the buyer picks another address. Each request is signed with that webhook's own secret. The calls aren't retried and have no test event",
         "parameters": [
           {
             "in": "header",
