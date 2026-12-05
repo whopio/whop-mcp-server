@@ -127140,7 +127140,7 @@
           },
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable",
-            "description": "the workflow could not be signaled"
+            "description": "the workflow state could not be read after a failed signal"
           }
         },
         "security": [
