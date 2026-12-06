@@ -159047,7 +159047,8 @@
                     ]
                   },
                   "send_welcome_message": {
-                    "description": "Whether to send an automated welcome message via support chat when a user joins this product. Defaults to true.",
+                    "deprecated": true,
+                    "description": "Deprecated: use `/api/v1/automations` to welcome new members. Whether to send an automated welcome message in a support chat when a user joins this product.",
                     "example": true,
                     "type": [
                       "boolean",
@@ -159392,7 +159393,8 @@
                     ]
                   },
                   "send_welcome_message": {
-                    "description": "Whether to send an automated welcome message via support chat when a user joins this product.",
+                    "deprecated": true,
+                    "description": "Deprecated: use `/api/v1/automations` to welcome new members. Whether to send an automated welcome message in a support chat when a user joins this product.",
                     "example": true,
                     "type": [
                       "boolean",
