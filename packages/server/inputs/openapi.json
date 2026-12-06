@@ -11010,6 +11010,14 @@
               "null"
             ]
           },
+          "trigger_filter": {
+            "description": "Webhook body fields the triggering event must match to enroll its member. `null` for every event.",
+            "example": null,
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "updated_at": {
             "description": "When the automation was last updated, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -11022,6 +11030,7 @@
           "name",
           "status",
           "trigger_event",
+          "trigger_filter",
           "published_version",
           "draft_version",
           "has_unpublished_changes",
@@ -85268,6 +85277,58 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "trigger_filter": {
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "maxItems": 20,
+                          "minItems": 1,
+                          "type": "array"
+                        }
+                      ]
+                    },
+                    "description": "Webhook body fields the triggering event must match to enroll its member. `null` for every event. Each key is a dotted path into the trigger event's webhook `data`, such as `product.id`, and takes a value or a list of values. An event must match one value of every path. For `events.created`, paths go into one entry of the webhook's `events`.",
+                    "example": {
+                      "product.id": "prod_1",
+                      "variant_id": [
+                        "plan_1",
+                        "plan_2"
+                      ]
+                    },
+                    "maxProperties": 20,
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -85453,6 +85514,58 @@
                     "example": "payment.succeeded",
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "trigger_filter": {
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "maxItems": 20,
+                          "minItems": 1,
+                          "type": "array"
+                        }
+                      ]
+                    },
+                    "description": "Webhook body fields the triggering event must match to enroll its member. `null` for every event. Each key is a dotted path into the trigger event's webhook `data`, such as `product.id`, and takes a value or a list of values. An event must match one value of every path. For `events.created`, paths go into one entry of the webhook's `events`.",
+                    "example": {
+                      "product.id": "prod_1",
+                      "variant_id": [
+                        "plan_1",
+                        "plan_2"
+                      ]
+                    },
+                    "maxProperties": 20,
+                    "type": [
+                      "object",
                       "null"
                     ]
                   }
