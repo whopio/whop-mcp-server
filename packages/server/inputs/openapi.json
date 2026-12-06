@@ -151327,6 +151327,69 @@
                     "limits": {
                       "description": "The live per-speed payout caps for the account in the requested currency — the numbers a payout request is validated against at submit time, so clients can cap an amount input at a value the request will accept. Only present when include_limits is true.",
                       "properties": {
+                        "card_deposit": {
+                          "description": "Caps for an instant deposit from this balance to the account's own Whop card. A card deposit has its own daily allowance and restrictions, separate from a payout that leaves Whop. Null when the account has no approved card.",
+                          "properties": {
+                            "daily_amount_remaining": {
+                              "description": "How much of the account's daily card deposit allowance is left, in the requested currency. Null when the account is exempt from the daily cap.",
+                              "example": 49999.0,
+                              "format": "float",
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "error_code": {
+                              "description": "Why instant card deposits are unavailable for this account, or null when they are available.",
+                              "enum": [
+                                "amount_too_high",
+                                "account_daily_limit_reached",
+                                "restricted_account",
+                                "feature_disabled",
+                                null
+                              ],
+                              "example": "amount_too_high",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "error_message": {
+                              "description": "Human-readable form of error_code, or null when instant card deposits are available.",
+                              "example": null,
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "max_amount": {
+                              "description": "The maximum amount an instant card deposit can move right now, in whole currency units. Already bounded by the remaining daily card deposit allowance, and by settled funds alone for an account that cannot yet use pending funds.",
+                              "example": 21295.13,
+                              "format": "float",
+                              "type": "number"
+                            },
+                            "resets_at": {
+                              "description": "When the daily card deposit allowance resets, or null when the account is exempt from the daily cap.",
+                              "example": "2026-01-01T12:00:00.000Z",
+                              "format": "date-time",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "max_amount",
+                            "error_code",
+                            "error_message",
+                            "daily_amount_remaining",
+                            "resets_at"
+                          ],
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
                         "currency": {
                           "description": "The currency the caps are denominated in.",
                           "example": "usd",
@@ -151452,7 +151515,8 @@
                         "object",
                         "currency",
                         "standard",
-                        "instant"
+                        "instant",
+                        "card_deposit"
                       ],
                       "type": "object"
                     },
