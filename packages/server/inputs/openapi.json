@@ -42257,12 +42257,12 @@
       "PaymentMethodTypeSessionCardPresentReader": {
         "properties": {
           "location_id": {
-            "description": "The location the reader registers against. Pass it with `secret` when the reader connects.",
-            "example": "tml_abc",
+            "description": "The location the reader registers against. Pass it with `secret` when the reader connects. Treat the value as opaque.",
+            "example": "reader_location",
             "type": "string"
           },
           "on_behalf_of_account": {
-            "description": "The account the reader settles payments on. Pass it with `secret` when the reader connects. `null` when Whop settles the payment in the seller's country.",
+            "description": "The account the reader settles payments on. Pass it with `secret` when the reader connects. `null` when Whop settles the payment in the seller's country. Treat the value as opaque.",
             "example": null,
             "type": [
               "string",
@@ -42279,8 +42279,8 @@
             "type": "string"
           },
           "secret": {
-            "description": "The short-lived secret the reader connects with. It expires after one hour. Create a new session for each reader connection.",
-            "example": "pst_test_abc",
+            "description": "The short-lived secret the reader connects with. It expires after one hour. Create a new session for each reader connection. Treat the value as opaque.",
+            "example": "reader_session_secret",
             "type": "string"
           }
         },
@@ -42539,8 +42539,8 @@
       "PaymentNextActionCollectCardPresentData": {
         "properties": {
           "client_secret": {
-            "description": "The client secret the reader collects and confirms this payment with. Treat it as a secret.",
-            "example": "pi_secret",
+            "description": "The client secret the reader collects and confirms this payment with. Treat it as a secret, and treat the value as opaque.",
+            "example": "reader_payment_secret",
             "type": "string"
           }
         },
@@ -141430,7 +141430,7 @@
                 }
               }
             },
-            "description": "card present connection token for Android"
+            "description": "card present session for Android"
           },
           "400": {
             "$ref": "#/components/responses/InvalidParameters",
