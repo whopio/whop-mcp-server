@@ -48321,6 +48321,7 @@
             "enum": [
               "add_cancel_offer",
               "create_message_automation",
+              "create_email_automation",
               "improve_landing_page",
               "fix_broken_website",
               "clone_and_ab_test_site",
@@ -48441,14 +48442,42 @@
         ],
         "type": "object"
       },
+      "RecommendedActionEmailPreview": {
+        "properties": {
+          "html": {
+            "description": "The email's HTML, as rendered for one of the account's members when the action was written.",
+            "type": "string"
+          },
+          "preheader": {
+            "description": "The line an inbox shows after the subject. `null` when the email has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "description": "The email's subject line, as rendered for one of the account's members.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "preheader",
+          "html"
+        ],
+        "type": "object"
+      },
       "RecommendedActionPreview": {
-        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. New shapes can be added, so skip a preview you do not recognize.",
+        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. New shapes can be added, so skip a preview you do not recognize.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/RecommendedActionWebsitePreview"
           },
           {
             "$ref": "#/components/schemas/RecommendedActionCheckoutChangePreview"
+          },
+          {
+            "$ref": "#/components/schemas/RecommendedActionEmailPreview"
           }
         ]
       },
