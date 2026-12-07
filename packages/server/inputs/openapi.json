@@ -4295,6 +4295,20 @@
             "description": "Whether Whop assembles and files the evidence response when this account's payments are disputed. Off by default; enabling it also opts the account into the success fee charged only on disputes it wins.",
             "type": "boolean"
           },
+          "dispute_insurance_status": {
+            "description": "Where the account's dispute insurance stands. `inactive`: the account is not enrolled. `training`: the account is enrolled and the insurer is learning its payments, so no dispute is covered yet. `active`: fraud disputes on payments the insurer approved are covered. Set it to `training` to enroll the account and accept the dispute insurance fee on each payment. Whop then sends the account's card payments to an insurer for fraud review. It cannot be set back, and only Whop moves it to `active`. `null` when dispute insurance is not available to the account.",
+            "enum": [
+              "inactive",
+              "training",
+              "active",
+              null
+            ],
+            "example": "inactive",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "economic_intelligence": {
             "description": "Whether Economic Intelligence is on for the account. It turns off automatically at `economic_intelligence_ends_at`. While it is off, the account can't activate an experiment or run a recommendation.",
             "type": "boolean"
@@ -4441,6 +4455,7 @@
           "cards_notifications",
           "covers_subaccount_negative_balances",
           "dispute_fighter_enabled",
+          "dispute_insurance_status",
           "feedback_options",
           "economic_intelligence",
           "economic_intelligence_auto_renew",
@@ -63273,6 +63288,20 @@
                       "example": false,
                       "type": "boolean"
                     },
+                    "dispute_insurance_status": {
+                      "description": "Where the account's dispute insurance stands. `inactive`: the account is not enrolled. `training`: the account is enrolled and the insurer is learning its payments, so no dispute is covered yet. `active`: fraud disputes on payments the insurer approved are covered. Set it to `training` to enroll the account and accept the dispute insurance fee on each payment. Whop then sends the account's card payments to an insurer for fraud review. It cannot be set back, and only Whop moves it to `active`. `null` when dispute insurance is not available to the account.",
+                      "enum": [
+                        "inactive",
+                        "training",
+                        "active",
+                        null
+                      ],
+                      "example": "inactive",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "economic_intelligence": {
                       "description": "Whether Economic Intelligence is on for the account. It turns off automatically at `economic_intelligence_ends_at`.",
                       "example": false,
@@ -63531,6 +63560,7 @@
                     "dispute_alert_auto_refund_minimum_usd",
                     "dispute_alert_auto_refund_locked",
                     "dispute_fighter_enabled",
+                    "dispute_insurance_status",
                     "feedback_options",
                     "economic_intelligence",
                     "economic_intelligence_auto_renew",
@@ -63612,7 +63642,7 @@
         }
       ],
       "patch": {
-        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`, `ads_certifications`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `covers_subaccount_negative_balances`, `merchant_of_record`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `customer_tracking`, `pos_receipt`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
+        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`, `ads_certifications`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `covers_subaccount_negative_balances`, `merchant_of_record`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`, `dispute_insurance_status`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `customer_tracking`, `pos_receipt`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
         "operationId": "updateAccountPreferences",
         "parameters": [
           {
@@ -63911,6 +63941,14 @@
                     "description": "Whether Whop assembles and files the evidence response when this account's payments are disputed. Off by default; enabling it also opts the account into the success fee charged only on disputes it wins. Requires the `payment:dispute` scope on your API key.",
                     "example": true,
                     "type": "boolean"
+                  },
+                  "dispute_insurance_status": {
+                    "description": "Set it to `training` to enroll the account in dispute insurance and accept the dispute insurance fee on each payment. Whop then sends the account's card payments to an insurer for fraud review. Any other value is rejected. Not available to all accounts yet. Whop describes the business to the insurer from what it already knows about it. Requires the `payment:dispute` scope on your API key.",
+                    "enum": [
+                      "training"
+                    ],
+                    "example": "training",
+                    "type": "string"
                   },
                   "economic_intelligence_auto_renew": {
                     "description": "`false` stops renewing: Economic Intelligence stays on until the end of the current period, and the fee is charged until then. `true` keeps it renewing again before then, or turns it on like the `3_days` offer. Can't be combined with `economic_intelligence_duration_key`. Requires the `company:update` scope on your API key.",
@@ -64595,6 +64633,20 @@
                       "example": false,
                       "type": "boolean"
                     },
+                    "dispute_insurance_status": {
+                      "description": "Where the account's dispute insurance stands. `inactive`: the account is not enrolled. `training`: the account is enrolled and the insurer is learning its payments, so no dispute is covered yet. `active`: fraud disputes on payments the insurer approved are covered. Set it to `training` to enroll the account and accept the dispute insurance fee on each payment. Whop then sends the account's card payments to an insurer for fraud review. It cannot be set back, and only Whop moves it to `active`. `null` when dispute insurance is not available to the account.",
+                      "enum": [
+                        "inactive",
+                        "training",
+                        "active",
+                        null
+                      ],
+                      "example": "inactive",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "economic_intelligence": {
                       "description": "Whether Economic Intelligence is on for the account. It turns off automatically at `economic_intelligence_ends_at`.",
                       "example": false,
@@ -64851,6 +64903,7 @@
                     "dispute_alert_auto_refund_minimum_usd",
                     "dispute_alert_auto_refund_locked",
                     "dispute_fighter_enabled",
+                    "dispute_insurance_status",
                     "feedback_options",
                     "economic_intelligence",
                     "economic_intelligence_auto_renew",
