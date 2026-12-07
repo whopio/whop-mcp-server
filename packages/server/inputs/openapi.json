@@ -178847,7 +178847,8 @@
             "description": "the credential is not a user session"
           },
           "409": {
-            "$ref": "#/components/responses/Conflict"
+            "$ref": "#/components/responses/Conflict",
+            "description": "the passkey is already added"
           }
         },
         "security": [
