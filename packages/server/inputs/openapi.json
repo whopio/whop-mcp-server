@@ -34229,7 +34229,7 @@
           },
           "code": {
             "description": "Unique referral code, when assigned.",
-            "example": null,
+            "example": "named-link",
             "type": [
               "string",
               "null"
@@ -34275,6 +34275,14 @@
           "member_id": {
             "description": "The partner's member record this referral was created for, prefixed `mber_`, when their role on that business is held on their member record. `null` otherwise.",
             "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name of the referral link, up to 255 characters. `null` when the link has no name or the request is not a link.",
+            "example": "Prerit's Link 1",
             "type": [
               "string",
               "null"
@@ -34365,6 +34373,7 @@
           "status",
           "request_type",
           "code",
+          "name",
           "max_redemptions",
           "authorized_user_id",
           "member_id",
@@ -44504,6 +44513,7 @@
           "partner:referral_request:create",
           "partner:referral_request:decline",
           "partner:referral_request:read",
+          "partner:referral_request:update",
           "payment:basic:export",
           "payment:basic:read",
           "payment:charge",
@@ -44809,6 +44819,7 @@
           "PartnerReferralRequestCreate",
           "PartnerReferralRequestDecline",
           "PartnerReferralRequestRead",
+          "PartnerReferralRequestUpdate",
           "PaymentBasicExport",
           "PaymentBasicRead",
           "PaymentCharge",
@@ -136440,7 +136451,7 @@
                   },
                   {
                     "additionalProperties": false,
-                    "description": "Create your own referral link with an optional custom code and redemption limit. Without configuration, returns your oldest saved link for the selected team membership, or your personal context when `authorized_user_id` is omitted, creating a random code when none exists.",
+                    "description": "Create your own referral link with an optional name, custom code and redemption limit. Send none of them to get your oldest saved link instead. That is the link for the selected team membership, or your personal link when `authorized_user_id` is omitted. When no saved link exists, a link with a random code is created.",
                     "properties": {
                       "authorized_user_id": {
                         "description": "The partner's team membership on the business this link is made for, prefixed `ausr_`. Omit for a personal link.",
@@ -136467,8 +136478,17 @@
                         "description": "The partner's member record on the business this link is made for, prefixed `mber_`, when their role there is held on their member record. Send this or `authorized_user_id`, not both.",
                         "type": "string"
                       },
+                      "name": {
+                        "description": "Name of the referral link, up to 255 characters. Spaces at the start and end are removed. A name creates a new link instead of returning a saved one.",
+                        "example": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                        "maxLength": 255,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "partner_id": {
-                        "description": "Optional. Your own partner ID, prefixed `user_`; you cannot create a link for another partner.",
+                        "description": "Optional. Your own partner ID, prefixed `user_`. You cannot create a link for another partner.",
                         "example": "user_xxxxxxxxxxxxxx",
                         "type": "string"
                       },
@@ -136610,6 +136630,76 @@
           }
         }
       ],
+      "patch": {
+        "description": "Updates the name of one of your referral links. Only the partner who owns the link can update it. The partner must be enrolled and not suspended. Other request types return a `400`.",
+        "operationId": "updatePartnerReferralRequest",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "description": "Name of the referral link, up to 255 characters. Spaces at the start and end are removed. Send `null` to remove the name. An empty string does the same.",
+                    "example": "Spring launch",
+                    "maxLength": 255,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerReferralRequest"
+                }
+              }
+            },
+            "description": "Link updated."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "Name is longer than 255 characters."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Authentication is required."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "An API key without update permission cannot update a link."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Another partner's link is not found."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "partner:referral_request:update"
+            ]
+          }
+        ],
+        "summary": "Update a partner referral request",
+        "tags": [
+          "Partner Referral Requests"
+        ],
+        "x-whop-credentials": [
+          "account_api_key",
+          "oauth_token"
+        ]
+      },
       "x-whop-surface": "native"
     },
     "/partner_referral_requests/{id}/accept": {

@@ -265,6 +265,14 @@ rules:
       idempotency: supported
       confirmation: true
 
+  - name: partner-referral-link-rename
+    match:
+      operations:
+        - PATCH /partner_referral_requests/{id}
+    set:
+      classification: mutating
+      idempotency: supported
+
   - name: cashback-rule-creation
     match:
       operations:

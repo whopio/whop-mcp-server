@@ -129,6 +129,7 @@ export const WHOP_SCOPES = [
 	"partner:referral_request:create",
 	"partner:referral_request:decline",
 	"partner:referral_request:read",
+	"partner:referral_request:update",
 	"payment:basic:read",
 	"payment:charge",
 	"payment:dispute",

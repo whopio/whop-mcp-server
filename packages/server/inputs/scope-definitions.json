@@ -566,6 +566,10 @@
     "bot": true,
     "user": true
   },
+  "partner:referral_request:update": {
+    "bot": true,
+    "user": true
+  },
   "payment:basic:export": {
     "bot": true,
     "user": false
