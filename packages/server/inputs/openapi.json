@@ -7915,7 +7915,7 @@
             ]
           },
           "external_id": {
-            "description": "The pixel's ID on the ad platform: a Meta pixel or dataset ID, TikTok pixel code, Google Ads customer ID, or Thrad tag ID.",
+            "description": "The pixel's ID on Meta, TikTok, Google, Thrad, AppLovin, Taboola, or NewsBreak.",
             "example": "111222001",
             "type": "string"
           },
@@ -7938,7 +7938,10 @@
               "meta",
               "tiktok",
               "google",
-              "thrad"
+              "thrad",
+              "applovin",
+              "taboola",
+              "newsbreak"
             ],
             "example": "meta",
             "type": "string"
@@ -69860,7 +69863,7 @@
               "schema": {
                 "properties": {
                   "access_token": {
-                    "description": "A credential that can send events to the pixel on the ad platform. For `meta`, a Conversions API access token. For `tiktok`, an Events API access token. For `thrad`, an API key with `events:write` for the tag. For `google`, the JSON key of a Google Cloud service account. Give the service account Standard access to the Google Ads account. In its project, turn on the Google Ads API and the Data Manager API. The project also needs Explorer access or higher to the Google Ads API. Use a service account made only for Whop, with no roles in its project. Whop never returns it.",
+                    "description": "A credential that can send events to the pixel on the ad platform. For `meta`, a Conversions API access token. For `tiktok`, an Events API access token. For `thrad`, an API key with `events:write` for the tag. For `applovin`, a Conversion API key. For `taboola`, paste the account ID again to confirm. For `newsbreak`, an Access-Token for the ad account. For `google`, the JSON key of a Google Cloud service account. Give the service account Standard access to the Google Ads account. In its project, turn on the Google Ads API and the Data Manager API. The project also needs Explorer access or higher to the Google Ads API. Use a service account made only for Whop, with no roles in its project. Whop never returns it.",
                     "example": "new-token",
                     "type": "string",
                     "writeOnly": true
@@ -69871,7 +69874,7 @@
                     "type": "string"
                   },
                   "external_id": {
-                    "description": "The pixel's ID on the ad platform: a Meta pixel or dataset ID, TikTok pixel code, Google Ads customer ID, or Thrad tag ID.",
+                    "description": "The pixel's ID on Meta, TikTok, Google, Thrad, AppLovin, Taboola, or NewsBreak.",
                     "example": "998877665544",
                     "type": "string"
                   },
@@ -69881,7 +69884,10 @@
                       "meta",
                       "tiktok",
                       "google",
-                      "thrad"
+                      "thrad",
+                      "applovin",
+                      "taboola",
+                      "newsbreak"
                     ],
                     "example": "meta",
                     "type": "string"
@@ -70055,7 +70061,7 @@
               "schema": {
                 "properties": {
                   "access_token": {
-                    "description": "A credential that can send events to the pixel on the ad platform. For `meta`, a Conversions API access token. For `tiktok`, an Events API access token. For `thrad`, an API key with `events:write` for the tag. For `google`, the JSON key of a Google Cloud service account. Give the service account Standard access to the Google Ads account. In its project, turn on the Google Ads API and the Data Manager API. The project also needs Explorer access or higher to the Google Ads API. Use a service account made only for Whop, with no roles in its project. Whop never returns it.",
+                    "description": "A credential that can send events to the pixel on the ad platform. For `meta`, a Conversions API access token. For `tiktok`, an Events API access token. For `thrad`, an API key with `events:write` for the tag. For `applovin`, a Conversion API key. For `taboola`, paste the account ID again to confirm. For `newsbreak`, an Access-Token for the ad account. For `google`, the JSON key of a Google Cloud service account. Give the service account Standard access to the Google Ads account. In its project, turn on the Google Ads API and the Data Manager API. The project also needs Explorer access or higher to the Google Ads API. Use a service account made only for Whop, with no roles in its project. Whop never returns it.",
                     "example": "new-token",
                     "type": "string",
                     "writeOnly": true
@@ -197306,6 +197312,18 @@
                                     "null"
                                   ]
                                 },
+                                "alart": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "aleid": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
                                 "fbclid": {
                                   "type": [
                                     "string",
@@ -197342,6 +197360,12 @@
                                     "null"
                                   ]
                                 },
+                                "newsbreak_cid": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
                                 "rdt_cid": {
                                   "type": [
                                     "string",
@@ -197349,6 +197373,12 @@
                                   ]
                                 },
                                 "sccid": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "tblci": {
                                   "type": [
                                     "string",
                                     "null"
