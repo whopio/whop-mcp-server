@@ -17605,6 +17605,43 @@
         "title": "CreateKlaviyoExternalAccount",
         "type": "object"
       },
+      "CreateShopifyExternalAccount": {
+        "description": "Connects the account's Shopify store with the client ID and secret of an app the merchant created for their own store, so Whop can read its Shopify Payments history. The app needs the `read_shopify_payments_accounts`, `read_shopify_payments_payouts` and `read_shopify_payments_disputes` scopes; `read_orders` is optional and lets Whop leave out disputes on test orders. Requires the `payout:account:update` scope instead of `social_account:create`.",
+        "properties": {
+          "account_id": {
+            "description": "The account ID, prefixed `biz_`. For an account-scoped API key, omit this field to use its account.",
+            "type": "string"
+          },
+          "client_id": {
+            "description": "The client ID of the merchant's Shopify app.",
+            "type": "string"
+          },
+          "client_secret": {
+            "description": "The client secret of the merchant's Shopify app. Whop checks it with Shopify before connecting and never returns it. Connecting again replaces the saved secret.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "The platform to create the external account on.",
+            "enum": [
+              "shopify"
+            ],
+            "example": "shopify",
+            "type": "string"
+          },
+          "store_url": {
+            "description": "The store's URL, admin URL or myshopify.com handle.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "store_url",
+          "client_id",
+          "client_secret"
+        ],
+        "title": "CreateShopifyExternalAccount",
+        "type": "object"
+      },
       "CreateTiktokExternalAccount": {
         "description": "Starts provisioning a Whop-managed TikTok account. Set the account's `logo` with [Update Account](/api-reference/accounts/update-account) before you call this endpoint. Whop returns an `id` you can use immediately. The rest of the profile appears after provisioning.",
         "properties": {
@@ -22865,7 +22902,8 @@
               "klaviyo",
               "quickbooks",
               "aimerce",
-              "stripe"
+              "stripe",
+              "shopify"
             ],
             "example": "tiktok",
             "type": "string"
@@ -22960,7 +22998,8 @@
               "klaviyo",
               "quickbooks",
               "aimerce",
-              "stripe"
+              "stripe",
+              "shopify"
             ],
             "example": "facebook",
             "type": "string"
@@ -53035,7 +53074,8 @@
               "klaviyo",
               "quickbooks",
               "aimerce",
-              "stripe"
+              "stripe",
+              "shopify"
             ],
             "example": "instagram",
             "type": "string"
@@ -53131,7 +53171,8 @@
               "klaviyo",
               "quickbooks",
               "aimerce",
-              "stripe"
+              "stripe",
+              "shopify"
             ],
             "example": "facebook",
             "type": "string"
@@ -116874,7 +116915,7 @@
             }
           },
           {
-            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe` account is also returned only with this filter, which requires the `payout:account:update` scope.",
+            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe` or `shopify` account is also returned only with this filter, which requires the `payout:account:update` scope.",
             "in": "query",
             "name": "platform",
             "required": false,
@@ -116892,7 +116933,8 @@
                 "klaviyo",
                 "quickbooks",
                 "aimerce",
-                "stripe"
+                "stripe",
+                "shopify"
               ],
               "type": "string"
             }
@@ -117101,6 +117143,7 @@
                     "aimerce": "#/components/schemas/CreateAimerceExternalAccount",
                     "facebook": "#/components/schemas/CreateFacebookExternalAccount",
                     "klaviyo": "#/components/schemas/CreateKlaviyoExternalAccount",
+                    "shopify": "#/components/schemas/CreateShopifyExternalAccount",
                     "tiktok": "#/components/schemas/CreateTiktokExternalAccount"
                   },
                   "propertyName": "platform"
@@ -117117,6 +117160,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/CreateAimerceExternalAccount"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateShopifyExternalAccount"
                   }
                 ]
               }
@@ -167634,7 +167680,7 @@
             }
           },
           {
-            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe` account is also returned only with this filter, which requires the `payout:account:update` scope.",
+            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe` or `shopify` account is also returned only with this filter, which requires the `payout:account:update` scope.",
             "in": "query",
             "name": "platform",
             "required": false,
@@ -167652,7 +167698,8 @@
                 "klaviyo",
                 "quickbooks",
                 "aimerce",
-                "stripe"
+                "stripe",
+                "shopify"
               ],
               "type": "string"
             }
@@ -167856,6 +167903,7 @@
                     "aimerce": "#/components/schemas/CreateAimerceExternalAccount",
                     "facebook": "#/components/schemas/CreateFacebookExternalAccount",
                     "klaviyo": "#/components/schemas/CreateKlaviyoExternalAccount",
+                    "shopify": "#/components/schemas/CreateShopifyExternalAccount",
                     "tiktok": "#/components/schemas/CreateTiktokExternalAccount"
                   },
                   "propertyName": "platform"
@@ -167872,6 +167920,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/CreateAimerceExternalAccount"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateShopifyExternalAccount"
                   }
                 ]
               }
