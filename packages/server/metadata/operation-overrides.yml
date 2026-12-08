@@ -476,6 +476,9 @@ overrides:
     description: >-
       See a business's shipments.
 
+  "PATCH /shipments/{id}":
+    listedSchemaOmit: [line_items]
+
   "GET /shipments/{id}":
     description: >-
       Look up one shipment by its id, or by the id of the payment it

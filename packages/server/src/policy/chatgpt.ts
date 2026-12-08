@@ -1,4 +1,8 @@
-import type { PinnedServer } from "./pins.ts";
+import {
+	CREATE_SHIPMENT_FOR_PAYMENT,
+	type PinnedServer,
+	RETRACK_SHIPMENT,
+} from "./pins.ts";
 import chatgptTools from "./chatgpt-tools.json" with { type: "json" };
 
 /**
@@ -17,6 +21,8 @@ export const CHATGPT_SERVER: PinnedServer = {
 			verbName: "list_time_series_metrics",
 			title: "List time series metrics",
 		},
+		"POST /shipments": CREATE_SHIPMENT_FOR_PAYMENT,
+		"PATCH /shipments/{id}": RETRACK_SHIPMENT,
 		"GET /stats/reports": {
 			verbName: "list_stats_reports",
 			title: "List stats reports",

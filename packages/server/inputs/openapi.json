@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-08",
+          "example": "2026-12-08-1",
           "type": "string"
         }
       },
@@ -8944,9 +8944,10 @@
               "2026-12-04-2",
               "2026-12-04-3",
               "2026-12-07",
-              "2026-12-08"
+              "2026-12-08",
+              "2026-12-08-1"
             ],
-            "example": "2026-12-08",
+            "example": "2026-12-08-1",
             "type": "string"
           },
           "created_at": {
@@ -48303,7 +48304,7 @@
             ]
           },
           "id": {
-            "description": "Line item ID, prefixed `li_`. Null when the payment predates item snapshots and the item is read from the payment's variant.",
+            "description": "Line item ID, prefixed `li_`. `null` on an older payment whose line is read from the payment's variant. A line item whose `id` is `null` can't be shipped.",
             "example": "li_xxxxxxxxxxxxxx",
             "type": [
               "string",
@@ -48319,7 +48320,7 @@
             ]
           },
           "product_id": {
-            "description": "The product the variant belongs to, prefixed `prod_`. On a payment that predates item snapshots this falls back to the variant's product, so it can be set where the parent's own `product_id` is null. Null for a variant with no product.",
+            "description": "The product the variant belongs to, prefixed `prod_`. When the line item's `id` is `null`, this falls back to the variant's product, so it can be set where the parent's own `product_id` is null. Null for a variant with no product.",
             "example": "prod_xxxxxxxxxxxxxx",
             "type": [
               "string",
@@ -48339,8 +48340,23 @@
             "example": 1,
             "type": "number"
           },
+          "refunded_quantity": {
+            "description": "How many units of this item were paid back by this payment's pending or succeeded refunds. A refund of an amount, not of items, adds nothing.",
+            "example": 0,
+            "type": "number"
+          },
+          "shippable_quantity": {
+            "description": "How many units of this item are left to ship: the units that no shipment carries and no refund paid back. A shipment counts as soon as it has tracking, before the carrier reports on it. This is the default `quantity` when you create a shipment. 0 when the line item's `id` is `null`.",
+            "example": 1,
+            "type": "number"
+          },
+          "shipped_quantity": {
+            "description": "How many units of this item have shipped. Only units on shipments that the carrier has reported on count.",
+            "example": 0,
+            "type": "number"
+          },
           "sku": {
-            "description": "The variant's stock keeping unit, free text set by the seller (e.g. `TSHIRT-LARGE-BLUE`). Accounts with billing-reason SKU suffixes enabled receive it stamped with why the charge happened: `-S` for a first subscription charge, `-R` for a renewal, `-C` for a one-time purchase, `-U` when the payment's own metadata carries `upsell: true`, `-F` when nothing was charged. Other billing reasons carry the bare SKU. `null` when the variant has no SKU or has been deleted.",
+            "description": "The variant's stock keeping unit, such as `TSHIRT-LARGE-BLUE`. The seller sets it as free text. An account with billing-reason SKU suffixes gets a suffix that tells why the charge happened. `-S` is a first subscription charge, `-R` is a renewal, and `-C` is a one-time purchase. `-U` means the payment's own metadata has `upsell: true`, and `-F` means nothing was charged. Other billing reasons get the bare SKU. `null` when the variant has no SKU or was deleted.",
             "example": null,
             "type": [
               "string",
@@ -48385,7 +48401,10 @@
           "quantity",
           "subtotal",
           "discount_amount",
-          "sku"
+          "sku",
+          "shipped_quantity",
+          "refunded_quantity",
+          "shippable_quantity"
         ],
         "type": "object"
       },
@@ -52608,10 +52627,28 @@
             "example": "ship_xxxxxxxxxxxxxx",
             "type": "string"
           },
-          "payment_id": {
-            "description": "The payment this shipment fulfills, prefixed `pay_`.",
-            "example": "pay_xxxxxxxxxxxxxx",
-            "type": "string"
+          "line_items": {
+            "items": {
+              "$ref": "#/components/schemas/ShipmentLineItem",
+              "description": "The items this parcel carries, with the units of each. Empty for a shipment that carries no recorded items."
+            },
+            "type": "array"
+          },
+          "membership_id": {
+            "description": "The membership of the order this parcel ships, prefixed `mem_`. `null` when the payment has no membership.",
+            "example": "mem_xxxxxxxxxxxxxx",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_ids": {
+            "items": {
+              "description": "Every payment this parcel carries, each prefixed `pay_`. The first is the payment the parcel was created on, and the rest follow oldest first.",
+              "example": "pay_xxxxxxxxxxxxxx",
+              "type": "string"
+            },
+            "type": "array"
           },
           "product": {
             "description": "The product bought with the payment this shipment fulfills. `null` when the payment has no product.",
@@ -52665,8 +52702,10 @@
           "carrier",
           "tracking_url",
           "checkpoints",
-          "payment_id",
+          "membership_id",
+          "payment_ids",
           "product",
+          "line_items",
           "created_at",
           "updated_at"
         ],
@@ -52809,6 +52848,63 @@
           "service",
           "delivery_estimate",
           "payment"
+        ],
+        "type": "object"
+      },
+      "ShipmentLineItem": {
+        "properties": {
+          "id": {
+            "description": "Shipment line item ID, prefixed `li_`.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The item's name as shown at checkout.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_id": {
+            "description": "The product the variant belongs to, prefixed `prod_`. Null for a variant with no product.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_title": {
+            "description": "The product's current title, or `null` when the item has no product.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "description": "How many units of the line this parcel carries.",
+            "type": "number"
+          },
+          "variant_id": {
+            "description": "The variant this parcel carries, prefixed `plan_`. It names the line of the shipment's payment that this parcel fulfills. Null when the variant has since been deleted.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variant_title": {
+            "description": "The variant's current title, or `null` when the variant has been deleted or has no title.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "variant_id",
+          "variant_title",
+          "product_id",
+          "product_title",
+          "label",
+          "quantity"
         ],
         "type": "object"
       },
@@ -58144,7 +58240,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-08-1",
             "type": [
               "string",
               "null"
@@ -58750,7 +58846,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-08-1",
             "type": [
               "string",
               "null"
@@ -59167,7 +59263,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-08"
+    "x-api-version-date": "2026-12-08-1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -78628,9 +78724,10 @@
                       "2026-12-04-2",
                       "2026-12-04-3",
                       "2026-12-07",
-                      "2026-12-08"
+                      "2026-12-08",
+                      "2026-12-08-1"
                     ],
-                    "example": "2026-12-08",
+                    "example": "2026-12-08-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -79124,9 +79221,10 @@
                       "2026-12-04-2",
                       "2026-12-04-3",
                       "2026-12-07",
-                      "2026-12-08"
+                      "2026-12-08",
+                      "2026-12-08-1"
                     ],
-                    "example": "2026-12-08",
+                    "example": "2026-12-08-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -167260,6 +167358,16 @@
             "style": "form"
           },
           {
+            "description": "Only shipments for this membership's order, prefixed `mem_`.",
+            "in": "query",
+            "name": "membership_id",
+            "required": false,
+            "schema": {
+              "example": "mem_xxxxxxxxxxxxxx",
+              "type": "string"
+            }
+          },
+          {
             "description": "`me` lists the shipments of the payments the authenticated user made, across all accounts, and needs a user credential. A user ID, prefixed `user_`, narrows the account's shipments to that buyer's payments.",
             "in": "query",
             "name": "user_id",
@@ -167443,7 +167551,7 @@
         }
       ],
       "post": {
-        "description": "Attaches a carrier tracking number to a payment and begins tracking it, up to 50 orders per tracking number.",
+        "description": "Ships one box with a carrier tracking number and starts tracking it. The box carries the named lines, such as part of an order, or a checkout and its add-ons. All lines must be on paid payments of one order: one membership, or one payment without a membership. The shipment lists each payment it carries in `payment_ids`. When the account already has a box with this tracking number on the same order, the lines join that shipment. For a line that shipment already carries, a request without `quantity` adds the units left to ship. A request with `quantity` leaves that line as it is, so a repeated request changes nothing. To change a line's units, update the shipment. Otherwise each call creates a new shipment and never replaces tracking. One tracking number can cover up to 50 orders. A line item whose `id` is `null` can't be shipped.",
         "operationId": "createShipment",
         "parameters": [
           {
@@ -167460,10 +167568,34 @@
                     "example": "biz_xxxxxxxxxxxxxx",
                     "type": "string"
                   },
-                  "payment_id": {
-                    "description": "The payment to attach the shipment to, prefixed `pay_`.",
-                    "example": "pay_xxxxxxxxxxxxxx",
-                    "type": "string"
+                  "line_items": {
+                    "description": "The payment lines this box carries. The payments come from these lines.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "line_item_id": {
+                          "description": "The payment line item to ship, prefixed `li_`.",
+                          "example": "li_xxxxxxxxxxxxxx",
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "description": "How many units of the line to ship. Defaults to the line's units that are not yet in a shipment or refunded.",
+                          "example": 1,
+                          "multipleOf": 0.01,
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "line_item_id"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
                   },
                   "tracking_number": {
                     "description": "The carrier-assigned tracking number.",
@@ -167472,8 +167604,8 @@
                   }
                 },
                 "required": [
-                  "payment_id",
-                  "tracking_number"
+                  "tracking_number",
+                  "line_items"
                 ],
                 "type": "object"
               }
@@ -167494,7 +167626,7 @@
           },
           "400": {
             "$ref": "#/components/responses/InvalidParameters",
-            "description": "missing tracking_number"
+            "description": "with a payment_id"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized",
@@ -167505,7 +167637,8 @@
             "description": "insufficient permissions"
           },
           "409": {
-            "$ref": "#/components/responses/Conflict"
+            "$ref": "#/components/responses/Conflict",
+            "description": "another request is changing a shipment with this tracking number"
           }
         },
         "security": [
@@ -167665,7 +167798,7 @@
         }
       ],
       "patch": {
-        "description": "Updates a shipment's tracking number and re-tracks it with the carrier, up to 50 orders per tracking number.",
+        "description": "Updates a shipment's tracking number or contents. A new tracking number re-tracks the shipment with the carrier. It is refused when another shipment of the same order already has that number. One tracking number can cover up to 50 orders. Pass `line_items` to replace what the box carries.",
         "operationId": "updateShipment",
         "parameters": [],
         "requestBody": {
@@ -167673,15 +167806,41 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "line_items": {
+                    "description": "The lines this box carries, replaced as a whole. Each line must be on a paid payment of the shipment's order.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "line_item_id": {
+                          "description": "The payment line item to ship, prefixed `li_`.",
+                          "example": "li_xxxxxxxxxxxxxx",
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "description": "How many units of the line to ship. Defaults to the line's units that are not yet in a shipment or refunded.",
+                          "example": 1,
+                          "multipleOf": 0.01,
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "line_item_id"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  },
                   "tracking_number": {
                     "description": "The new carrier-assigned tracking number.",
                     "example": "9400111899223456789012",
                     "type": "string"
                   }
                 },
-                "required": [
-                  "tracking_number"
-                ],
                 "type": "object"
               }
             }
@@ -167701,7 +167860,7 @@
           },
           "400": {
             "$ref": "#/components/responses/InvalidParameters",
-            "description": "missing tracking_number"
+            "description": "nothing to change"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized",
@@ -167714,6 +167873,10 @@
           "404": {
             "$ref": "#/components/responses/NotFound",
             "description": "shipment not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "another request changed the shipment"
           }
         },
         "security": [
@@ -187178,7 +187341,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-08-1",
                     "type": [
                       "string",
                       "null"
@@ -187524,7 +187687,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-08-1",
                     "type": [
                       "string",
                       "null"
@@ -188602,7 +188765,7 @@
       "x-whop-summary": "A customer's purchase of a variant, from checkout through cancellation."
     },
     {
-      "description": "A Shipment attaches a carrier tracking number to a payment and follows the package from label creation to delivery, exposing the current delivery status and a customer-facing tracking URL.\n\nUse the Shipments API to list an account's shipments, retrieve one by its ID or the payment it fulfills, attach a tracking number to a payment, and update the tracking number on an existing shipment.\n",
+      "description": "A Shipment is one parcel with a carrier tracking number. It carries line items from the payments of one order. It follows the package from label creation to delivery, with the delivery status and a tracking URL for the customer.\n\nUse the Shipments API to list an account's shipments and retrieve one by its ID or by a payment it carries. You can also ship line items with a tracking number, and change a shipment's tracking number or contents.\n",
       "name": "Shipments",
       "x-whop-summary": "Track the delivery of an order by its carrier tracking number."
     },
@@ -188874,7 +189037,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -189210,7 +189373,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -189546,7 +189709,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -189679,7 +189842,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -190021,7 +190184,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -190362,7 +190525,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -190771,7 +190934,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -191186,7 +191349,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -191619,7 +191782,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -191765,7 +191928,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -191911,7 +192074,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -192334,7 +192497,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -192757,7 +192920,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -193180,7 +193343,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -193603,7 +193766,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -193772,7 +193935,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -193941,7 +194104,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194110,7 +194273,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194279,7 +194442,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -194420,7 +194583,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -194561,7 +194724,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -194702,7 +194865,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -194843,7 +195006,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -194984,7 +195147,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -195249,7 +195412,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -195528,7 +195691,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "completed": true,
                   "course": {
@@ -195672,7 +195835,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -195813,7 +195976,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -195861,6 +196024,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": null,
                       "subtotal": null,
                       "variant_id": "plan_xxxxxxxxxxxxxx",
@@ -196006,7 +196172,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -196054,6 +196220,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": null,
                       "subtotal": null,
                       "variant_id": "plan_xxxxxxxxxxxxxx",
@@ -196199,7 +196368,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -196340,7 +196509,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -196485,7 +196654,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -196630,7 +196799,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -196775,7 +196944,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -196920,7 +197089,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197065,7 +197234,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197210,7 +197379,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197355,7 +197524,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "events": [
                     {
@@ -197815,7 +197984,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -197945,7 +198114,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -198075,7 +198244,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -198215,7 +198384,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -198348,7 +198517,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -198532,7 +198701,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -198716,7 +198885,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -198900,7 +199069,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199084,7 +199253,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199268,7 +199437,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "balances": [
                     {
@@ -199412,7 +199581,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -199578,7 +199747,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -199744,7 +199913,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -199921,7 +200090,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -200098,7 +200267,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -200275,7 +200444,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -200322,6 +200491,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": "CERAMIC-COAT-3YR",
                       "subtotal": {
                         "amount": "50.00",
@@ -200589,7 +200761,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -200636,6 +200808,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": "CERAMIC-COAT-3YR",
                       "subtotal": {
                         "amount": "50.00",
@@ -200903,7 +201078,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -200950,6 +201125,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": "CERAMIC-COAT-3YR",
                       "subtotal": {
                         "amount": "50.00",
@@ -201217,7 +201395,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201264,6 +201442,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": "CERAMIC-COAT-3YR",
                       "subtotal": {
                         "amount": "50.00",
@@ -201531,7 +201712,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201578,6 +201759,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": "CERAMIC-COAT-3YR",
                       "subtotal": {
                         "amount": "50.00",
@@ -201837,7 +202021,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201884,6 +202068,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": "CERAMIC-COAT-3YR",
                       "subtotal": {
                         "amount": "50.00",
@@ -202151,7 +202338,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -202198,6 +202385,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": "CERAMIC-COAT-3YR",
                       "subtotal": {
                         "amount": "50.00",
@@ -202465,7 +202655,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -203020,7 +203210,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -203573,7 +203763,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -204120,7 +204310,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -204262,7 +204452,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -204869,7 +205059,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -205186,7 +205376,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -205503,7 +205693,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -205820,7 +206010,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -205986,7 +206176,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206152,7 +206342,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206318,7 +206508,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206484,7 +206674,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206650,7 +206840,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -206820,7 +207010,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -206990,7 +207180,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207024,6 +207214,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": null,
                       "subtotal": null,
                       "variant_id": "plan_xxxxxxxxxxxxxx",
@@ -207166,7 +207359,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207196,6 +207389,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": null,
                       "subtotal": null,
                       "variant_id": "plan_xxxxxxxxxxxxxx",
@@ -207338,7 +207534,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207368,6 +207564,9 @@
                       "product_id": "prod_xxxxxxxxxxxxxx",
                       "product_title": "Ceramic Coating Package",
                       "quantity": 1,
+                      "refunded_quantity": 0,
+                      "shippable_quantity": 0,
+                      "shipped_quantity": 0,
                       "sku": null,
                       "subtotal": null,
                       "variant_id": "plan_xxxxxxxxxxxxxx",
@@ -207510,7 +207709,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -207661,7 +207860,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -207809,7 +208008,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -208001,14 +208200,18 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
                   "checkpoints": [],
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "id": "ship_xxxxxxxxxxxxxx",
-                  "payment_id": "pay_xxxxxxxxxxxxxx",
+                  "line_items": [],
+                  "membership_id": "mem_xxxxxxxxxxxxxx",
+                  "payment_ids": [
+                    "pay_xxxxxxxxxxxxxx"
+                  ],
                   "product": {
                     "id": "prod_xxxxxxxxxxxxxx",
                     "image_url": null,
@@ -208139,14 +208342,18 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
                   "checkpoints": [],
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "id": "ship_xxxxxxxxxxxxxx",
-                  "payment_id": "pay_xxxxxxxxxxxxxx",
+                  "line_items": [],
+                  "membership_id": "mem_xxxxxxxxxxxxxx",
+                  "payment_ids": [
+                    "pay_xxxxxxxxxxxxxx"
+                  ],
                   "product": {
                     "id": "prod_xxxxxxxxxxxxxx",
                     "image_url": null,
@@ -208277,7 +208484,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -208463,7 +208670,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -208716,7 +208923,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -209106,7 +209313,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -209496,7 +209703,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -209874,7 +210081,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08",
+                "api_version_date": "2026-12-08-1",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,

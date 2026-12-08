@@ -1028,7 +1028,9 @@ function isListOperation(op: OperationDef): boolean {
  *    under several names takes the most common one that has a list.
  * 2. Prefixes still unmapped come from by-id GETs whose id parameter names
  *    prefixes in its example or description ("`prod_` or `pass_`"), pointing
- *    at that resource's list. Native operations win over legacy.
+ *    at that resource's list. A list named after the prefix wins, so `pay_`
+ *    points at GET /payments though GET /invoices/{id} takes one too. Then
+ *    native operations win over legacy.
  *
  * A list that requires the ids it returns (GET /files takes file_ids) is
  * never named, since an agent cannot call it without them.
@@ -1084,25 +1086,31 @@ function buildIdLists(
 	const byId = [...operations].sort(
 		(a, b) => Number(b.surface === "native") - Number(a.surface === "native"),
 	);
-	for (const op of byId) {
-		if (op.method !== "get" || !op.path.endsWith("}")) continue;
+	const candidates = byId.flatMap((op) => {
+		if (op.method !== "get" || !op.path.endsWith("}")) return [];
 		const cut = op.path.lastIndexOf("/{");
 		const list = lists.get(op.path.slice(0, cut));
-		if (!list) continue;
+		if (!list) return [];
 		const param = op.path.slice(cut + 2, -1);
 		const schema = op.inputSchema.properties?.[param];
-		if (!schema) continue;
+		if (!schema) return [];
 		const prefixes = [
 			examplePrefix(param, schema),
 			...[...(schema.description ?? "").matchAll(DESCRIBED_PREFIX)].map(
 				(match) => match[1],
 			),
 		];
-		for (const prefix of prefixes) {
-			if (prefix && !index.has(prefix) && !listsOwnIds(list, prefix)) {
-				index.set(prefix, list);
-			}
-		}
+		return prefixes.flatMap((prefix) =>
+			prefix && !listsOwnIds(list, prefix) ? [{ prefix, list }] : [],
+		);
+	});
+	const named = ({ prefix, list }: { prefix: string; list: OperationDef }) =>
+		list.path.slice(list.path.lastIndexOf("/") + 1).startsWith(prefix);
+	for (const { prefix, list } of [
+		...candidates.filter(named),
+		...candidates.filter((candidate) => !named(candidate)),
+	]) {
+		if (!index.has(prefix)) index.set(prefix, list);
 	}
 
 	return Object.fromEntries(

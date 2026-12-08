@@ -260,6 +260,70 @@ describe("ChatGPT route listing, annotations and dispatch", () => {
 		).toBe("Use list_stats_reports.");
 	});
 
+	it("re-tracks a shipment, as PATCH /shipments/{id} took at its pinned version", async () => {
+		const { fetch, requests } = fakeFetch();
+		const { client } = await connect({ fetch });
+		const name = chatgptByKey.get("PATCH /shipments/{id}")!.verbName;
+		const tool = (await client.listTools()).tools.find(
+			(listed) => listed.name === name,
+		);
+		expect(tool?.inputSchema.required).toEqual(["id", "tracking_number"]);
+		expect(tool?.inputSchema.properties).not.toHaveProperty("line_items");
+
+		await client.callTool({
+			name,
+			arguments: {
+				id: "ship_xxxxxxxxxxxxxx",
+				tracking_number: "1Z999AA10123456784",
+			},
+		});
+		expect(
+			requests.map((request) => [
+				request.headers["api-version-date"],
+				request.body,
+			]),
+		).toEqual([["2026-12-01", { tracking_number: "1Z999AA10123456784" }]]);
+	});
+
+	it("creates a shipment for a payment, as POST /shipments took at its pinned version", async () => {
+		const { fetch, requests } = fakeFetch();
+		const { client } = await connect({ fetch });
+		const name = chatgptByKey.get("POST /shipments")!.verbName;
+		const tool = (await client.listTools()).tools.find(
+			(listed) => listed.name === name,
+		);
+		expect(tool?.inputSchema.required).toEqual([
+			"account_id",
+			"payment_id",
+			"tracking_number",
+		]);
+		expect(tool?.inputSchema.properties).not.toHaveProperty("line_items");
+
+		await client.callTool({
+			name,
+			arguments: {
+				account_id: "biz_xxxxxxxxxxxxxx",
+				payment_id: "pay_xxxxxxxxxxxxxx",
+				tracking_number: "1Z999AA10123456784",
+			},
+		});
+		expect(
+			requests.map((request) => [
+				request.headers["api-version-date"],
+				request.body,
+			]),
+		).toEqual([
+			[
+				"2026-12-01",
+				{
+					account_id: "biz_xxxxxxxxxxxxxx",
+					payment_id: "pay_xxxxxxxxxxxxxx",
+					tracking_number: "1Z999AA10123456784",
+				},
+			],
+		]);
+	});
+
 	it("lists exactly chatgpt-tools.json operations and ChatGPT built-ins regardless of listing options", async () => {
 		const { client, operations } = await connect({
 			toolListing: "compact",
