@@ -5865,6 +5865,11 @@
             "example": 165,
             "type": "number"
           },
+          "allows_optimizations": {
+            "description": "Whether Whop's ads engine can add creatives and adjust targeting on this campaign.",
+            "example": false,
+            "type": "boolean"
+          },
           "budget_amount": {
             "description": "The campaign's budget in USD, which is what it is stored and billed in. `null` when each ad group sets its own budget instead.",
             "example": 50.0,
@@ -6421,6 +6426,7 @@
           "updated_at",
           "account",
           "account_ads_certifications",
+          "allows_optimizations",
           "target_cost_per_result",
           "target_result_event",
           "issues"
@@ -8064,6 +8070,13 @@
             "example": "ad_xxxxxxxxxxxxxx",
             "type": "string"
           },
+          "breakdowns": {
+            "items": {
+              "$ref": "#/components/schemas/AdStatBreakdown",
+              "description": "The ad's hour split by each dimension reported for it. A dimension's values can add up to less than the hour's totals. Empty for an hour that repeats when the campaign's reporting time zone sets its clocks back."
+            },
+            "type": "array"
+          },
           "clicks": {
             "description": "Always 0. Whop stores no clicks for a runner's hour: an ad's clicks are its Whop pixel page views, counted when its stats are shown.",
             "example": 0,
@@ -8091,7 +8104,46 @@
           "hour_started_at",
           "spend",
           "impressions",
-          "clicks"
+          "clicks",
+          "breakdowns"
+        ],
+        "type": "object"
+      },
+      "AdStatBreakdown": {
+        "properties": {
+          "dimension": {
+            "description": "What the hour is broken down by.",
+            "enum": [
+              "age",
+              "gender",
+              "country",
+              "device",
+              "operating_system",
+              "placement"
+            ],
+            "example": "gender",
+            "type": "string"
+          },
+          "impressions": {
+            "description": "The impressions recorded for this value in the hour.",
+            "example": 2400,
+            "type": "integer"
+          },
+          "spend": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The spend recorded for this value in the hour, exactly as reported."
+          },
+          "value": {
+            "description": "The dimension's value, from Whop's list for that dimension. A country is its ISO 3166-1 alpha-2 code.",
+            "example": "male",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "value",
+          "spend",
+          "impressions"
         ],
         "type": "object"
       },
@@ -67113,6 +67165,10 @@
                     "example": "biz_xxxxxxxxxxxxxx",
                     "type": "string"
                   },
+                  "allows_optimizations": {
+                    "description": "Whether Whop's ads engine can add creatives and adjust targeting on this campaign. Defaults to `true`. Set to `false` to run only your own ads.",
+                    "type": "boolean"
+                  },
                   "budget_amount": {
                     "description": "The campaign's budget in USD, which is what it is stored and billed in. Required when budget_optimization is `ad_campaign` (or send budget_amount_local instead); omit when each ad group sets its own budget.",
                     "example": 25.0,
@@ -67603,6 +67659,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "allows_optimizations": {
+                    "description": "Whether Whop's ads engine can add creatives and adjust targeting on this campaign. Set to `false` to run only your own ads.",
+                    "type": "boolean"
+                  },
                   "budget_amount": {
                     "description": "The campaign budget in USD, which is what it is stored and billed in. Spent per day, or over the campaign's full run when its `budget_type` is `lifetime`.",
                     "example": 40.0,
@@ -70186,7 +70246,7 @@
         }
       ],
       "post": {
-        "description": "Records a runner's stats for one of their ads in one hour, and pays them for the spend. Send the ad's totals so far for an hour that has started. They replace what the ad held for that hour. Its ad group's and campaign's hours are rebuilt from their ads. The spend can go up but never down. Hours before the runner's first report on the campaign can be reported too. The spend is recorded and paid as sent, with no markup added. Send it with the runner's markup already applied. A day's spend can reach its budget plus 25%. That budget is the ad group's daily budget, or the campaign's when the campaign sets the budget. A report that would go past it is refused, and the error names the most the ad's hour can hold. Takes the runner's Whop session, a user API key, or a user OAuth token with `ad_campaign:update`. A token without that scope gets a 403, and anyone not holding the ad's campaign gets a 404.",
+        "description": "Records a runner's stats for one of their ads in one hour, and pays them for the spend. Send the ad's totals so far for an hour that has started. They replace what the ad held for that hour. Its ad group's and campaign's hours are rebuilt from their ads. The spend can go up but never down. Hours before the runner's first report on the campaign can be reported too. breakdowns can split the hour by audience or placement. They show how the hour spent and are never paid on their own. The spend is recorded and paid as sent, with no markup added. Send it with the runner's markup already applied. A day's spend can reach its budget plus 25%. That budget is the ad group's daily budget, or the campaign's when the campaign sets the budget. A report that would go past it is refused, and the error names the most the ad's hour can hold. Takes the runner's Whop session, a user API key, or a user OAuth token with `ad_campaign:update`. A token without that scope gets a 403, and anyone not holding the ad's campaign gets a 404.",
         "operationId": "createAdStats",
         "parameters": [
           {
@@ -70202,6 +70262,55 @@
                     "description": "The ad's ID, prefixed `ad_`: the campaign's ad or the runner's copy of it.",
                     "example": "ad_xxxxxxxxxxxxxx",
                     "type": "string"
+                  },
+                  "breakdowns": {
+                    "description": "The ad's hour split by audience or placement, such as by gender or age. Each entry is one value of one dimension, with its spend and impressions so far. A dimension sent replaces what the hour held for it, and a value left out of it drops to zero. A dimension not sent keeps what it held. A dimension's values can add up to less than the hour's totals, but not more.",
+                    "items": {
+                      "properties": {
+                        "dimension": {
+                          "description": "What the entry is broken down by.",
+                          "enum": [
+                            "age",
+                            "gender",
+                            "country",
+                            "device",
+                            "operating_system",
+                            "placement"
+                          ],
+                          "example": "gender",
+                          "type": "string"
+                        },
+                        "impressions": {
+                          "description": "This value's impressions in the hour so far. Zero when left out.",
+                          "example": 2400,
+                          "type": [
+                            "integer",
+                            "string"
+                          ]
+                        },
+                        "spend": {
+                          "description": "The USD to be paid for this value in the hour so far, to the cent, like the hour's own `spend`.",
+                          "example": "30.20",
+                          "type": [
+                            "number",
+                            "string"
+                          ]
+                        },
+                        "value": {
+                          "description": "One of Whop's values for the dimension, such as `female` or `25-34`. Send a country as its ISO 3166-1 alpha-2 code. A value outside the list is refused, and the error names the values the dimension takes.",
+                          "example": "male",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "dimension",
+                        "value",
+                        "spend"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 300,
+                    "type": "array"
                   },
                   "hour_started_at": {
                     "description": "Start of the hour, on the hour, for an hour that has already started.",
@@ -190411,6 +190520,7 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "account_ads_certifications": [],
+                  "allows_optimizations": false,
                   "budget_amount": 50.0,
                   "budget_amount_local": 50.0,
                   "budget_currency": "usd",
@@ -190480,6 +190590,11 @@
                           "description": "The account's approved advertising certifications, one per type, such as its LegitScript certification for prescription drug ads. Set on campaigns you run or can claim for another account. Empty on your own account's campaigns and when the account has none."
                         },
                         "type": "array"
+                      },
+                      "allows_optimizations": {
+                        "description": "Whether Whop's ads engine can add creatives and adjust targeting on this campaign.",
+                        "example": false,
+                        "type": "boolean"
                       },
                       "budget_amount": {
                         "description": "The campaign's budget in USD, which is what it is stored and billed in. `null` when each ad group sets its own budget instead.",
@@ -190709,6 +190824,7 @@
                       "updated_at",
                       "account",
                       "account_ads_certifications",
+                      "allows_optimizations",
                       "target_cost_per_result",
                       "target_result_event",
                       "issues"
@@ -190813,6 +190929,7 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "account_ads_certifications": [],
+                  "allows_optimizations": false,
                   "budget_amount": 50.0,
                   "budget_amount_local": 50.0,
                   "budget_currency": "usd",
@@ -190885,6 +191002,11 @@
                           "description": "The account's approved advertising certifications, one per type, such as its LegitScript certification for prescription drug ads. Set on campaigns you run or can claim for another account. Empty on your own account's campaigns and when the account has none."
                         },
                         "type": "array"
+                      },
+                      "allows_optimizations": {
+                        "description": "Whether Whop's ads engine can add creatives and adjust targeting on this campaign.",
+                        "example": false,
+                        "type": "boolean"
                       },
                       "budget_amount": {
                         "description": "The campaign's budget in USD, which is what it is stored and billed in. `null` when each ad group sets its own budget instead.",
@@ -191114,6 +191236,7 @@
                       "updated_at",
                       "account",
                       "account_ads_certifications",
+                      "allows_optimizations",
                       "target_cost_per_result",
                       "target_result_event",
                       "issues"
