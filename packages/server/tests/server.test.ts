@@ -687,6 +687,15 @@ describe("claude_directory surface", () => {
 		}
 	});
 
+	it("keeps Tap to Pay readiness and exposes activation only on account preferences", () => {
+		const keys = new Set(registry.operations.map(key));
+		expect(keys).toContain("GET /payment_method_types/card_present/onboarding");
+		expect(keys).toContain("PATCH /accounts/{account_id}/preferences");
+		expect(keys).not.toContain(
+			"POST /payment_method_types/card_present/onboarding",
+		);
+	});
+
 	// Every financial write still reachable on the directory surface. A new
 	// financial operation fails this test until someone decides whether it
 	// moves money out of the account (add it to CLAUDE_DIRECTORY_EXCLUSIONS)
