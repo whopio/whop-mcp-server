@@ -139428,6 +139428,33 @@
                               },
                               {
                                 "properties": {
+                                  "created_at": {
+                                    "example": "2026-01-01T12:00:00.000Z",
+                                    "format": "date-time",
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "description": "The trade the fee was charged on, prefixed `tint_`.",
+                                    "example": "tint_xxxxxxxxxxxxxx",
+                                    "type": "string"
+                                  },
+                                  "object": {
+                                    "enum": [
+                                      "trade"
+                                    ],
+                                    "example": "trade",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "object",
+                                  "id",
+                                  "created_at"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
                                   "business_id": {
                                     "description": "The referred business that qualified.",
                                     "type": "string"
@@ -139552,7 +139579,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "The resource that generated the earning. For sales and ad spend earnings, it is the customer payment receipt. For transfer earnings, it is the balance transfer. For withdrawal earnings, it is the withdrawal. For card interchange earnings, it is the card transaction. For fixed reward earnings, it is the qualifying reward. For business referral earnings, it is the referred partner business's own commission."
+                            "description": "The resource that generated the earning. For sales and ad spend earnings, it is the customer payment receipt. For transfer earnings, it is the balance transfer. For withdrawal earnings, it is the withdrawal. For card interchange earnings, it is the card transaction. For Invest earnings, it is the trade. For fixed reward earnings, it is the qualifying reward. For business referral earnings, it is the referred partner business's own commission."
                           },
                           "second_tier": {
                             "description": "Whether this earning is a second-tier (grandparent) commission.",
