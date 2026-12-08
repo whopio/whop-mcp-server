@@ -8638,10 +8638,10 @@
           "automation_editor",
           "customer_agent"
         ],
+        "example": "general",
         "type": "string"
       },
       "AiChatListItem": {
-        "description": "An AI-powered chat conversation belonging to a user, with optional scheduled automation.",
         "properties": {
           "agent_identifier": {
             "$ref": "#/components/schemas/AiChatAgentIdentifiers",
@@ -8649,23 +8649,23 @@
           },
           "blended_token_usage": {
             "description": "The total number of tokens consumed across all messages in this conversation.",
-            "example": "123.45",
+            "example": "1200",
             "type": "string"
           },
           "created_at": {
             "description": "The datetime the ai chat was created.",
-            "example": "2023-12-01T05:00:00.401Z",
+            "example": "2026-01-01T12:00:00.000Z",
             "format": "date-time",
             "type": "string"
           },
           "id": {
             "description": "The unique identifier for the ai chat.",
-            "example": "aich_xxxxxxxxxxxxx",
+            "example": "aich_xxxxxxxxxxxxxx",
             "type": "string"
           },
           "last_message_at": {
             "description": "The timestamp of the most recent message in this conversation. Null if no messages have been sent yet.",
-            "example": "2023-12-01T05:00:00.401Z",
+            "example": "2026-01-01T12:00:00.000Z",
             "format": "date-time",
             "type": [
               "string",
@@ -8674,7 +8674,7 @@
           },
           "message_count": {
             "description": "The total number of messages exchanged in this conversation.",
-            "example": 42,
+            "example": 4,
             "type": "integer"
           },
           "notification_preference": {
@@ -8683,7 +8683,7 @@
           },
           "title": {
             "description": "A short descriptive title for this AI chat conversation. Null if no title has been set.",
-            "example": "Weekly Revenue Analysis",
+            "example": "Refund help",
             "type": [
               "string",
               "null"
@@ -8691,23 +8691,13 @@
           },
           "updated_at": {
             "description": "The datetime the ai chat was last updated.",
-            "example": "2023-12-01T05:00:00.401Z",
+            "example": "2026-01-01T12:00:00.000Z",
             "format": "date-time",
             "type": "string"
           },
           "user": {
-            "description": "The user who owns this AI chat conversation.",
-            "properties": {
-              "id": {
-                "description": "The unique identifier for the user.",
-                "example": "user_xxxxxxxxxxxxx",
-                "type": "string"
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "type": "object"
+            "$ref": "#/components/schemas/AiChatListItemUser",
+            "description": "The user who owns this AI chat conversation."
           }
         },
         "required": [
@@ -8721,6 +8711,19 @@
           "updated_at",
           "last_message_at",
           "user"
+        ],
+        "type": "object"
+      },
+      "AiChatListItemUser": {
+        "properties": {
+          "id": {
+            "description": "The unique identifier for the user.",
+            "example": "user_xxxxxxxxxxxxxx",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -8739,6 +8742,7 @@
           "all",
           "none"
         ],
+        "example": "all",
         "type": "string"
       },
       "ApiKey": {
@@ -76323,87 +76327,74 @@
     },
     "/ai_chats": {
       "get": {
-        "description": "Returns a paginated list of AI chat threads for the current authenticated user.\n\nRequired permissions:\n - `ai_chat:read`",
+        "description": "Returns a paginated list of AI chat threads for the current authenticated user.",
         "operationId": "listAiChat",
         "parameters": [
           {
-            "explode": true,
-            "in": "query",
-            "name": "after",
-            "required": false,
-            "schema": {
-              "description": "Returns the elements in the list that come after the specified cursor.",
-              "type": "string"
-            },
-            "style": "form"
-          },
-          {
-            "explode": true,
-            "in": "query",
-            "name": "before",
-            "required": false,
-            "schema": {
-              "description": "Returns the elements in the list that come before the specified cursor.",
-              "type": "string"
-            },
-            "style": "form"
-          },
-          {
-            "explode": true,
+            "description": "Number of results to return from the start of the range.",
             "in": "query",
             "name": "first",
             "required": false,
             "schema": {
-              "description": "Returns the first _n_ elements from the list.",
-              "example": 42,
+              "default": 100,
+              "maximum": 100,
               "type": "integer"
-            },
-            "style": "form"
+            }
           },
           {
-            "explode": true,
+            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the end of the range.",
             "in": "query",
             "name": "last",
             "required": false,
             "schema": {
-              "description": "Returns the last _n_ elements from the list.",
-              "example": 42,
+              "maximum": 100,
               "type": "integer"
-            },
-            "style": "form"
+            }
           },
           {
-            "explode": true,
+            "description": "Return results before this cursor. Use `page_info.start_cursor` from the previous response to fetch the previous page.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only return chats handled by this agent.",
             "in": "query",
             "name": "agent_identifier",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/AiChatAgentIdentifiers",
-              "description": "Only return chats handled by this agent."
-            },
-            "style": "form"
+              "$ref": "#/components/schemas/AiChatAgentIdentifiers"
+            }
           },
           {
-            "explode": true,
+            "description": "Only return chats associated with this business account.",
             "in": "query",
             "name": "account_id",
             "required": false,
             "schema": {
-              "description": "Only return chats associated with this business account.",
               "type": "string"
-            },
-            "style": "form"
+            }
           },
           {
-            "explode": true,
+            "description": "When true, returns only chats with an active cron schedule",
             "in": "query",
             "name": "only_active_crons",
             "required": false,
             "schema": {
-              "description": "When true, returns only chats with an active cron schedule",
               "type": "boolean"
-            },
-            "style": "form"
+            }
           }
         ],
         "responses": {
@@ -76411,18 +76402,45 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "The connection type for AiChat.",
                   "properties": {
                     "data": {
-                      "description": "A list of nodes.",
                       "items": {
                         "$ref": "#/components/schemas/AiChatListItem"
                       },
                       "type": "array"
                     },
                     "page_info": {
-                      "$ref": "#/components/schemas/PageInfo",
-                      "description": "Information to aid in pagination."
+                      "properties": {
+                        "end_cursor": {
+                          "example": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "has_next_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "start_cursor": {
+                          "example": "WyJjdXJzb3IiLDFd",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "end_cursor",
+                        "start_cursor",
+                        "has_next_page",
+                        "has_previous_page"
+                      ],
+                      "type": "object"
                     }
                   },
                   "required": [
@@ -76433,359 +76451,19 @@
                 }
               }
             },
-            "description": "A successful response"
+            "description": "AI chats listed"
           },
           "400": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "code": "parameter_missing",
-                    "message": "Missing required parameter: amount.",
-                    "param": "amount",
-                    "type": "invalid_request_error"
-                  }
-                },
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "code": {
-                          "description": "A short string indicating the specific error code, e.g. 'parameter_missing', 'parameter_invalid', 'invalid_json'",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "param": {
-                          "description": "The parameter that caused the error, if applicable",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Bad request"
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "an agent this list does not know"
           },
           "401": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "message": "Invalid or missing API key",
-                    "type": "unauthorized"
-                  }
-                },
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "code": {
-                          "description": "A short string indicating the specific error code, e.g. 'parameter_missing', 'parameter_invalid', 'invalid_json'",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "param": {
-                          "description": "The parameter that caused the error, if applicable",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Unauthorized"
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
           },
           "403": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "message": "You do not have permission to access this resource",
-                    "type": "forbidden"
-                  }
-                },
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "code": {
-                          "description": "A short string indicating the specific error code, e.g. 'parameter_missing', 'parameter_invalid', 'invalid_json'",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "param": {
-                          "description": "The parameter that caused the error, if applicable",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "message": "Resource not found",
-                    "type": "not_found"
-                  }
-                },
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "code": {
-                          "description": "A short string indicating the specific error code, e.g. 'parameter_missing', 'parameter_invalid', 'invalid_json'",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "param": {
-                          "description": "The parameter that caused the error, if applicable",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "message": "Validation failed: amount must be greater than 0",
-                    "type": "unprocessable_entity"
-                  }
-                },
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "code": {
-                          "description": "A short string indicating the specific error code, e.g. 'parameter_missing', 'parameter_invalid', 'invalid_json'",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "param": {
-                          "description": "The parameter that caused the error, if applicable",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Unprocessable entity"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "message": "Too many requests",
-                    "type": "too_many_requests"
-                  }
-                },
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "code": {
-                          "description": "A short string indicating the specific error code, e.g. 'parameter_missing', 'parameter_invalid', 'invalid_json'",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "param": {
-                          "description": "The parameter that caused the error, if applicable",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Too many requests"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "message": "An unexpected error occurred",
-                    "type": "internal_server_error"
-                  }
-                },
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "code": {
-                          "description": "A short string indicating the specific error code, e.g. 'parameter_missing', 'parameter_invalid', 'invalid_json'",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "param": {
-                          "description": "The parameter that caused the error, if applicable",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Internal server error"
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the chats of every user without access to them"
           }
         },
         "security": [
@@ -76799,8 +76477,13 @@
         "tags": [
           "Ai chats"
         ],
-        "x-group-title": "AI"
+        "x-whop-surface": "native"
       },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
       "post": {
         "description": "Create a new AI chat thread and send the first message to the AI agent.\n\nRequired permissions:\n - `ai_chat:create`",
         "operationId": "createAiChat",
@@ -94217,6 +93900,16 @@
                       "example": "25.00",
                       "type": "string"
                     },
+                    "claim_status": {
+                      "description": "Your claim of this link. `succeeded` means the money is in your balance. `pending` means an on-chain send is still finishing. `in_review` means Whop is checking the payment. After the check, the money reaches your balance, or the claim fails and the money goes back to the sender.",
+                      "enum": [
+                        "succeeded",
+                        "pending",
+                        "in_review"
+                      ],
+                      "example": "succeeded",
+                      "type": "string"
+                    },
                     "claim_url": {
                       "description": "Shareable claim URL. Null when retrieving by ID without claim-link management access.",
                       "example": "https://whop.com/claim",
@@ -94424,9 +94117,10 @@
                     "expires_at",
                     "created_at",
                     "source",
-                    "sender"
+                    "sender",
+                    "claim_status"
                   ],
-                  "title": "ClaimLink",
+                  "title": "ClaimedClaimLink",
                   "type": "object"
                 }
               }
