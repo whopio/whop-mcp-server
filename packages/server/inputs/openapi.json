@@ -53449,10 +53449,17 @@
                     "type": "object"
                   },
                   "type": "array"
+                },
+                "size": {
+                  "description": "How many accounts the cohort holds: those whose anchor falls in it and, with filters, that have rows of the metric in the values named. `null` across Whop (`mode=global`), for an anchor whose cohorts overlap, and for a read with filters that names several metrics. A live read does not update it.",
+                  "example": null,
+                  "nullable": true,
+                  "type": "integer"
                 }
               },
               "required": [
                 "cohort",
+                "size",
                 "points"
               ],
               "type": "object"
