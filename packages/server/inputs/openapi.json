@@ -168245,6 +168245,11 @@
                                   },
                                   "type": "array"
                                 },
+                                "is_overlapping": {
+                                  "description": "Whether an owner can be in more than one cohort, such as each interval it is active in. When true, the values of different cohorts must not be added up.",
+                                  "example": false,
+                                  "type": "boolean"
+                                },
                                 "mode": {
                                   "description": "Value of `mode` that the cohorts take.",
                                   "enum": [
@@ -168256,12 +168261,30 @@
                                   ],
                                   "example": "partners",
                                   "type": "string"
+                                },
+                                "one_value_properties": {
+                                  "description": "Keys in `properties` that a filter must name one value of. Filtered by one of them, the cohorts start an owner at its own time in that value. For `source`, that is its first network volume from that source. Without the filter, they start an owner at its time in any value.",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "properties": {
+                                  "description": "Keys of the properties that filter the cohorts. A cohort read that filters by another property returns a 400 error. Empty when the cohorts take no filter.",
+                                  "items": {
+                                    "example": "daily_budget_band",
+                                    "type": "string"
+                                  },
+                                  "type": "array"
                                 }
                               },
                               "required": [
                                 "mode",
                                 "anchor",
-                                "intervals"
+                                "intervals",
+                                "properties",
+                                "one_value_properties",
+                                "is_overlapping"
                               ],
                               "type": "object"
                             },
