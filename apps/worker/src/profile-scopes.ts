@@ -122,6 +122,7 @@ export const WHOP_SCOPES = [
 	"openid",
 	"partner:basic:read",
 	"partner:create",
+	"partner:deal_participants:update",
 	"partner:fees:update",
 	"partner:handoff",
 	"partner:referral_request:accept",
