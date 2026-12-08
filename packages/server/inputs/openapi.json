@@ -141732,7 +141732,7 @@
         ],
         "summary": "Retrieve Card Present onboarding",
         "tags": [
-          "Payment Method Types"
+          "In Person Payments"
         ]
       },
       "parameters": [
@@ -141800,7 +141800,7 @@
         ],
         "summary": "Request Card Present onboarding",
         "tags": [
-          "Payment Method Types"
+          "In Person Payments"
         ],
         "x-whop-deprecated-since": "2026-12-08",
         "x-whop-docs": "hidden",
@@ -141904,7 +141904,7 @@
         ],
         "summary": "Create Card Present Session",
         "tags": [
-          "Payment Method Types"
+          "In Person Payments"
         ]
       },
       "x-whop-surface": "native"
@@ -188941,9 +188941,14 @@
       "x-whop-summary": "A short-lived reference to payment details collected from a buyer."
     },
     {
-      "description": "A Payment Method Type is one way a buyer can pay an account. Examples are a card, a wallet, and a card tapped on the seller's phone (`card_present`).\n\nUse the Payment Method Types API to [check whether an account can take in-person payments](/api-reference/payment-method-types/retrieve-card-present-onboarding) with Tap to Pay. When the answer is `needs_onboarding`, set `card_present_enabled` to `true` with [Update Account Preferences](/api-reference/accounts/update-account-preferences). Then [create the short-lived credentials](/api-reference/payment-method-types/create-card-present-session) that a reader connects with. After the reader connects, [create a payment](/api-reference/payments/create-payment) with a `card_present` payment method. To send the buyer a receipt, [attach their email](/api-reference/payments/attach-a-buyer-to-an-in-person-payment).\n",
+      "description": "A Payment Method Type is one way a buyer can pay an account. Examples are a card, a wallet, and a card tapped on the seller's phone (`card_present`).\n",
       "name": "Payment Method Types",
-      "x-whop-summary": "The ways a buyer can pay, and what a seller's phone needs to take a card in person."
+      "x-whop-summary": "The ways a buyer can pay an account."
+    },
+    {
+      "description": "In Person Payments let a seller take a card in person by tapping it on their phone (`card_present`).\n\nUse the In Person Payments API to [check whether an account can take in-person payments](/api-reference/in-person-payments/retrieve-card-present-onboarding) with Tap to Pay. When the answer is `needs_onboarding`, set `card_present_enabled` to `true` with [Update Account Preferences](/api-reference/accounts/update-account-preferences). Then [create the short-lived credentials](/api-reference/in-person-payments/create-card-present-session) that a reader connects with. After the reader connects, [create a payment](/api-reference/payments/create-payment) with a `card_present` payment method. To send the buyer a receipt, [attach their email](/api-reference/payments/attach-a-buyer-to-an-in-person-payment).\n",
+      "name": "In Person Payments",
+      "x-whop-summary": "What a seller's phone needs to take a card in person."
     },
     {
       "description": "A Payment Quote prices a purchase exactly as a payment for it will be charged: the same line pricing, promo code, and tax, for a buyer located by the address, country, or IP address you send. A quote is priced once, can be consumed by one payment, and expires.\n\nUse the Payment Quotes API to show a buyer the total, tax, and currency before they pay, then pass the quote's `id` as `quote_id` when you create the payment to charge exactly that quote. Quote again whenever the cart, promo code, or address changes.\n",
@@ -210511,6 +210516,7 @@
         "Invoices",
         "Confirmation Tokens",
         "Payment Method Types",
+        "In Person Payments",
         "Payment Quotes",
         "Setup Intents",
         "Refunds",
