@@ -14711,7 +14711,7 @@
             "description": "The message outside chat that this message was sent or received as. `object` says which kind it is, such as `email_message`. For an email, the first file in `attachments` named `email.html` holds the email's HTML body. The email's own attachments are also in `attachments`. `null` for a message that exists only in chat, or a deleted message.",
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ExternalMessageEmail"
+                "$ref": "#/components/schemas/ExternalMessage"
               },
               {
                 "type": "null"
@@ -23175,6 +23175,10 @@
           "external_id"
         ],
         "type": "object"
+      },
+      "ExternalMessage": {
+        "$ref": "#/components/schemas/ExternalMessageEmail",
+        "description": "The message outside chat that this message was sent or received as. `object` says which kind it is."
       },
       "ExternalMessageEmail": {
         "properties": {
