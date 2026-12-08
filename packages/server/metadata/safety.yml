@@ -319,19 +319,6 @@ rules:
       idempotency: supported
       confirmation: true
 
-  # ── Requesting card-present onboarding enables Tap to Pay on the account and
-  #    can request card payments from its processor: it changes how the account
-  #    takes money. ────────────────────────────────────────────────────────────
-  - name: card-present-onboarding-request
-    match:
-      operations:
-        - POST /payment_method_types/card_present/onboarding
-    set:
-      classification: mutating
-      financial: true
-      idempotency: supported
-      confirmation: true
-
   # ── Attaching a buyer emails them their receipt and can move the sale and its
   #    membership to their Whop account, which cannot be undone. ─────────────
   - name: in-person-buyer-attach

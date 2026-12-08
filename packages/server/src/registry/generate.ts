@@ -76,9 +76,6 @@ const OP_ID_OVERRIDES: Record<string, string> = {
 	"GET /social_accounts/{id}/partners": "partners",
 	"POST /social_accounts/{id}/partners": "add-partner",
 	"DELETE /social_accounts/{id}/partners/{partner_id}": "remove-partner",
-	// GET and POST both infer "card_present-onboarding"; the GET keeps the inferred name.
-	"POST /payment_method_types/card_present/onboarding":
-		"request-card_present-onboarding",
 	// GET and PATCH both infer "me" from the static path segment.
 	"GET /users/me": "me",
 	"PATCH /users/me": "update-me",
