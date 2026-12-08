@@ -41,7 +41,7 @@
         }
       },
       "StatsBreakdownByQuery": {
-        "description": "Property that splits the answer into one row for each value, such as `source`. Each metric must have the property. A property also filters the answer: pass its key with a comma-separated list of values.\n\n| Property | Description |\n| --- | --- |\n| `account_country` | Country of the account. |\n| `business_type` | Business type of the account, such as `education`. |\n| `category` | Category of the ledger line, such as `application_fee`. |\n| `customer_country` | Country of the customer who paid. |\n| `daily_budget_band` | Band of the daily budget of the ad campaign that spent, in US dollars, such as `100_250` or `no_daily_budget`. |\n| `industry_type` | Industry type of the account. Each industry type is in one business type. |\n| `member` | Member of the team of a partner organization, prefixed `mber_`. |\n| `metadata_key` | Key in the metadata of the records that a metric counts, such as members. |\n| `product_category` | Category of the product that was sold. |\n| `source` | Kind of money movement, such as `payments`, `withdrawals` or `card_spend`. |\n| `status` | Status of the records a metric counts, such as `pending` or `completed`. |\n| `tier` | Partner tier of a payout: `first`, `second`, `blueprint` or `deal_participants`. |",
+        "description": "Property that splits the answer into one row for each value, such as `source`. Each metric must have the property. A property also filters the answer: pass its key with a comma-separated list of values.\n\n| Property | Description |\n| --- | --- |\n| `account` | Business that the figures came from, prefixed `biz_`. Figures of users, and figures that came from no business, have no account. |\n| `account_country` | Country of the account. |\n| `business_type` | Business type of the account, such as `education`. |\n| `category` | Category of the ledger line, such as `application_fee`. |\n| `customer_country` | Country of the customer who paid. |\n| `daily_budget_band` | Band of the daily budget of the ad campaign that spent, in US dollars, such as `100_250` or `no_daily_budget`. |\n| `industry_type` | Industry type of the account. Each industry type is in one business type. |\n| `member` | Member of the team of a partner organization, prefixed `mber_`. |\n| `metadata_key` | Key in the metadata of the records that a metric counts, such as members. |\n| `product_category` | Category of the product that was sold. |\n| `source` | Kind of money movement, such as `payments`, `withdrawals` or `card_spend`. |\n| `status` | Status of the records a metric counts, such as `pending` or `completed`. |\n| `tier` | Partner tier of a payout: `first`, `second`, `blueprint` or `deal_participants`. |",
         "in": "query",
         "name": "breakdown_by",
         "required": false,
@@ -168314,26 +168314,26 @@
                                 "breakdown_modes": {
                                   "description": "Values of `mode` in which `breakdown_by` takes the property. The property breaks the metric down only in these modes. Empty when the metric cannot be broken down.",
                                   "items": {
-                                    "example": "public",
+                                    "example": "global",
                                     "type": "string"
                                   },
                                   "type": "array"
                                 },
                                 "description": {
                                   "description": "What the property is.",
-                                  "example": "Member of the team of a partner organization, prefixed `mber_`.",
+                                  "example": "Business that the figures came from, prefixed `biz_`. Figures of users, and figures that came from no business, have no account.",
                                   "nullable": true,
                                   "type": "string"
                                 },
                                 "key": {
                                   "description": "Key of the property. Pass it as `breakdown_by`, or as a filter with a comma-separated list of values.",
-                                  "example": "member",
+                                  "example": "account",
                                   "type": "string"
                                 },
                                 "modes": {
                                   "description": "Values of `mode` in which the property filters the metric. A read in another mode that filters by it returns a 400 error.",
                                   "items": {
-                                    "example": "public",
+                                    "example": "global",
                                     "type": "string"
                                   },
                                   "type": "array"
