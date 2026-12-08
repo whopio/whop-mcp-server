@@ -49,6 +49,17 @@
           "type": "string"
         }
       },
+      "StatsBreakdownLimitQuery": {
+        "description": "With `breakdown_by`, how many values keep a row of their own: the largest by the metric over the period, from 1 to 500. The rest are summed into one more row, whose property has a `null` `id`. Takes one metric and no `compare_to`.",
+        "in": "query",
+        "name": "breakdown_limit",
+        "required": false,
+        "schema": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
       "StatsCompareToQuery": {
         "description": "Adds a second period. `previous_period` is the period of the same length before. `previous_year` is the same period one year before.",
         "in": "query",
@@ -53581,7 +53592,8 @@
       "StatsPropertyValue": {
         "properties": {
           "id": {
-            "description": "Value of the property, such as `payments` for `source`.",
+            "description": "Value of the property, such as `payments` for `source`. `null` for the row that `breakdown_limit` sums the rest into.",
+            "nullable": true,
             "type": "string"
           },
           "name": {
@@ -168676,6 +168688,9 @@
             "$ref": "#/components/parameters/StatsBreakdownByQuery"
           },
           {
+            "$ref": "#/components/parameters/StatsBreakdownLimitQuery"
+          },
+          {
             "$ref": "#/components/parameters/StatsWindowQuery"
           },
           {
@@ -170905,6 +170920,9 @@
           },
           {
             "$ref": "#/components/parameters/StatsBreakdownByQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsBreakdownLimitQuery"
           },
           {
             "$ref": "#/components/parameters/StatsWindowQuery"
