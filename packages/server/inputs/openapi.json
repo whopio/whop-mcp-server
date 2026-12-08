@@ -351,6 +351,16 @@
               }
             ]
           },
+          "card_present_readiness": {
+            "items": {
+              "$ref": "#/components/schemas/AccountCardPresentReadiness",
+              "description": "Tap to Pay readiness on each platform, one entry per platform. Computed only on `retrieve` and `me` for callers with `payment:basic:read` scope. `null` otherwise."
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "cards": {
             "description": "Whop Cards application details for the account. Returned on `list`, `retrieve`, and `me` for callers with `company:balance:read` scope; `null` otherwise, or when the account has no card application or blocking application review.",
             "oneOf": [
@@ -1020,6 +1030,7 @@
           "dispute_rate",
           "level",
           "capabilities",
+          "card_present_readiness",
           "payment_controls",
           "cards",
           "financing",
@@ -1294,7 +1305,7 @@
             "type": "string"
           },
           "accept_card_present_payments": {
-            "description": "In-person card payments with Tap to Pay. Use the Tap to Pay readiness check for the status on a specific platform.",
+            "description": "In-person card payments with Tap to Pay. Read `card_present_readiness` on the account for the status on each platform.",
             "enum": [
               "active",
               "inactive",
@@ -1408,6 +1419,44 @@
           "card_deposit",
           "card_issuing",
           "run_ads"
+        ],
+        "type": "object"
+      },
+      "AccountCardPresentReadiness": {
+        "properties": {
+          "platform": {
+            "description": "The Tap to Pay platform this entry is for.",
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "example": "android",
+            "type": "string"
+          },
+          "status": {
+            "description": "Whether the account can collect in-person payments on this platform. `active`: the account can collect. `needs_onboarding`: the account is eligible but Tap to Pay is off. Turn it on with `card_present_enabled` in the account preferences. `pending`: Tap to Pay is on and Whop is still enabling card payments on the account. `unsupported`: the country, the account state, or the payment account does not allow it.",
+            "enum": [
+              "unsupported",
+              "needs_onboarding",
+              "pending",
+              "active"
+            ],
+            "example": "unsupported",
+            "type": "string"
+          },
+          "supported_countries": {
+            "items": {
+              "description": "The seller countries Tap to Pay is offered in on this platform. Two-letter ISO 3166-1 codes.",
+              "example": "AT",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "platform",
+          "status",
+          "supported_countries"
         ],
         "type": "object"
       },
@@ -4310,7 +4359,7 @@
             "type": "boolean"
           },
           "card_present_enabled": {
-            "description": "Whether Tap to Pay is on for the account. Set it to `true` to turn it on. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. It can stay `false` when Whop does not offer Tap to Pay to the account. Setting it to `false` is not supported and returns a `400`. Read `capabilities.accept_card_present_payments` on the account for the status of in-person payments.",
+            "description": "Whether Tap to Pay is on for the account. Set it to `true` to turn it on. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. It can stay `false` when Whop does not offer Tap to Pay to the account. Setting it to `false` is not supported and returns a `400`. Read `card_present_readiness` on the account for the status on each platform.",
             "type": "boolean"
           },
           "card_surcharge": {
@@ -63542,7 +63591,7 @@
                       "type": "boolean"
                     },
                     "card_present_enabled": {
-                      "description": "Whether Tap to Pay is on for the account. Set it to `true` to turn it on. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. It can stay `false` when Whop does not offer Tap to Pay to the account. Setting it to `false` is not supported and returns a `400`. Read `capabilities.accept_card_present_payments` on the account for the status of in-person payments.",
+                      "description": "Whether Tap to Pay is on for the account. Set it to `true` to turn it on. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. It can stay `false` when Whop does not offer Tap to Pay to the account. Setting it to `false` is not supported and returns a `400`. Read `card_present_readiness` on the account for the status on each platform.",
                       "example": false,
                       "type": "boolean"
                     },
@@ -64156,7 +64205,7 @@
                     "type": "boolean"
                   },
                   "card_present_enabled": {
-                    "description": "Set it to `true` to turn on Tap to Pay for the account. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. Setting it to `false` is not supported and returns a `400`. Requires the `payout:account:update` scope on your API key.",
+                    "description": "Set it to `true` to turn on Tap to Pay for the account. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. Sending `true` again refreshes a `pending` account. Setting it to `false` is not supported and returns a `400`. Requires the `payout:account:update` scope on your API key.",
                     "type": "boolean"
                   },
                   "card_surcharge": {
@@ -64898,7 +64947,7 @@
                       "type": "boolean"
                     },
                     "card_present_enabled": {
-                      "description": "Whether Tap to Pay is on for the account. Set it to `true` to turn it on. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. It can stay `false` when Whop does not offer Tap to Pay to the account. Setting it to `false` is not supported and returns a `400`. Read `capabilities.accept_card_present_payments` on the account for the status of in-person payments.",
+                      "description": "Whether Tap to Pay is on for the account. Set it to `true` to turn it on. Whop first checks the payment account that the account collects on, and returns an error when the account cannot take in-person payments. It can stay `false` when Whop does not offer Tap to Pay to the account. Setting it to `false` is not supported and returns a `400`. Read `card_present_readiness` on the account for the status on each platform.",
                       "example": false,
                       "type": "boolean"
                     },
@@ -189278,6 +189327,7 @@
                     "standard_payout": "inactive",
                     "transfer": "inactive"
                   },
+                  "card_present_readiness": null,
                   "cards": null,
                   "collect_vat_id": false,
                   "company_formation": {
@@ -189614,6 +189664,7 @@
                     "standard_payout": "inactive",
                     "transfer": "inactive"
                   },
+                  "card_present_readiness": null,
                   "cards": null,
                   "collect_vat_id": false,
                   "company_formation": {
@@ -190083,6 +190134,7 @@
                     "standard_payout": "inactive",
                     "transfer": "inactive"
                   },
+                  "card_present_readiness": null,
                   "cards": null,
                   "collect_vat_id": false,
                   "company_formation": {
