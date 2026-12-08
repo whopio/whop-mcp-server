@@ -58093,9 +58093,10 @@
             ]
           },
           "disabled_reason": {
-            "description": "Why Whop disabled this webhook. `delivery_failures` means every delivery failed for 3 days straight. `null` when `disabled_at` is `null`.",
+            "description": "Why Whop disabled this webhook. `delivery_failures` means every delivery failed for 3 days straight. `blocked_destination` means the URL resolved to a private or internal network address, which Whop never delivers to. `null` when `disabled_at` is `null`.",
             "enum": [
               "delivery_failures",
+              "blocked_destination",
               null
             ],
             "example": "delivery_failures",
@@ -58695,9 +58696,10 @@
             ]
           },
           "disabled_reason": {
-            "description": "Why Whop disabled this webhook. `delivery_failures` means every delivery failed for 3 days straight. `null` when `disabled_at` is `null`.",
+            "description": "Why Whop disabled this webhook. `delivery_failures` means every delivery failed for 3 days straight. `blocked_destination` means the URL resolved to a private or internal network address, which Whop never delivers to. `null` when `disabled_at` is `null`.",
             "enum": [
               "delivery_failures",
+              "blocked_destination",
               null
             ],
             "example": "delivery_failures",
