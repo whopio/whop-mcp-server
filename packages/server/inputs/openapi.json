@@ -679,7 +679,7 @@
             ]
           },
           "product_tax_code": {
-            "description": "Tax classification code applied by default to the account's products, with `id`, `name`, and `product_type`. `null` when no default is set.",
+            "description": "Default tax code for the account's products. `null` when the account has no default tax code.",
             "example": {
               "id": "ptc_xxxxxxxxxxxxxx",
               "name": "Services",
@@ -46571,7 +46571,7 @@
             ]
           },
           "product_tax_code": {
-            "description": "Tax classification code for this product, or `null` if no tax code is set. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`. See [Tax Categories](/api-reference/products/tax-categories).",
+            "description": "Tax code for this product. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`. `null` when the product has no tax code.",
             "example": {
               "id": "ptc_xxxxxxxxxxxxxx",
               "name": "Services",
@@ -46593,7 +46593,7 @@
             "type": "string"
           },
           "tax_category": {
-            "description": "What the product sells, which Whop uses to choose its tax code. See [Tax Categories](/api-reference/products/tax-categories) for what each value means. `null` until a category is set.",
+            "description": "Category of what the product sells. Whop uses it to choose the tax code of the product. On direct sales when the account's `tax_remitted_by` is `self`, a tax code on the product or the account takes priority. See [Tax Categories](/api-reference/products/tax-categories) for the meaning of each value. `null` when the product has no category.",
             "enum": [
               "community",
               "prerecorded",
@@ -46622,7 +46622,7 @@
             ]
           },
           "tax_category_set_by": {
-            "description": "Who set `tax_category`. `self` means the account set it and can change it. `whop` means Whop set it, and an update that sends a different category returns a `409`. `null` when `tax_category` is `null`.",
+            "description": "Who set `tax_category`. `self` means that the account set it. The account can change it. `whop` means that Whop set it. An update that sends a different category returns a `409`. `null` when `tax_category` is `null`.",
             "enum": [
               "self",
               "whop",
@@ -65944,7 +65944,7 @@
                     ]
                   },
                   "product_tax_code_id": {
-                    "description": "ID of the tax classification code applied by default to the account's products. See the available [product categories](https://docs.numeral.com/essentials/product-categories).",
+                    "description": "Tax code ID, prefixed `ptc_`, or a tax code such as `SOFTWARE_B2B`. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`. Send `null` to remove the code. See [Product Tax Codes](/api-reference/products/tax-codes).",
                     "example": "ptc_xxxxxxxxxxxxxx",
                     "type": [
                       "string",
@@ -159687,7 +159687,7 @@
                     ]
                   },
                   "product_tax_code_id": {
-                    "description": "The tax code ID (`ptc_`), or the tax code itself, such as `SOFTWARE_B2B`. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`.",
+                    "description": "Tax code ID, prefixed `ptc_`, or a tax code such as `SOFTWARE_B2B`. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`. Send `null` to remove the code. See [Product Tax Codes](/api-reference/products/tax-codes).",
                     "example": "ptc_xxxxxxxxxxxxxx",
                     "type": [
                       "string",
@@ -159720,7 +159720,7 @@
                     ]
                   },
                   "tax_category": {
-                    "description": "What the product sells, which Whop uses to choose its tax code. See [Tax Categories](/api-reference/products/tax-categories) for what each value means. Omit to leave it unset. `null` returns a `400`.",
+                    "description": "Category of what the product sells. Whop uses it to choose the tax code of the product. On direct sales when the account's `tax_remitted_by` is `self`, a tax code on the product or the account takes priority. See [Tax Categories](/api-reference/products/tax-categories) for the meaning of each value. If you omit it, the product has no category. A `null` value returns a `400`.",
                     "enum": [
                       "community",
                       "prerecorded",
@@ -160078,7 +160078,7 @@
                     ]
                   },
                   "product_tax_code_id": {
-                    "description": "The tax code ID (`ptc_`), or the tax code itself, such as `SOFTWARE_B2B`. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`.",
+                    "description": "Tax code ID, prefixed `ptc_`, or a tax code such as `SOFTWARE_B2B`. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`. Send `null` to remove the code. See [Product Tax Codes](/api-reference/products/tax-codes).",
                     "example": "ptc_xxxxxxxxxxxxxx",
                     "type": [
                       "string",
@@ -160095,7 +160095,7 @@
                     ]
                   },
                   "tax_category": {
-                    "description": "What the product sells, which Whop uses to choose its tax code. See [Tax Categories](/api-reference/products/tax-categories) for what each value means. Omit to keep the current category. Once set, a category can't be cleared, so `null` returns a `400`. Returns a `409` (`tax_category_set_by_whop`) when Whop set a different category.",
+                    "description": "Category of what the product sells. Whop uses it to choose the tax code of the product. On direct sales when the account's `tax_remitted_by` is `self`, a tax code on the product or the account takes priority. See [Tax Categories](/api-reference/products/tax-categories) for the meaning of each value. You cannot remove a category after you set it. A `null` value returns a `400`. If Whop set the category, an update that sends a different category returns a `409` with the code `tax_category_set_by_whop`.",
                     "enum": [
                       "community",
                       "prerecorded",
@@ -182152,6 +182152,18 @@
                               "null"
                             ]
                           },
+                          "available_actions": {
+                            "description": "Actions you can take on this verification. Use `DELETE` to unlink it when the list includes `unlink`. Use `PATCH` to edit approved details when the list includes `update_details`.",
+                            "items": {
+                              "enum": [
+                                "unlink",
+                                "update_details"
+                              ],
+                              "example": "unlink",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
                           "business_name": {
                             "description": "Legal business name.",
                             "example": "Shine Time Auto Detailing, LLC",
@@ -182687,7 +182699,8 @@
                         },
                         "required": [
                           "owners",
-                          "account_ids"
+                          "account_ids",
+                          "available_actions"
                         ],
                         "type": "object"
                       },
@@ -183395,6 +183408,18 @@
                         "null"
                       ]
                     },
+                    "available_actions": {
+                      "description": "Actions you can take on this verification. Use `DELETE` to unlink it when the list includes `unlink`. Use `PATCH` to edit approved details when the list includes `update_details`.",
+                      "items": {
+                        "enum": [
+                          "unlink",
+                          "update_details"
+                        ],
+                        "example": "unlink",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "business_name": {
                       "description": "Legal business name.",
                       "example": "Shine Time Auto Detailing, LLC",
@@ -183930,7 +183955,8 @@
                   },
                   "required": [
                     "owners",
-                    "account_ids"
+                    "account_ids",
+                    "available_actions"
                   ],
                   "type": "object"
                 }
@@ -184006,6 +184032,18 @@
                         "object",
                         "null"
                       ]
+                    },
+                    "available_actions": {
+                      "description": "Actions you can take on this verification. Use `DELETE` to unlink it when the list includes `unlink`. Use `PATCH` to edit approved details when the list includes `update_details`.",
+                      "items": {
+                        "enum": [
+                          "unlink",
+                          "update_details"
+                        ],
+                        "example": "unlink",
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "business_name": {
                       "description": "Legal business name.",
@@ -184543,7 +184581,8 @@
                   },
                   "required": [
                     "owners",
-                    "account_ids"
+                    "account_ids",
+                    "available_actions"
                   ],
                   "type": "object"
                 }
@@ -184591,6 +184630,90 @@
       "x-whop-surface": "native"
     },
     "/verifications/{id}": {
+      "delete": {
+        "description": "Unlinks a verification from the accounts where you have write access. The verification and its provider records stay on file. You can unlink a verification when its `available_actions` include `unlink`.",
+        "operationId": "deleteVerification",
+        "parameters": [
+          {
+            "description": "Verification profile ID, prefixed `idpf_`.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Account ID, prefixed `biz_`. Pass it to unlink the verification from this account only.",
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "description": "Always `true`.",
+                      "example": true,
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "description": "Verification profile ID, prefixed `idpf_`.",
+                      "example": "idpf_xxxxxxxxxxxxxx",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "verification unlinked"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "verification cannot be unlinked in its current state"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "credential lacks the `identity:write` permission"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no verification with that ID is visible to the credential"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "identity:write"
+            ]
+          }
+        ],
+        "summary": "Delete Verification",
+        "tags": [
+          "Verifications"
+        ],
+        "x-whop-credentials": [
+          "account_api_key",
+          "account_token",
+          "oauth_token"
+        ]
+      },
       "get": {
         "description": "Retrieves a verification by ID, including its status and any information or documents still required.",
         "operationId": "getVerification",
@@ -184674,6 +184797,18 @@
                         "object",
                         "null"
                       ]
+                    },
+                    "available_actions": {
+                      "description": "Actions you can take on this verification. Use `DELETE` to unlink it when the list includes `unlink`. Use `PATCH` to edit approved details when the list includes `update_details`.",
+                      "items": {
+                        "enum": [
+                          "unlink",
+                          "update_details"
+                        ],
+                        "example": "unlink",
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "business_name": {
                       "description": "Legal business name.",
@@ -185210,7 +185345,8 @@
                   },
                   "required": [
                     "owners",
-                    "account_ids"
+                    "account_ids",
+                    "available_actions"
                   ],
                   "type": "object"
                 }
@@ -186104,6 +186240,18 @@
                         "null"
                       ]
                     },
+                    "available_actions": {
+                      "description": "Actions you can take on this verification. Use `DELETE` to unlink it when the list includes `unlink`. Use `PATCH` to edit approved details when the list includes `update_details`.",
+                      "items": {
+                        "enum": [
+                          "unlink",
+                          "update_details"
+                        ],
+                        "example": "unlink",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "business_name": {
                       "description": "Legal business name.",
                       "example": "Shine Time Auto Detailing, LLC",
@@ -186639,7 +186787,8 @@
                   },
                   "required": [
                     "owners",
-                    "account_ids"
+                    "account_ids",
+                    "available_actions"
                   ],
                   "type": "object"
                 }
