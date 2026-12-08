@@ -154159,7 +154159,7 @@
                     },
                     "recipient_name": {
                       "description": "The recipient's first name and last initial, or null when no recipient name is available.",
-                      "example": "Rishabh J.",
+                      "example": "Rowan T.",
                       "type": [
                         "string",
                         "null"
@@ -154167,7 +154167,7 @@
                     },
                     "sender_name": {
                       "description": "The sending business's display name, or a personal sender's first name and last initial.",
-                      "example": "Whop Blueprints",
+                      "example": "Example Studio",
                       "type": [
                         "string",
                         "null"
