@@ -46495,7 +46495,7 @@
             ]
           },
           "product_tax_code": {
-            "description": "Tax classification code for this product, or `null` if no tax code is set.",
+            "description": "Tax classification code for this product, or `null` if no tax code is set. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`. See [Tax Categories](/api-reference/products/tax-categories).",
             "example": {
               "id": "ptc_xxxxxxxxxxxxxx",
               "name": "Services",
@@ -46515,6 +46515,48 @@
             "description": "URL slug for the product's public link.",
             "example": "interior-deep-clean",
             "type": "string"
+          },
+          "tax_category": {
+            "description": "What the product sells, which Whop uses to choose its tax code. See [Tax Categories](/api-reference/products/tax-categories) for what each value means. `null` until a category is set.",
+            "enum": [
+              "community",
+              "prerecorded",
+              "downloads",
+              "newsletter",
+              "bundle",
+              "livestream_business",
+              "livestream_personal",
+              "learning_membership_with_library",
+              "learning_membership_live_only",
+              "coaching_business",
+              "coaching_personal",
+              "software_business",
+              "software_personal",
+              "done_for_you",
+              "in_person_business",
+              "in_person_social",
+              "physical",
+              "physical_bundle",
+              null
+            ],
+            "example": "done_for_you",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax_category_set_by": {
+            "description": "Who set `tax_category`. `self` means the account set it and can change it. `whop` means Whop set it, and an update that sends a different category returns a `409`. `null` when `tax_category` is `null`.",
+            "enum": [
+              "self",
+              "whop",
+              null
+            ],
+            "example": "self",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "title": {
             "description": "Product display name shown to customers.",
@@ -46610,6 +46652,8 @@
           "member_affiliate_percentage",
           "member_affiliate_status",
           "product_tax_code",
+          "tax_category",
+          "tax_category_set_by",
           "owner_user",
           "marketplace_status",
           "variants",
@@ -159452,7 +159496,7 @@
                     ]
                   },
                   "product_tax_code_id": {
-                    "description": "The unique identifier of the tax classification code. See the available [product categories](https://docs.numeral.com/essentials/product-categories).",
+                    "description": "The tax code ID (`ptc_`), or the tax code itself, such as `SOFTWARE_B2B`. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`.",
                     "example": "ptc_xxxxxxxxxxxxxx",
                     "type": [
                       "string",
@@ -159483,6 +159527,31 @@
                       "boolean",
                       "null"
                     ]
+                  },
+                  "tax_category": {
+                    "description": "What the product sells, which Whop uses to choose its tax code. See [Tax Categories](/api-reference/products/tax-categories) for what each value means. Omit to leave it unset. `null` returns a `400`.",
+                    "enum": [
+                      "community",
+                      "prerecorded",
+                      "downloads",
+                      "newsletter",
+                      "bundle",
+                      "livestream_business",
+                      "livestream_personal",
+                      "learning_membership_with_library",
+                      "learning_membership_live_only",
+                      "coaching_business",
+                      "coaching_personal",
+                      "software_business",
+                      "software_personal",
+                      "done_for_you",
+                      "in_person_business",
+                      "in_person_social",
+                      "physical",
+                      "physical_bundle"
+                    ],
+                    "example": "done_for_you",
+                    "type": "string"
                   },
                   "title": {
                     "description": "The display name of the product. Maximum 80 characters.",
@@ -159547,6 +159616,10 @@
               }
             },
             "description": "product created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "invalid parameters"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized",
@@ -159814,7 +159887,7 @@
                     ]
                   },
                   "product_tax_code_id": {
-                    "description": "The unique identifier of the tax classification code. See the available [product categories](https://docs.numeral.com/essentials/product-categories).",
+                    "description": "The tax code ID (`ptc_`), or the tax code itself, such as `SOFTWARE_B2B`. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`.",
                     "example": "ptc_xxxxxxxxxxxxxx",
                     "type": [
                       "string",
@@ -159829,6 +159902,31 @@
                       "boolean",
                       "null"
                     ]
+                  },
+                  "tax_category": {
+                    "description": "What the product sells, which Whop uses to choose its tax code. See [Tax Categories](/api-reference/products/tax-categories) for what each value means. Omit to keep the current category. Once set, a category can't be cleared, so `null` returns a `400`. Returns a `409` (`tax_category_set_by_whop`) when Whop set a different category.",
+                    "enum": [
+                      "community",
+                      "prerecorded",
+                      "downloads",
+                      "newsletter",
+                      "bundle",
+                      "livestream_business",
+                      "livestream_personal",
+                      "learning_membership_with_library",
+                      "learning_membership_live_only",
+                      "coaching_business",
+                      "coaching_personal",
+                      "software_business",
+                      "software_personal",
+                      "done_for_you",
+                      "in_person_business",
+                      "in_person_social",
+                      "physical",
+                      "physical_bundle"
+                    ],
+                    "example": "done_for_you",
+                    "type": "string"
                   },
                   "title": {
                     "description": "The display name of the product. Maximum 80 characters.",
@@ -159891,6 +159989,10 @@
             },
             "description": "product tax code updated"
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "invalid parameters"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized",
             "description": "missing or invalid authentication"
@@ -159898,6 +160000,10 @@
           "404": {
             "$ref": "#/components/responses/NotFound",
             "description": "product not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "tax category set by Whop (`tax_category_set_by_whop`)"
           }
         },
         "security": [
@@ -206052,6 +206158,8 @@
                   "product_tax_code": null,
                   "published_reviews_count": 0,
                   "route": "ceramic-coating-package",
+                  "tax_category": null,
+                  "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
@@ -206218,6 +206326,8 @@
                   "product_tax_code": null,
                   "published_reviews_count": 0,
                   "route": "ceramic-coating-package",
+                  "tax_category": null,
+                  "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
@@ -206384,6 +206494,8 @@
                   "product_tax_code": null,
                   "published_reviews_count": 0,
                   "route": "ceramic-coating-package",
+                  "tax_category": null,
+                  "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
@@ -206550,6 +206662,8 @@
                   "product_tax_code": null,
                   "published_reviews_count": 0,
                   "route": "ceramic-coating-package",
+                  "tax_category": null,
+                  "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
@@ -206716,6 +206830,8 @@
                   "product_tax_code": null,
                   "published_reviews_count": 0,
                   "route": "ceramic-coating-package",
+                  "tax_category": null,
+                  "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,

@@ -231,6 +231,7 @@ overrides:
   "PATCH /products/{id}":
     description: >-
       Change a product's name, description, visibility or other settings.
+    listedSchemaOmit: [tax_category]
 
   "GET /payments/{id}":
     description: >-
@@ -301,6 +302,7 @@ overrides:
     description: >-
       Set up something new to sell for a business. Add its prices with
       variants_create afterwards.
+    listedSchemaOmit: [tax_category]
 
   "GET /course_lessons":
     description: >-
