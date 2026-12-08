@@ -116684,6 +116684,11 @@
                     "example": "financial-activity",
                     "type": "string"
                   },
+                  "send_email": {
+                    "description": "Whether to send an email when the export is ready. Defaults to `true`.",
+                    "example": true,
+                    "type": "boolean"
+                  },
                   "timezone": {
                     "description": "IANA timezone for date columns, e.g. `America/New_York`. Defaults to `UTC`.",
                     "example": "America/Chicago",
