@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-08-3",
+          "example": "2026-12-08-4",
           "type": "string"
         }
       },
@@ -35,6 +35,15 @@
         "description": "Comma-separated accounts to read together, 1 to 50, each prefixed `biz_`. Use it in place of `account_id`.",
         "in": "query",
         "name": "account_ids",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "StatsAdditionalMetricsQuery": {
+        "description": "Comma-separated keys of additional metrics to read alongside `metric`. A request can read at most 10 metrics in total, including `metric`.",
+        "in": "query",
+        "name": "additional_metrics",
         "required": false,
         "schema": {
           "type": "string"
@@ -78,15 +87,6 @@
         "in": "query",
         "name": "from",
         "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      "StatsMetricsQuery": {
-        "description": "Comma-separated keys of 1 to 10 metrics. List the metrics with `GET /stats`.\n\n| Metric | Description |\n| --- | --- |\n| `ad_spend_usd` | Ad spend in US dollars, as each business is charged it. With mode=global, across Whop. |\n| `gmv_usd` | Gross merchandise value in US dollars, from the ledger. It counts payments into the balance of a business and passthrough GMV, less reversals. With mode=global or mode=public, across Whop. Without a mode, of the account named. |\n| `gross_profit_usd` | Whop's gross profit in US dollars, from the ledger. It is Whop's income less its costs, without FX gains and losses. A cost counts when its payment settles, so the last few days are too high until their costs count. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `income_usd` | Whop's own income in US dollars, from the ledger. It is the signed sum of the ledger lines that Whop books as income. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `member_count` | Number of members of the account, without drafted members. By `metadata_key`, the number of the account's newest 50,000 members that have each metadata key, for at most 500 keys. Filtered by `metadata_key`, the number of those newest members that have at least one of the keys. |\n| `network_volume_usd` | Network volume in US dollars. With mode=global, across Whop. With mode=platforms and account_id, of the connected accounts of that platform. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. Without a mode, of the account named. |\n| `partners_payouts_usd` | What partners are paid on businesses' sales and other income, in US dollars, at the time each payout was created. A payout counts at its projected amount until it settles, then at the amount paid. It counts first tier, second tier, blueprint and deal participant payouts that are awaiting settlement, pending or completed, commission advances included. With mode=global, across Whop. With mode=partners and account_id, the payouts credited to that partner organization, each under the business it was earned on or that business's parent. |",
-        "in": "query",
-        "name": "metrics",
-        "required": true,
         "schema": {
           "type": "string"
         }
@@ -8996,9 +8996,10 @@
               "2026-12-08",
               "2026-12-08-1",
               "2026-12-08-2",
-              "2026-12-08-3"
+              "2026-12-08-3",
+              "2026-12-08-4"
             ],
-            "example": "2026-12-08-3",
+            "example": "2026-12-08-4",
             "type": "string"
           },
           "created_at": {
@@ -53705,7 +53706,7 @@
             "type": "array"
           },
           "columns": {
-            "description": "Each requested metric, in the order of `metrics`.",
+            "description": "The path metric first, then any `additional_metrics` in order.",
             "items": {
               "$ref": "#/components/schemas/StatsColumn"
             },
@@ -58365,7 +58366,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-12-08-3",
+            "example": "2026-12-08-4",
             "type": [
               "string",
               "null"
@@ -58974,7 +58975,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-12-08-3",
+            "example": "2026-12-08-4",
             "type": [
               "string",
               "null"
@@ -59392,7 +59393,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-08-3"
+    "x-api-version-date": "2026-12-08-4"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -78900,9 +78901,10 @@
                       "2026-12-08",
                       "2026-12-08-1",
                       "2026-12-08-2",
-                      "2026-12-08-3"
+                      "2026-12-08-3",
+                      "2026-12-08-4"
                     ],
-                    "example": "2026-12-08-3",
+                    "example": "2026-12-08-4",
                     "type": "string"
                   },
                   "expires_at": {
@@ -79399,9 +79401,10 @@
                       "2026-12-08",
                       "2026-12-08-1",
                       "2026-12-08-2",
-                      "2026-12-08-3"
+                      "2026-12-08-3",
+                      "2026-12-08-4"
                     ],
-                    "example": "2026-12-08-3",
+                    "example": "2026-12-08-4",
                     "type": "string"
                   },
                   "expires_at": {
@@ -168751,7 +168754,7 @@
     },
     "/stats": {
       "get": {
-        "description": "Lists the metrics that `GET /stats/time_series`, `GET /stats/reports` and `GET /stats/cohorts` read, with the unit, intervals, aggregations, properties, modes and cohort anchors of each.",
+        "description": "Lists the metrics that `GET /stats/{metric}/time_series`, `GET /stats/{metric}/reports` and `GET /stats/{metric}/cohorts` read, with the unit, intervals, aggregations, properties, modes and cohort anchors of each.",
         "operationId": "listMetrics",
         "responses": {
           "200": {
@@ -168777,7 +168780,7 @@
                             "type": "array"
                           },
                           "cohort_anchors": {
-                            "description": "Cohorts that `GET /stats/cohorts` builds from the metric. Empty when it builds none.",
+                            "description": "Cohorts that `GET /stats/{metric}/cohorts` builds from the metric. Empty when it builds none.",
                             "items": {
                               "properties": {
                                 "anchor": {
@@ -168865,7 +168868,7 @@
                             "type": "boolean"
                           },
                           "key": {
-                            "description": "Key of the metric. Pass it in `metrics`.",
+                            "description": "Key of the metric. Pass it as `metric` in the path, or in `additional_metrics`.",
                             "example": "gross_profit_usd",
                             "type": "string"
                           },
@@ -169009,401 +169012,6 @@
         "tags": [
           "Stats"
         ]
-      },
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/ApiVersionDate"
-        }
-      ],
-      "x-whop-surface": "native"
-    },
-    "/stats/cohorts": {
-      "get": {
-        "description": "Builds cohorts of the metrics you name. A cohort is the owners whose anchor falls in the same interval. Each point is the value of the cohort at one age. An age is a whole interval since the start of the cohort. List the anchors and intervals of each metric with `GET /stats`.",
-        "operationId": "buildCohorts",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/StatsMetricsQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsModeQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsAccountIdQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsUserIdQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsPeriodQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsFromQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsToQuery"
-          },
-          {
-            "description": "Event that puts an owner in a cohort, such as `first_network_volume_usd`. Each metric must have the anchor in `cohort_anchors`.",
-            "in": "query",
-            "name": "anchor",
-            "required": true,
-            "schema": {
-              "example": "first_network_volume_usd",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Length of each cohort and of each age. Each metric must have the interval for the anchor.",
-            "in": "query",
-            "name": "interval",
-            "required": true,
-            "schema": {
-              "enum": [
-                "day",
-                "week",
-                "month"
-              ],
-              "example": "month",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Comma-separated ages to return, 1 to 120 whole numbers that increase, such as `0,1,2,3,6`. Defaults to every age the cohorts have reached.",
-            "in": "query",
-            "name": "ages",
-            "required": false,
-            "schema": {
-              "example": "0,1,2,3,6",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/StatsCohorts"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "type": "object"
-                }
-              },
-              "text/event-stream": {
-                "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
-                  "discriminator": {
-                    "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed",
-                      "stream.patch": "#/components/schemas/LiveStreamPatch"
-                    },
-                    "propertyName": "event"
-                  },
-                  "oneOf": [
-                    {
-                      "allOf": [
-                        {
-                          "properties": {
-                            "data": {
-                              "$ref": "#/components/schemas/StatsCohorts"
-                            }
-                          },
-                          "required": [
-                            "data"
-                          ],
-                          "type": "object"
-                        },
-                        {
-                          "properties": {
-                            "event": {
-                              "const": "stream.snapshot",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "event"
-                          ],
-                          "type": "object"
-                        }
-                      ]
-                    },
-                    {
-                      "$ref": "#/components/schemas/LiveStreamPatch"
-                    },
-                    {
-                      "$ref": "#/components/schemas/LiveStreamClosed"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "The cohorts, with a point for each age."
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidParameters",
-            "description": "A parameter or a metric is not valid for the cohorts."
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized",
-            "description": "missing or invalid authentication"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden",
-            "description": "You cannot read one of the metrics."
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": [
-              "company:basic:read"
-            ]
-          },
-          {
-            "bearerAuth": [
-              "member:basic:read"
-            ]
-          },
-          {
-            "bearerAuth": [
-              "stats:read"
-            ]
-          }
-        ],
-        "summary": "Build Cohorts",
-        "tags": [
-          "Stats"
-        ],
-        "x-whop-docs-subgroup": "Cohorts"
-      },
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/ApiVersionDate"
-        }
-      ],
-      "x-whop-surface": "native"
-    },
-    "/stats/reports": {
-      "get": {
-        "description": "Builds a report of the metrics you name, with one value for each metric over the period. With `breakdown_by`, each period has one row for each value of the property, ranked by `order`. To get a value for each interval, use `GET /stats/time_series`.",
-        "operationId": "buildReport",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/StatsMetricsQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsModeQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsAccountIdQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsAccountIdsQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsUserIdQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsPeriodQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsFromQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsToQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsCompareToQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsBreakdownByQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsBreakdownLimitQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsWindowQuery"
-          },
-          {
-            "description": "How each metric becomes one value over the period. Defaults to the first aggregation of each metric.",
-            "in": "query",
-            "name": "aggregation",
-            "required": false,
-            "schema": {
-              "enum": [
-                "sum",
-                "average",
-                "last"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Interval that `aggregation=average` divides by, such as `day`. Required with `average`. Not used with other aggregations.",
-            "in": "query",
-            "name": "interval",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Metric that ranks the rows, by its value in the first period. Defaults to the first metric.",
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Direction of the ranking. Defaults to `desc`.",
-            "in": "query",
-            "name": "direction",
-            "required": false,
-            "schema": {
-              "enum": [
-                "desc",
-                "asc"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Number of results to return from the start of the range.",
-            "in": "query",
-            "name": "first",
-            "required": false,
-            "schema": {
-              "default": 20,
-              "maximum": 1000,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
-            "in": "query",
-            "name": "after",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/StatsReport"
-                    },
-                    "page_info": {
-                      "$ref": "#/components/schemas/StatsPageInfo"
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "page_info"
-                  ],
-                  "type": "object"
-                }
-              },
-              "text/event-stream": {
-                "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
-                  "discriminator": {
-                    "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed",
-                      "stream.patch": "#/components/schemas/LiveStreamPatch"
-                    },
-                    "propertyName": "event"
-                  },
-                  "oneOf": [
-                    {
-                      "allOf": [
-                        {
-                          "properties": {
-                            "data": {
-                              "$ref": "#/components/schemas/StatsReport"
-                            },
-                            "page_info": {
-                              "$ref": "#/components/schemas/StatsPageInfo"
-                            }
-                          },
-                          "required": [
-                            "data",
-                            "page_info"
-                          ],
-                          "type": "object"
-                        },
-                        {
-                          "properties": {
-                            "event": {
-                              "const": "stream.snapshot",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "event"
-                          ],
-                          "type": "object"
-                        }
-                      ]
-                    },
-                    {
-                      "$ref": "#/components/schemas/LiveStreamPatch"
-                    },
-                    {
-                      "$ref": "#/components/schemas/LiveStreamClosed"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "The report, with one entry for each period."
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidParameters",
-            "description": "A parameter or a metric is not valid for the report."
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized",
-            "description": "missing or invalid authentication"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden",
-            "description": "You cannot read one of the metrics."
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": [
-              "company:basic:read"
-            ]
-          },
-          {
-            "bearerAuth": [
-              "member:basic:read"
-            ]
-          },
-          {
-            "bearerAuth": [
-              "stats:read"
-            ]
-          }
-        ],
-        "summary": "Build Report",
-        "tags": [
-          "Stats"
-        ],
-        "x-whop-docs-subgroup": "Reports"
       },
       "parameters": [
         {
@@ -171414,173 +171022,6 @@
           "Stats"
         ],
         "x-whop-docs-subgroup": "Reports"
-      },
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/ApiVersionDate"
-        }
-      ],
-      "x-whop-surface": "native"
-    },
-    "/stats/time_series": {
-      "get": {
-        "description": "Builds a time series of the metrics you name. Each period has one row for each interval. With `breakdown_by`, each period has one row for each interval and value of the property. To get one value for each metric over the period, use `GET /stats/reports`.",
-        "operationId": "buildTimeSeries",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/StatsMetricsQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsModeQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsAccountIdQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsAccountIdsQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsUserIdQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsPeriodQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsFromQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsToQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsCompareToQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsBreakdownByQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsBreakdownLimitQuery"
-          },
-          {
-            "$ref": "#/components/parameters/StatsWindowQuery"
-          },
-          {
-            "description": "Length of each row of the series. Each metric must have the interval.",
-            "in": "query",
-            "name": "interval",
-            "required": true,
-            "schema": {
-              "enum": [
-                "hour",
-                "day",
-                "week",
-                "month",
-                "year"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/StatsTimeSeries"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "type": "object"
-                }
-              },
-              "text/event-stream": {
-                "schema": {
-                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
-                  "discriminator": {
-                    "mapping": {
-                      "stream.closed": "#/components/schemas/LiveStreamClosed",
-                      "stream.patch": "#/components/schemas/LiveStreamPatch"
-                    },
-                    "propertyName": "event"
-                  },
-                  "oneOf": [
-                    {
-                      "allOf": [
-                        {
-                          "properties": {
-                            "data": {
-                              "$ref": "#/components/schemas/StatsTimeSeries"
-                            }
-                          },
-                          "required": [
-                            "data"
-                          ],
-                          "type": "object"
-                        },
-                        {
-                          "properties": {
-                            "event": {
-                              "const": "stream.snapshot",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "event"
-                          ],
-                          "type": "object"
-                        }
-                      ]
-                    },
-                    {
-                      "$ref": "#/components/schemas/LiveStreamPatch"
-                    },
-                    {
-                      "$ref": "#/components/schemas/LiveStreamClosed"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "The time series, with one entry for each period."
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidParameters",
-            "description": "A parameter or a metric is not valid for the time series."
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized",
-            "description": "missing or invalid authentication"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden",
-            "description": "You cannot read one of the metrics."
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": [
-              "company:basic:read"
-            ]
-          },
-          {
-            "bearerAuth": [
-              "member:basic:read"
-            ]
-          },
-          {
-            "bearerAuth": [
-              "stats:read"
-            ]
-          }
-        ],
-        "summary": "Build Time Series",
-        "tags": [
-          "Stats"
-        ],
-        "x-whop-docs-subgroup": "Time Series"
       },
       "parameters": [
         {
@@ -173870,6 +173311,595 @@
         },
         {
           "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "x-whop-surface": "native"
+    },
+    "/stats/{metric}/cohorts": {
+      "get": {
+        "description": "Builds cohorts of the metric in the path and any `additional_metrics`. A cohort is the owners whose anchor falls in the same interval. Each point is the value of the cohort at one age. An age is a whole interval since the start of the cohort. List the anchors and intervals of each metric with `GET /stats`.",
+        "operationId": "buildCohorts",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StatsAdditionalMetricsQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsModeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsAccountIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsUserIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsPeriodQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsFromQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsToQuery"
+          },
+          {
+            "description": "Event that puts an owner in a cohort, such as `first_network_volume_usd`. Each metric must have the anchor in `cohort_anchors`.",
+            "in": "query",
+            "name": "anchor",
+            "required": true,
+            "schema": {
+              "example": "first_network_volume_usd",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Length of each cohort and of each age. Each metric must have the interval for the anchor.",
+            "in": "query",
+            "name": "interval",
+            "required": true,
+            "schema": {
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "example": "month",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ages to return, 1 to 120 whole numbers that increase, such as `0,1,2,3,6`. Defaults to every age the cohorts have reached.",
+            "in": "query",
+            "name": "ages",
+            "required": false,
+            "schema": {
+              "example": "0,1,2,3,6",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StatsCohorts"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
+                  "discriminator": {
+                    "mapping": {
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
+                    },
+                    "propertyName": "event"
+                  },
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "data": {
+                              "$ref": "#/components/schemas/StatsCohorts"
+                            }
+                          },
+                          "required": [
+                            "data"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "event": {
+                              "const": "stream.snapshot",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "event"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamClosed"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The cohorts, with a point for each age."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "A parameter or a metric is not valid for the cohorts."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "You cannot read one of the metrics."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "company:basic:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "member:basic:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "stats:read"
+            ]
+          }
+        ],
+        "summary": "Build Cohorts",
+        "tags": [
+          "Stats"
+        ],
+        "x-whop-docs-subgroup": "Cohorts"
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Key of the primary metric to read. List the metrics with `GET /stats`.\n\n| Metric | Description |\n| --- | --- |\n| `ad_spend_usd` | Ad spend in US dollars, as each business is charged it. With mode=global, across Whop. |\n| `gmv_usd` | Gross merchandise value in US dollars, from the ledger. It counts payments into the balance of a business and passthrough GMV, less reversals. With mode=global or mode=public, across Whop. Without a mode, of the account named. |\n| `gross_profit_usd` | Whop's gross profit in US dollars, from the ledger. It is Whop's income less its costs, without FX gains and losses. A cost counts when its payment settles, so the last few days are too high until their costs count. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `income_usd` | Whop's own income in US dollars, from the ledger. It is the signed sum of the ledger lines that Whop books as income. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `member_count` | Number of members of the account, without drafted members. By `metadata_key`, the number of the account's newest 50,000 members that have each metadata key, for at most 500 keys. Filtered by `metadata_key`, the number of those newest members that have at least one of the keys. |\n| `network_volume_usd` | Network volume in US dollars. With mode=global, across Whop. With mode=platforms and account_id, of the connected accounts of that platform. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. Without a mode, of the account named. |\n| `partners_payouts_usd` | What partners are paid on businesses' sales and other income, in US dollars, at the time each payout was created. A payout counts at its projected amount until it settles, then at the amount paid. It counts first tier, second tier, blueprint and deal participant payouts that are awaiting settlement, pending or completed, commission advances included. With mode=global, across Whop. With mode=partners and account_id, the payouts credited to that partner organization, each under the business it was earned on or that business's parent. |",
+          "in": "path",
+          "name": "metric",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "x-whop-surface": "native"
+    },
+    "/stats/{metric}/reports": {
+      "get": {
+        "description": "Builds a report of the metric in the path and any `additional_metrics`, with one value for each metric over the period. With `breakdown_by`, each period has one row for each value of the property, ranked by `order`. To get a value for each interval, use `GET /stats/{metric}/time_series`.",
+        "operationId": "buildReport",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StatsAdditionalMetricsQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsModeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsAccountIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsAccountIdsQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsUserIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsPeriodQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsFromQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsToQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsCompareToQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsBreakdownByQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsBreakdownLimitQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsWindowQuery"
+          },
+          {
+            "description": "How each metric becomes one value over the period. Defaults to the first aggregation of each metric.",
+            "in": "query",
+            "name": "aggregation",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sum",
+                "average",
+                "last"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Interval that `aggregation=average` divides by, such as `day`. Required with `average`. Not used with other aggregations.",
+            "in": "query",
+            "name": "interval",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Metric that ranks the rows, by its value in the first period. Defaults to the path metric.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Direction of the ranking. Defaults to `desc`.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "enum": [
+                "desc",
+                "asc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the start of the range.",
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 1000,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StatsReport"
+                    },
+                    "page_info": {
+                      "$ref": "#/components/schemas/StatsPageInfo"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page_info"
+                  ],
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
+                  "discriminator": {
+                    "mapping": {
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
+                    },
+                    "propertyName": "event"
+                  },
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "data": {
+                              "$ref": "#/components/schemas/StatsReport"
+                            },
+                            "page_info": {
+                              "$ref": "#/components/schemas/StatsPageInfo"
+                            }
+                          },
+                          "required": [
+                            "data",
+                            "page_info"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "event": {
+                              "const": "stream.snapshot",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "event"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamClosed"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The report, with one entry for each period."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "A parameter or a metric is not valid for the report."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "You cannot read one of the metrics."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "company:basic:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "member:basic:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "stats:read"
+            ]
+          }
+        ],
+        "summary": "Build Report",
+        "tags": [
+          "Stats"
+        ],
+        "x-whop-docs-subgroup": "Reports"
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Key of the primary metric to read. List the metrics with `GET /stats`.\n\n| Metric | Description |\n| --- | --- |\n| `ad_spend_usd` | Ad spend in US dollars, as each business is charged it. With mode=global, across Whop. |\n| `gmv_usd` | Gross merchandise value in US dollars, from the ledger. It counts payments into the balance of a business and passthrough GMV, less reversals. With mode=global or mode=public, across Whop. Without a mode, of the account named. |\n| `gross_profit_usd` | Whop's gross profit in US dollars, from the ledger. It is Whop's income less its costs, without FX gains and losses. A cost counts when its payment settles, so the last few days are too high until their costs count. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `income_usd` | Whop's own income in US dollars, from the ledger. It is the signed sum of the ledger lines that Whop books as income. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `member_count` | Number of members of the account, without drafted members. By `metadata_key`, the number of the account's newest 50,000 members that have each metadata key, for at most 500 keys. Filtered by `metadata_key`, the number of those newest members that have at least one of the keys. |\n| `network_volume_usd` | Network volume in US dollars. With mode=global, across Whop. With mode=platforms and account_id, of the connected accounts of that platform. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. Without a mode, of the account named. |\n| `partners_payouts_usd` | What partners are paid on businesses' sales and other income, in US dollars, at the time each payout was created. A payout counts at its projected amount until it settles, then at the amount paid. It counts first tier, second tier, blueprint and deal participant payouts that are awaiting settlement, pending or completed, commission advances included. With mode=global, across Whop. With mode=partners and account_id, the payouts credited to that partner organization, each under the business it was earned on or that business's parent. |",
+          "in": "path",
+          "name": "metric",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "x-whop-surface": "native"
+    },
+    "/stats/{metric}/time_series": {
+      "get": {
+        "description": "Builds a time series of the metric in the path and any `additional_metrics`. Each period has one row for each interval. With `breakdown_by`, each period has one row for each interval and value of the property. To get one value for each metric over the period, use `GET /stats/{metric}/reports`.",
+        "operationId": "buildTimeSeries",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StatsAdditionalMetricsQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsModeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsAccountIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsAccountIdsQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsUserIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsPeriodQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsFromQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsToQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsCompareToQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsBreakdownByQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsBreakdownLimitQuery"
+          },
+          {
+            "$ref": "#/components/parameters/StatsWindowQuery"
+          },
+          {
+            "description": "Length of each row of the series. Each metric must have the interval.",
+            "in": "query",
+            "name": "interval",
+            "required": true,
+            "schema": {
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month",
+                "year"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StatsTimeSeries"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "With `Accept: text/event-stream`, the read answers as a stream of events. The first event is a `stream.snapshot` with the read's current answer. Another `stream.snapshot` follows each time that answer changes. A `stream.closed` event ends the stream. A request can also send `Prefer: stream-patch=\"application/json-patch+json\"`. A server that honors it answers with `Preference-Applied: stream-patch=\"application/json-patch+json\"`. That server may then send each change as a `stream.patch` event. Each `stream.snapshot` and `stream.patch` event then carries an SSE `id`. The first event's `id` is 1. Each later event's `id` is one more than the one before.",
+                  "discriminator": {
+                    "mapping": {
+                      "stream.closed": "#/components/schemas/LiveStreamClosed",
+                      "stream.patch": "#/components/schemas/LiveStreamPatch"
+                    },
+                    "propertyName": "event"
+                  },
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "data": {
+                              "$ref": "#/components/schemas/StatsTimeSeries"
+                            }
+                          },
+                          "required": [
+                            "data"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "event": {
+                              "const": "stream.snapshot",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "event"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamPatch"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LiveStreamClosed"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The time series, with one entry for each period."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "A parameter or a metric is not valid for the time series."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "You cannot read one of the metrics."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "company:basic:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "member:basic:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "stats:read"
+            ]
+          }
+        ],
+        "summary": "Build Time Series",
+        "tags": [
+          "Stats"
+        ],
+        "x-whop-docs-subgroup": "Time Series"
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Key of the primary metric to read. List the metrics with `GET /stats`.\n\n| Metric | Description |\n| --- | --- |\n| `ad_spend_usd` | Ad spend in US dollars, as each business is charged it. With mode=global, across Whop. |\n| `gmv_usd` | Gross merchandise value in US dollars, from the ledger. It counts payments into the balance of a business and passthrough GMV, less reversals. With mode=global or mode=public, across Whop. Without a mode, of the account named. |\n| `gross_profit_usd` | Whop's gross profit in US dollars, from the ledger. It is Whop's income less its costs, without FX gains and losses. A cost counts when its payment settles, so the last few days are too high until their costs count. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `income_usd` | Whop's own income in US dollars, from the ledger. It is the signed sum of the ledger lines that Whop books as income. With mode=global, across Whop. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. |\n| `member_count` | Number of members of the account, without drafted members. By `metadata_key`, the number of the account's newest 50,000 members that have each metadata key, for at most 500 keys. Filtered by `metadata_key`, the number of those newest members that have at least one of the keys. |\n| `network_volume_usd` | Network volume in US dollars. With mode=global, across Whop. With mode=platforms and account_id, of the connected accounts of that platform. With mode=partners and account_id, of the businesses that the team of that partner organization referred. It counts each referred business from the UTC day the organization first referred it, also after the referral expires. Without a mode, of the account named. |\n| `partners_payouts_usd` | What partners are paid on businesses' sales and other income, in US dollars, at the time each payout was created. A payout counts at its projected amount until it settles, then at the amount paid. It counts first tier, second tier, blueprint and deal participant payouts that are awaiting settlement, pending or completed, commission advances included. With mode=global, across Whop. With mode=partners and account_id, the payouts credited to that partner organization, each under the business it was earned on or that business's parent. |",
+          "in": "path",
+          "name": "metric",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "x-whop-surface": "native"
@@ -187794,7 +187824,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-12-08-3",
+                    "example": "2026-12-08-4",
                     "type": [
                       "string",
                       "null"
@@ -188141,7 +188171,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-12-08-3",
+                    "example": "2026-12-08-4",
                     "type": [
                       "string",
                       "null"
@@ -189498,7 +189528,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -189835,7 +189865,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -190172,7 +190202,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -190305,7 +190335,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -190648,7 +190678,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -190989,7 +191019,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -191398,7 +191428,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -191813,7 +191843,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -192246,7 +192276,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -192392,7 +192422,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -192538,7 +192568,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -192961,7 +192991,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -193384,7 +193414,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -193807,7 +193837,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -194230,7 +194260,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194399,7 +194429,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194568,7 +194598,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194737,7 +194767,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194906,7 +194936,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195047,7 +195077,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195188,7 +195218,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195329,7 +195359,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195470,7 +195500,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195611,7 +195641,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -195876,7 +195906,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -196155,7 +196185,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "completed": true,
                   "course": {
@@ -196299,7 +196329,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -196440,7 +196470,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -196636,7 +196666,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -196832,7 +196862,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -196973,7 +197003,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -197118,7 +197148,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -197263,7 +197293,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -197408,7 +197438,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197553,7 +197583,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197698,7 +197728,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197843,7 +197873,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197988,7 +198018,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "events": [
                     {
@@ -198448,7 +198478,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -198578,7 +198608,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -198708,7 +198738,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -198848,7 +198878,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -198981,7 +199011,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199165,7 +199195,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199349,7 +199379,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199533,7 +199563,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199717,7 +199747,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199901,7 +199931,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "balances": [
                     {
@@ -200045,7 +200075,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200211,7 +200241,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200377,7 +200407,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -200555,7 +200585,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -200733,7 +200763,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -200911,7 +200941,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201228,7 +201258,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201545,7 +201575,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201862,7 +201892,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -202179,7 +202209,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -202488,7 +202518,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -202805,7 +202835,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -203122,7 +203152,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -203677,7 +203707,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -204230,7 +204260,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -204777,7 +204807,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -204919,7 +204949,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -205526,7 +205556,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -205844,7 +205874,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206162,7 +206192,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206480,7 +206510,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206648,7 +206678,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206816,7 +206846,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206984,7 +207014,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207152,7 +207182,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207320,7 +207350,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -207490,7 +207520,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -207660,7 +207690,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207839,7 +207869,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -208014,7 +208044,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -208189,7 +208219,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -208340,7 +208370,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -208488,7 +208518,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -208680,7 +208710,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -208822,7 +208852,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -208964,7 +208994,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -209150,7 +209180,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -209403,7 +209433,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -209793,7 +209823,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -210183,7 +210213,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -210561,7 +210591,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-08-3",
+                "api_version_date": "2026-12-08-4",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,

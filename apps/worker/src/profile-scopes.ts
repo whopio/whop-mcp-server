@@ -1,7 +1,9 @@
 import {
+	CHATGPT_SERVER,
 	isReadNamedScope as isReadOnlyScope,
 	listedOnSurface,
 	operationInSurface,
+	pinnedOperations,
 	type OperationDef,
 } from "@whop/mcp-server";
 
@@ -390,7 +392,9 @@ export function expandChatgptToWhopScopes(
 ): string[] {
 	return expandProfileToWhopScopes(
 		"admin",
-		operations.filter((operation) => operationInSurface(operation, "chatgpt")),
+		pinnedOperations(operations, CHATGPT_SERVER).filter((operation) =>
+			operationInSurface(operation, "chatgpt"),
+		),
 	).filter((scope) => !CHATGPT_DENIED_WHOP_SCOPES.has(scope));
 }
 

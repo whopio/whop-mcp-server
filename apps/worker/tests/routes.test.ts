@@ -27,6 +27,7 @@ import {
 	CHATGPT_BUILTIN_NAMES,
 	CHATGPT_SERVER,
 	operationInSurface,
+	pinnedRegistry,
 } from "@whop/mcp-server";
 import {
 	expandChatgptToWhopScopes,
@@ -112,13 +113,9 @@ describe("route table", () => {
 		expect(claude).not.toContain("create_transfer");
 		const chatgpt = await toolNames("/chatgpt/mcp", "chatgpt");
 		const expectedChatgpt = [
-			...registry.operations
-				.filter((op) => operationInSurface(op, "chatgpt"))
-				.map(
-					(op) =>
-						CHATGPT_SERVER.operations[`${op.method.toUpperCase()} ${op.path}`]
-							?.verbName ?? op.verbName,
-				),
+			...pinnedRegistry(registry, CHATGPT_SERVER)
+				.operations.filter((op) => operationInSurface(op, "chatgpt"))
+				.map((op) => op.verbName),
 			...CHATGPT_BUILTIN_NAMES,
 		];
 		expect(chatgpt).toContain("search");

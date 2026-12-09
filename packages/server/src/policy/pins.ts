@@ -5,8 +5,9 @@ import type {
 } from "../registry/types.ts";
 import { operationKey } from "./surfaces.ts";
 
-/** An operation whose path now serves a later version. It keeps its published name, and takes the input it had at the pinned version, or none. */
+/** An operation whose path now serves a later version. It keeps its published name and path, and takes the input it had at the pinned version, or none. */
 export interface PinnedOperation {
+	readonly path?: string;
 	readonly verbName?: string;
 	readonly title?: string;
 	readonly inputSchema?: JsonSchema;
@@ -83,6 +84,7 @@ function pinnedOperation(
 		.sort();
 	const served: OperationDef = {
 		...operation,
+		path: pin.path ?? operation.path,
 		verbName: pin.verbName ?? operation.verbName,
 		annotations: {
 			...operation.annotations,
@@ -102,6 +104,7 @@ function pinnedOperation(
 		? served
 		: {
 				...served,
+				parameters: [],
 				accountParam: null,
 				requiresAccount: false,
 				scopes: [],
@@ -115,6 +118,16 @@ const pinnedRegistries = new WeakMap<
 	Map<PinnedServer, RegistryManifest>
 >();
 
+export function pinnedOperations(
+	operations: OperationDef[],
+	pinned: PinnedServer,
+): OperationDef[] {
+	return operations.map((operation) => {
+		const pin = pinned.operations[operationKey(operation)];
+		return pin ? pinnedOperation(operation, pin) : operation;
+	});
+}
+
 export function pinnedRegistry(
 	registry: RegistryManifest,
 	pinned: PinnedServer,
@@ -124,14 +137,10 @@ export function pinnedRegistry(
 	pinnedRegistries.set(registry, byServer);
 	const known = byServer.get(pinned);
 	if (known) return known;
-	const operations = registry.operations.map((operation) => {
-		const pin = pinned.operations[operationKey(operation)];
-		return pin ? pinnedOperation(operation, pin) : operation;
-	});
 	const served = {
 		...registry,
 		meta: { ...registry.meta, apiVersionDate: pinned.apiVersionDate },
-		operations,
+		operations: pinnedOperations(registry.operations, pinned),
 	};
 	byServer.set(pinned, served);
 	return served;

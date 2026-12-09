@@ -18,7 +18,12 @@ const { defaultHandler } = await import("../src/authorize.ts");
 const { parseGrantProps } = await import("../src/grant.ts");
 const { reconcileGrantOnTokenExchange } =
 	await import("../src/token-exchange.ts");
-import { operationInSurface, type SurfaceName } from "@whop/mcp-server";
+import {
+	GEMINI_V1_SERVER,
+	operationInSurface,
+	pinnedRegistry,
+	type SurfaceName,
+} from "@whop/mcp-server";
 import { openJson, sealJson } from "../src/pending-state.ts";
 import {
 	expandGeminiToWhopScopes,
@@ -78,8 +83,10 @@ afterEach(() => vi.unstubAllGlobals());
 describe("gemini scopes", () => {
 	it("asks only for scopes a listed tool uses and Whop grants", () => {
 		const used = new Set(
-			registry.operations
-				.filter((operation) => operationInSurface(operation, "gemini"))
+			pinnedRegistry(registry, GEMINI_V1_SERVER)
+				.operations.filter((operation) =>
+					operationInSurface(operation, "gemini"),
+				)
 				.flatMap((operation) => operation.scopes),
 		);
 		const grantable = new Set(

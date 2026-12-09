@@ -5,9 +5,10 @@ vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
 const { createMcpApiHandler } = await import("../src/mcp-handler.ts");
 import {
 	CHATGPT_BUILTIN_NAMES,
-	operationInSurface,
-	type SurfaceName,
 	CHATGPT_SERVER,
+	operationInSurface,
+	pinnedRegistry,
+	type SurfaceName,
 } from "@whop/mcp-server";
 import {
 	expandChatgptToWhopScopes,
@@ -283,13 +284,9 @@ describe("per-route tool surfaces", () => {
 		whopScope: expandChatgptToWhopScopes(registry.operations).join(" "),
 	};
 	const chatgptNames = [
-		...registry.operations
-			.filter((op) => operationInSurface(op, "chatgpt"))
-			.map(
-				(op) =>
-					CHATGPT_SERVER.operations[`${op.method.toUpperCase()} ${op.path}`]
-						?.verbName ?? op.verbName,
-			),
+		...pinnedRegistry(registry, CHATGPT_SERVER)
+			.operations.filter((op) => operationInSurface(op, "chatgpt"))
+			.map((op) => op.verbName),
 		...CHATGPT_BUILTIN_NAMES,
 	];
 

@@ -20,7 +20,11 @@ import {
 	staticCredential,
 } from "./helpers.ts";
 
-const registry = pinnedRegistry(buildRealRegistry(), GEMINI_V1_SERVER);
+const rawRegistry = buildRealRegistry();
+const rawByKey = new Map(
+	rawRegistry.operations.map((op) => [operationKey(op), op]),
+);
+const registry = pinnedRegistry(rawRegistry, GEMINI_V1_SERVER);
 const byKey = new Map(registry.operations.map((op) => [operationKey(op), op]));
 const geminiOperations = registry.operations.filter((op) =>
 	Object.hasOwn(GEMINI_TOOLS, operationKey(op)),
@@ -197,7 +201,7 @@ describe("gemini surface listing and dispatch", () => {
 		);
 		expect(requests[0]?.headers["api-version-date"]).toBe("2026-11-30");
 		for (const key of Object.keys(GEMINI_V1_SERVER.operations))
-			expect(byKey.get(key), key).toBeDefined();
+			expect(rawByKey.get(key), key).toBeDefined();
 		expect(
 			verbNaming(registry.operations).inText("Use stats_time-series_build."),
 		).toBe("Use list_time_series_metrics.");

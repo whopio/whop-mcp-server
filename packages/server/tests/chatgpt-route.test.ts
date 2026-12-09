@@ -148,7 +148,7 @@ const unlistedPattern = wholeNames(
 describe("chatgpt-tools.json and policy invariants", () => {
 	it("lists only user-callable, surface-allowed operations in the registry", () => {
 		for (const [opKey] of allowlistedEntries) {
-			const op = byKey.get(opKey);
+			const op = chatgptByKey.get(opKey);
 			expect(op, opKey).toBeDefined();
 			expect(op?.principals, opKey).toContain("user");
 			expect(operationInSurface(op!, "chatgpt"), opKey).toBe(true);

@@ -17,13 +17,15 @@ export const CHATGPT_TOOLS: Readonly<Partial<Record<string, string>>> =
 export const CHATGPT_SERVER: PinnedServer = {
 	apiVersionDate: "2026-12-01",
 	operations: {
-		"GET /stats/time_series": {
+		"GET /stats/{metric}/time_series": {
+			path: "/stats/time_series",
 			verbName: "list_time_series_metrics",
 			title: "List time series metrics",
 		},
 		"POST /shipments": CREATE_SHIPMENT_FOR_PAYMENT,
 		"PATCH /shipments/{id}": RETRACK_SHIPMENT,
-		"GET /stats/reports": {
+		"GET /stats/{metric}/reports": {
+			path: "/stats/reports",
 			verbName: "list_stats_reports",
 			title: "List stats reports",
 		},

@@ -34,7 +34,10 @@ export const GEMINI_V1_LISTING: GeminiFrozenListing = geminiV1;
 export const GEMINI_V1_SERVER: PinnedServer = {
 	apiVersionDate: "2026-11-30",
 	operations: {
-		"GET /stats/time_series": { verbName: "list_time_series_metrics" },
+		"GET /stats/{metric}/time_series": {
+			path: "/stats/time_series",
+			verbName: "list_time_series_metrics",
+		},
 		"POST /shipments": CREATE_SHIPMENT_FOR_PAYMENT,
 	},
 };

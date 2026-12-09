@@ -6,6 +6,8 @@ export {
 	type ProfileName,
 } from "./policy/profiles.ts";
 export { CHATGPT_SERVER, CHATGPT_TOOLS } from "./policy/chatgpt.ts";
+export { GEMINI_V1_SERVER } from "./policy/gemini.ts";
+export { pinnedOperations, pinnedRegistry } from "./policy/pins.ts";
 export { CHATGPT_BUILTIN_NAMES } from "./runtime/chatgpt-route.ts";
 export {
 	createWhopMcpServer,
