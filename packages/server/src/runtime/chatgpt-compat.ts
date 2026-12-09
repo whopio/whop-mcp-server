@@ -46,6 +46,7 @@ const FETCH_SOURCES: Record<string, string> = {
 	mem: "memberships_get",
 	mber: "members_get",
 	user: "users_get",
+	dspt: "disputes_get",
 };
 
 const QUERY_INPUT: JsonSchema = {
@@ -84,7 +85,7 @@ const SEARCH_TOOL_WITHOUT_ACCOUNT: ToolDefinition = {
 const FETCH_TOOL: ToolDefinition = {
 	name: "fetch",
 	description:
-		"Fetch the full record for one Whop resource ID returned by search (e.g. prod_…, plan_…, pay_…, mem_…).",
+		"Fetch the full record for one Whop resource ID returned by search (e.g. prod_…, plan_…, pay_…, mem_…, dspt_…).",
 	inputSchema: {
 		type: "object",
 		properties: {

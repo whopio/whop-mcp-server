@@ -104,6 +104,22 @@ describe("ChatGPT compat tools", () => {
 		expect(bad.isError).toBe(true);
 	});
 
+	it("fetches dispute ids (dspt_ prefix)", async () => {
+		const { fetch, requests } = fakeFetch(() => ({
+			body: { id: "dspt_x1", status: "needs_response" },
+		}));
+		const client = await connect({ fetch });
+		const fetched = parseResult(
+			await client.callTool({
+				name: "fetch",
+				arguments: { id: "dspt_x1" },
+			}),
+		);
+		expect(fetched.id).toBe("dspt_x1");
+		expect(String(fetched.text)).toContain("needs_response");
+		expect(requests[0].url).toContain("/disputes/dspt_x1");
+	});
+
 	it("fetches member ids returned by search (mber_ prefix)", async () => {
 		const { fetch, requests } = fakeFetch(() => ({
 			body: { id: "mber_x1", name: "Sam" },
