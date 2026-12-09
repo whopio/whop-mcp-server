@@ -21091,7 +21091,7 @@
       "DomainPixel": {
         "properties": {
           "audit": {
-            "description": "The latest audit of what the domain's site reports to the Whop pixel about visits and sales, with what to fix. Checking the domain starts a new one. `null` when the site has no audit, or in a list of domains.",
+            "description": "The latest audit of what the domain's site reports to the Whop pixel about visits and sales, with what to fix. Checking the domain with `pixel_audit` starts a new one. `null` when the site has no audit, or in a list of domains.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/DomainPixelAudit"
@@ -21150,7 +21150,7 @@
             ]
           },
           "next_check_at": {
-            "description": "When checking the domain can start a new audit, as an ISO 8601 timestamp. A site is audited at most once an hour. `null` when the next check can start one now.",
+            "description": "When checking the domain with `pixel_audit` can start a new audit, as an ISO 8601 timestamp. A site is audited at most once an hour. `null` when the next check can start one now.",
             "type": [
               "string",
               "null"
@@ -109255,13 +109255,29 @@
         }
       ],
       "post": {
-        "description": "Checks the domain's DNS, payment, and provider state again now instead of at its next scheduled check. When the domain has a pixel audit, it also starts a new audit of its site. A site is audited at most once an hour, as `pixel.audit.next_check_at` shows. Returns the domain as saved. Retrieve it again to see the result. With `domain:read` instead of `domain:manage`, it only starts the pixel audit.",
+        "description": "Checks the domain's DNS, payment, and provider state again now instead of at its next scheduled check. With `pixel_audit`, it also starts a new audit of the site's pixel. Returns the domain as saved. Retrieve it again to see the result.",
         "operationId": "checkDomain",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "pixel_audit": {
+                    "default": false,
+                    "description": "Whether to also start a new pixel audit of a site Whop has audited before. A site is audited at most once an hour, as `pixel.audit.next_check_at` shows. With `domain:read` but not `domain:manage`, the check only starts the audit.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -109281,6 +109297,11 @@
           {
             "bearerAuth": [
               "domain:manage"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "domain:read"
             ]
           }
         ],
