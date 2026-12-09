@@ -705,7 +705,7 @@ responseOmit:
     - checkout_origin
     - wuid
     - presentment_total
-    - presentment_tax_amount
+    - tax.presentment_amount
     - presentment_refunded_amount
   "GET /payments/{id}": *payment_omit
   "GET /memberships": &membership_omit
