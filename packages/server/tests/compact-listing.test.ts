@@ -52,7 +52,7 @@ async function connect(
 		principal: options.principal ?? principalFixture(),
 		fetch: options.fetch ?? fakeFetch().fetch,
 		docs: true,
-		chatGptCompat: true,
+		searchAndFetch: true,
 		feedback: true,
 		baseUrl: "https://api.whop.test/api/v1",
 	});

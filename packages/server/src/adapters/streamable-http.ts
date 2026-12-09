@@ -61,7 +61,7 @@ export interface StreamableHttpAdapterOptions {
 	/** Require HTTPS request URLs (enable in deployed environments). */
 	requireHttps?: boolean;
 	/** Expose the ChatGPT-required search/fetch meta-tools. */
-	chatGptCompat?: boolean;
+	searchAndFetch?: boolean;
 	/** The fixed tool subset this endpoint serves (full by default). */
 	surface?: SurfaceName;
 	/** Which operations tools/list shows (see CreateWhopMcpServerOptions). */
@@ -158,7 +158,7 @@ export function createStreamableHttpHandler(
 			baseUrl: options.baseUrl,
 			clientName: auth.clientName,
 			pluginSource: auth.pluginSource,
-			chatGptCompat: options.chatGptCompat,
+			searchAndFetch: options.searchAndFetch,
 			surface: options.surface,
 			toolListing: options.toolListing,
 			promptsAndResources: options.promptsAndResources,

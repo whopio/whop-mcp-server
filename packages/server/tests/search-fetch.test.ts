@@ -2,6 +2,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
 import { createWhopMcpServer } from "../src/runtime/server.ts";
+import { InMemoryAuditSink } from "../src/safety/audit.ts";
 import {
 	buildRealRegistry,
 	fakeFetch,
@@ -11,14 +12,17 @@ import {
 
 const registry = buildRealRegistry();
 
-async function connect(options: { fetch?: typeof fetch } = {}) {
+async function connect(
+	options: { fetch?: typeof fetch; auditSink?: InMemoryAuditSink } = {},
+) {
 	const { server } = createWhopMcpServer({
 		registry,
 		credentialAdapter: staticCredential(),
 		principal: principalFixture(),
 		fetch: options.fetch ?? fakeFetch().fetch,
 		baseUrl: "https://api.whop.test/api/v1",
-		chatGptCompat: true,
+		searchAndFetch: true,
+		auditSink: options.auditSink,
 	});
 	const client = new Client({ name: "test-client", version: "1.0.0" });
 	const [clientTransport, serverTransport] =
@@ -36,10 +40,10 @@ function parseResult(result: unknown): Record<string, unknown> {
 	return JSON.parse(content[0].text);
 }
 
-describe("ChatGPT compat tools", () => {
+describe("search and fetch tools", () => {
 	it("lists search and fetch when enabled, and omits them by default", async () => {
-		const withCompat = await connect();
-		const listedTools = (await withCompat.listTools()).tools;
+		const withSearchAndFetch = await connect();
+		const listedTools = (await withSearchAndFetch.listTools()).tools;
 		const tools = listedTools.map((tool) => tool.name);
 		expect(tools).toContain("search");
 		expect(tools).toContain("fetch");
@@ -130,5 +134,35 @@ describe("ChatGPT compat tools", () => {
 		);
 		expect(fetched.id).toBe("mber_x1");
 		expect(requests[0].url).toContain("/members/mber_x1");
+	});
+
+	it.each([
+		["prod_x1", "/products/prod_x1"],
+		["pass_x1", "/products/pass_x1"],
+		["plan_x1", "/variants/plan_x1"],
+		["pay_x1", "/payments/pay_x1"],
+		["mem_x1", "/memberships/mem_x1"],
+		["mber_x1", "/members/mber_x1"],
+		["user_x1", "/users/user_x1"],
+		["dspt_x1", "/disputes/dspt_x1"],
+		["rf_x1", "/refunds/rf_x1"],
+		["wdrl_x1", "/payouts/wdrl_x1"],
+	])("fetches %s from %s", async (id, path) => {
+		const { fetch, requests } = fakeFetch(() => ({ body: { id } }));
+		const client = await connect({ fetch });
+		const result = await client.callTool({ name: "fetch", arguments: { id } });
+		expect(result.isError).toBeFalsy();
+		expect(new URL(requests[0].url).pathname).toBe(`/api/v1${path}`);
+	});
+
+	it("records each fetch in the audit log", async () => {
+		const auditSink = new InMemoryAuditSink();
+		const { fetch } = fakeFetch(() => ({ body: { id: "dspt_x1" } }));
+		const client = await connect({ fetch, auditSink });
+		await client.callTool({ name: "fetch", arguments: { id: "dspt_x1" } });
+		expect(auditSink.events).toMatchObject([
+			{ toolName: "disputes_get", outcome: "executed", via: "fetch" },
+		]);
+		expect(auditSink.events[0]).not.toHaveProperty("calledAs");
 	});
 });

@@ -43,7 +43,7 @@ async function connect(
 		surface: "gemini",
 		toolListing: "compact",
 		// Confirm the Gemini surface ignores caller flags even when turned on.
-		chatGptCompat: true,
+		searchAndFetch: true,
 		docs: true,
 		feedback: true,
 		promptsAndResources: true,

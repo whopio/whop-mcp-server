@@ -13,7 +13,7 @@ export interface AuditEvent {
 	outcome: "executed" | "failed";
 	errorCode?: string;
 	upstreamStatus?: number;
-	via?: "call_read_operation" | "call_write_operation";
+	via?: "call_read_operation" | "call_write_operation" | "fetch";
 	/**
 	 * Which name the client called the tool by. toolName is always the registry
 	 * name, so this is what shows who still calls a registry name on a route

@@ -41,7 +41,7 @@ export interface HostedRoute {
 	readonly serverOptions: {
 		readonly feedback: boolean;
 		readonly docs: boolean;
-		readonly chatGptCompat: boolean;
+		readonly searchAndFetch: boolean;
 		readonly promptsAndResources: boolean;
 	};
 }
@@ -55,7 +55,7 @@ const DEFAULT_ROUTE: HostedRoute = {
 	serverOptions: {
 		feedback: true,
 		docs: true,
-		chatGptCompat: true,
+		searchAndFetch: true,
 		promptsAndResources: true,
 	},
 };
@@ -72,7 +72,7 @@ export const HOSTED_ROUTES: readonly HostedRoute[] = [
 		serverOptions: {
 			feedback: true,
 			docs: true,
-			chatGptCompat: true,
+			searchAndFetch: true,
 			promptsAndResources: false,
 		},
 	},
@@ -85,7 +85,7 @@ export const HOSTED_ROUTES: readonly HostedRoute[] = [
 		serverOptions: {
 			feedback: false,
 			docs: true,
-			chatGptCompat: true,
+			searchAndFetch: true,
 			promptsAndResources: false,
 		},
 	},
@@ -98,7 +98,7 @@ export const HOSTED_ROUTES: readonly HostedRoute[] = [
 		serverOptions: {
 			feedback: false,
 			docs: true,
-			chatGptCompat: false,
+			searchAndFetch: false,
 			promptsAndResources: true,
 		},
 	},
@@ -123,7 +123,7 @@ export const HOSTED_ROUTES: readonly HostedRoute[] = [
 		serverOptions: {
 			feedback: false,
 			docs: false,
-			chatGptCompat: false,
+			searchAndFetch: false,
 			promptsAndResources: false,
 		},
 	},

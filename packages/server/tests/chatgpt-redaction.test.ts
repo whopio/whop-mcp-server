@@ -54,7 +54,7 @@ async function connect(
 		principal: options.principal ?? signedInUser,
 		fetch: options.fetch ?? fakeFetch().fetch,
 		baseUrl: "https://api.whop.test/api/v1",
-		chatGptCompat: true,
+		searchAndFetch: true,
 		docs: true,
 	});
 	const client = new Client({ name: "test-client", version: "1.0.0" });

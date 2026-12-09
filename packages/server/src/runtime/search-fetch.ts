@@ -1,15 +1,18 @@
 import type { JsonSchema, OperationDef } from "../registry/types.ts";
 import type { PrincipalContext } from "../policy/types.ts";
 import type { BuiltinTool, ToolDefinition } from "./builtin-tool.ts";
+import { idPrefix } from "../registry/ids.ts";
 import type { Dispatcher } from "./dispatcher.ts";
-import { WhopMcpError } from "./errors.ts";
+import { recordParam, WhopMcpError } from "./errors.ts";
+import type { OperationExecutor } from "./operation-tools.ts";
 
 /**
- * ChatGPT-required meta-tools. Outside developer mode (and in deep research),
- * ChatGPT only calls `search` and `fetch`, so the hosted server exposes the
- * connected account's primary resources through them. Both are read-only and
- * route through the shared dispatcher — account binding, credential handling,
- * and redaction apply exactly as for every other tool.
+ * The `search` and `fetch` tools: a keyword search across a business's primary
+ * resources, and one record by id. ChatGPT outside developer mode (and in deep
+ * research) calls only these two, and other clients follow the same
+ * convention, so routes turn them on with the `searchAndFetch` option. Both
+ * are read-only and reach the API through the dispatcher like every other
+ * tool.
  */
 
 const SEARCH_SOURCES = [
@@ -38,16 +41,9 @@ const SEARCH_TOOLS_WITHOUT_ACCOUNT = new Set([
 	"payments_list",
 ]);
 
-const FETCH_SOURCES: Record<string, string> = {
-	prod: "products_get",
-	pass: "products_get",
-	plan: "variants_get",
-	pay: "payments_get",
-	mem: "memberships_get",
-	mber: "members_get",
-	user: "users_get",
-	dspt: "disputes_get",
-};
+// Legacy product ids: the API takes pass_ as well as prod_
+// (AccessPass::TAG_PREFIXES), but the spec names only prod_.
+const PREFIX_ALIASES: Readonly<Record<string, string>> = { pass: "prod" };
 
 const QUERY_INPUT: JsonSchema = {
 	type: "string",
@@ -85,7 +81,7 @@ const SEARCH_TOOL_WITHOUT_ACCOUNT: ToolDefinition = {
 const FETCH_TOOL: ToolDefinition = {
 	name: "fetch",
 	description:
-		"Fetch the full record for one Whop resource ID returned by search (e.g. prod_…, plan_…, pay_…, mem_…, dspt_…).",
+		"Fetch the full record for one Whop resource ID, such as one returned by search (e.g. prod_…, plan_…, pay_…, mem_…, dspt_…).",
 	inputSchema: {
 		type: "object",
 		properties: {
@@ -190,29 +186,22 @@ async function runSearch(
 	return { results: results.slice(0, 50) };
 }
 
-async function runFetch(
+function fetchOperation(
 	id: string,
 	visibleOps: OperationDef[],
-	dispatcher: Dispatcher,
-	principal: PrincipalContext,
-): Promise<{ id: string; title: string; text: string; url: string } | null> {
-	const prefix = id.split("_")[0];
-	const toolName = FETCH_SOURCES[prefix];
-	if (!toolName) return null;
-	const operation = findOperation(visibleOps, toolName);
-	if (!operation) return null;
-
-	const result = await dispatcher.dispatch(operation, { id }, principal);
-	return {
-		id,
-		title: id,
-		text: JSON.stringify(result.body, null, 2),
-		url: "https://whop.com/dashboard",
-	};
+	idGets: Readonly<Record<string, string>>,
+): OperationDef | undefined {
+	const prefix = idPrefix(id);
+	if (!prefix) return undefined;
+	const key = Object.hasOwn(PREFIX_ALIASES, prefix)
+		? PREFIX_ALIASES[prefix]
+		: prefix;
+	if (!Object.hasOwn(idGets, key)) return undefined;
+	return findOperation(visibleOps, idGets[key]);
 }
 
 /** How a route lists search or fetch in place of the defaults. */
-export type CompatToolCopy = Pick<
+export type SearchFetchToolCopy = Pick<
 	ToolDefinition,
 	"name" | "description" | "annotations"
 >;
@@ -220,7 +209,7 @@ export type CompatToolCopy = Pick<
 export interface SearchToolOptions {
 	/** Whether the tool takes an account_id to search inside one business. */
 	takesAccount?: boolean;
-	copy?: CompatToolCopy;
+	copy?: SearchFetchToolCopy;
 }
 
 export function searchTool(
@@ -251,33 +240,51 @@ export function searchTool(
 
 export function fetchTool(
 	visibleOps: OperationDef[],
-	dispatcher: Dispatcher,
-	principal: PrincipalContext,
-	copy?: CompatToolCopy,
+	idGets: Readonly<Record<string, string>>,
+	execute: OperationExecutor,
+	copy?: SearchFetchToolCopy,
 ): BuiltinTool {
 	return {
 		definition: { ...FETCH_TOOL, ...copy },
 		call: async (args) => {
 			const id = typeof args.id === "string" ? args.id : "";
-			const fetched = await runFetch(id, visibleOps, dispatcher, principal);
-			if (!fetched) {
+			const operation = fetchOperation(id, visibleOps, idGets);
+			if (!operation) {
 				throw new WhopMcpError(
 					"invalid_input",
 					`No fetchable resource for id "${id}". Use an id returned by search.`,
 				);
 			}
-			return JSON.stringify(fetched, null, 2);
+			const body = await execute(
+				operation,
+				{ [recordParam(operation)]: id },
+				undefined,
+				{ via: "fetch" },
+				{ verbose: true },
+			);
+			return JSON.stringify(
+				{
+					id,
+					title: id,
+					text: JSON.stringify(body, null, 2),
+					url: "https://whop.com/dashboard",
+				},
+				null,
+				2,
+			);
 		},
 	};
 }
 
-export function chatGptTools(
+export function searchFetchTools(
 	visibleOps: OperationDef[],
+	idGets: Readonly<Record<string, string>>,
 	dispatcher: Dispatcher,
+	execute: OperationExecutor,
 	principal: PrincipalContext,
 ): BuiltinTool[] {
 	return [
 		searchTool(visibleOps, dispatcher, principal),
-		fetchTool(visibleOps, dispatcher, principal),
+		fetchTool(visibleOps, idGets, execute),
 	];
 }

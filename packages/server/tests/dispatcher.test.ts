@@ -813,6 +813,25 @@ describe("dispatcher", () => {
 		}
 	});
 
+	it("maps id prefixes to the GET that loads one record from that id alone", () => {
+		const { idGets, idLists } = registry;
+		expect(idGets.dspt).toBe("disputes_get");
+		expect(idGets.mber).toBe("members_get");
+		expect(idGets.plan).toBe("variants_get");
+		expect(idGets.wdrl).toBe("payouts_get");
+		// GET /events/{id} does not exist.
+		expect(idLists.evnt).toBe("events_list");
+		expect(idGets.evnt).toBeUndefined();
+		// Loading a bounty submission also needs its bounty_id.
+		expect(idLists.btys).toBe("bounties_submissions");
+		expect(idGets.btys).toBeUndefined();
+		for (const toolName of Object.values(idGets)) {
+			const operation = findOperation(registry, toolName);
+			expect(operation.method).toBe("get");
+			expect(operation.inputSchema.required).toHaveLength(1);
+		}
+	});
+
 	it("only names list tools that this connection can call", () => {
 		const notFound = new WhopMcpError("not_found", "Product not found", {
 			status: 404,

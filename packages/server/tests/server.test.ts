@@ -68,14 +68,14 @@ async function connect(
 		includeIntent?: boolean;
 		surface?: SurfaceName;
 		toolListing?: ToolListing;
-		chatGptCompat?: boolean;
+		searchAndFetch?: boolean;
 	} = {},
 ) {
 	const { server } = createWhopMcpServer({
 		registry,
 		surface: options.surface,
 		toolListing: options.toolListing,
-		chatGptCompat: options.chatGptCompat,
+		searchAndFetch: options.searchAndFetch,
 		credentialAdapter: staticCredential(),
 		principal: options.principal ?? principalFixture(),
 		fetch: options.fetch ?? fakeFetch().fetch,

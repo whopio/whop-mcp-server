@@ -27,6 +27,7 @@ import {
 	RESPONSE_SHAPE_PROPERTIES,
 	renderBlocks,
 	shapeResponse,
+	type ShapeOptions,
 	takeShapeOptions,
 } from "./response-shape.ts";
 import { WhopMcpError, withNotFoundHint } from "./errors.ts";
@@ -123,7 +124,7 @@ export interface CreateWhopMcpServerOptions {
 	 * deployments enable this; outside developer mode ChatGPT calls only
 	 * these two tools.
 	 */
-	chatGptCompat?: boolean;
+	searchAndFetch?: boolean;
 	/**
 	 * Serve the guide prompts and resources (runtime/prompts.ts and
 	 * runtime/resources.ts), built from the flows in runtime/flows.ts. A prompt
@@ -396,6 +397,7 @@ export function createWhopMcpServer(
 	};
 	const builtins = surface.builtins({
 		operations,
+		idGets: registry.idGets,
 		principal,
 		dispatcher,
 		executeOperation,
@@ -408,7 +410,7 @@ export function createWhopMcpServer(
 				: withAccountRequirement(operation, principal),
 		naming,
 		compact,
-		chatGptCompat: Boolean(options.chatGptCompat),
+		searchAndFetch: Boolean(options.searchAndFetch),
 		feedback: Boolean(options.feedback),
 		docs: options.docs
 			? { fetch: options.fetch, timeoutMs: options.timeoutMs }
@@ -551,9 +553,16 @@ export function createWhopMcpServer(
 		rawArgs: Record<string, unknown>,
 		mcpRequestContext: McpRequestContext | undefined,
 		call: OperationCall,
+		shape?: ShapeOptions,
 	): Promise<unknown> {
 		try {
-			return await callOperation(operation, rawArgs, mcpRequestContext, call);
+			return await callOperation(
+				operation,
+				rawArgs,
+				mcpRequestContext,
+				call,
+				shape,
+			);
 		} catch (error) {
 			const failure =
 				error instanceof WhopMcpError
@@ -589,6 +598,7 @@ export function createWhopMcpServer(
 		rawArgs: Record<string, unknown>,
 		intentContext: McpRequestContext | undefined,
 		call: OperationCall,
+		shape?: ShapeOptions,
 	): Promise<unknown> {
 		const suppliedKey = rawArgs[IDEMPOTENCY_KEY_FIELD];
 		const idempotencyKey =
@@ -604,7 +614,7 @@ export function createWhopMcpServer(
 		}
 
 		const shapeOptions = surface.offersResponseShape
-			? takeShapeOptions(operation, args)
+			? (shape ?? takeShapeOptions(operation, args))
 			: undefined;
 		surface.validateCall?.(operation, args);
 		await options.beforeCall?.(operation, args, principal);

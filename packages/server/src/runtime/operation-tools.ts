@@ -1,5 +1,9 @@
 import type { JsonSchema, OperationDef } from "../registry/types.ts";
-import { RESPONSE_SHAPE_DESCRIPTION, renderResult } from "./response-shape.ts";
+import {
+	RESPONSE_SHAPE_DESCRIPTION,
+	renderResult,
+	type ShapeOptions,
+} from "./response-shape.ts";
 import type { CalledAs } from "../safety/audit.ts";
 import {
 	type BuiltinTool,
@@ -21,8 +25,9 @@ export type OperationCallVia =
 
 /** How the client reached an operation, as its audit event records it. */
 export interface OperationCall {
-	calledAs: CalledAs;
-	via?: OperationCallVia;
+	/** Absent when the client named no tool for the operation, as with fetch. */
+	calledAs?: CalledAs;
+	via?: OperationCallVia | "fetch";
 }
 
 export type OperationExecutor = (
@@ -30,6 +35,7 @@ export type OperationExecutor = (
 	args: Record<string, unknown>,
 	mcpRequestContext: McpRequestContext | undefined,
 	call: OperationCall,
+	shape?: ShapeOptions,
 ) => Promise<unknown>;
 
 const DEFAULT_SEARCH_LIMIT = 10;

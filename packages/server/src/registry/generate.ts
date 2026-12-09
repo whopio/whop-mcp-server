@@ -15,7 +15,7 @@ import type {
 } from "./types.ts";
 import { idPrefix, isIdField } from "./ids.ts";
 
-export const GENERATOR_VERSION = "2.5.0";
+export const GENERATOR_VERSION = "2.6.0";
 
 const HTTP_METHODS: HttpMethod[] = ["get", "post", "put", "patch", "delete"];
 
@@ -982,6 +982,7 @@ export function buildRegistry(
 		a.operation < b.operation ? -1 : a.operation > b.operation ? 1 : 0,
 	);
 
+	const idLists = buildIdLists(operations);
 	return {
 		meta: {
 			generatorVersion: GENERATOR_VERSION,
@@ -996,7 +997,8 @@ export function buildRegistry(
 		},
 		operations,
 		exclusions,
-		idLists: buildIdLists(operations),
+		idLists,
+		idGets: buildIdGets(operations, idLists),
 	};
 }
 
@@ -1117,6 +1119,40 @@ function buildIdLists(
 		[...index]
 			.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 			.map(([prefix, list]) => [prefix, list.toolName]),
+	);
+}
+
+/**
+ * Maps an id prefix to the GET that loads one record from that id alone
+ * (dspt -> disputes_get): the by-id GET beside the list idLists names. A
+ * prefix whose GET also needs a parent id, or that has no by-id GET, is left
+ * out.
+ */
+function buildIdGets(
+	operations: readonly OperationDef[],
+	idLists: Readonly<Record<string, string>>,
+): Record<string, string> {
+	const byTool = new Map(operations.map((op) => [op.toolName, op]));
+	return Object.fromEntries(
+		Object.entries(idLists).flatMap(([prefix, listTool]) => {
+			const list = byTool.get(listTool);
+			const get =
+				list &&
+				operations.find((op) => {
+					const param = /^\/\{([^/{}]+)\}$/.exec(
+						op.path.slice(list.path.length),
+					)?.[1];
+					const required = op.inputSchema.required ?? [];
+					return (
+						op.method === "get" &&
+						op.path.startsWith(list.path) &&
+						param !== undefined &&
+						required.length === 1 &&
+						required[0] === param
+					);
+				});
+			return get ? [[prefix, get.toolName]] : [];
+		}),
 	);
 }
 

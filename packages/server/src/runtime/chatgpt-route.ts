@@ -17,10 +17,11 @@ import {
 	type ToolDefinition,
 	validateToolArgs,
 } from "./builtin-tool.ts";
-import { fetchTool, searchTool } from "./chatgpt-compat.ts";
+import { fetchTool, searchTool } from "./search-fetch.ts";
 import type { Dispatcher } from "./dispatcher.ts";
 import { type DocsOptions, docsSearchTool } from "./docs.ts";
 import { WhopMcpError } from "./errors.ts";
+import type { OperationExecutor } from "./operation-tools.ts";
 import {
 	restrictedFieldsIn,
 	withoutRestrictedProperties,
@@ -70,7 +71,7 @@ export const CHATGPT_BUILTINS = {
 	},
 } as const;
 
-const COMPAT_ANNOTATIONS: ToolDefinition["annotations"] = {
+const SEARCH_FETCH_ANNOTATIONS: ToolDefinition["annotations"] = {
 	readOnlyHint: true,
 	destructiveHint: false,
 	openWorldHint: true,
@@ -281,31 +282,35 @@ function connectionStatusTool(
 
 export interface ChatgptBuiltinsOptions {
 	operations: OperationDef[];
+	idGets: Readonly<Record<string, string>>;
 	dispatcher: Dispatcher;
+	executeOperation: OperationExecutor;
 	principal: PrincipalContext;
-	chatGptCompat?: boolean;
+	searchAndFetch?: boolean;
 	docs?: DocsOptions;
 }
 
 export function chatgptBuiltins({
 	operations,
+	idGets,
 	dispatcher,
+	executeOperation,
 	principal,
-	chatGptCompat,
+	searchAndFetch,
 	docs,
 }: ChatgptBuiltinsOptions): BuiltinTool[] {
-	const compat = chatGptCompat
+	const searchFetch = searchAndFetch
 		? [
 				searchTool(operations, dispatcher, principal, {
 					takesAccount: false,
 					copy: {
 						...CHATGPT_BUILTINS.search,
-						annotations: { ...COMPAT_ANNOTATIONS, title: "Search" },
+						annotations: { ...SEARCH_FETCH_ANNOTATIONS, title: "Search" },
 					},
 				}),
-				fetchTool(operations, dispatcher, principal, {
+				fetchTool(operations, idGets, executeOperation, {
 					...CHATGPT_BUILTINS.fetch,
-					annotations: { ...COMPAT_ANNOTATIONS, title: "Fetch" },
+					annotations: { ...SEARCH_FETCH_ANNOTATIONS, title: "Fetch" },
 				}),
 			]
 		: [];
@@ -322,7 +327,7 @@ export function chatgptBuiltins({
 			]
 		: [];
 	const builtins: BuiltinTool[] = [
-		...compat,
+		...searchFetch,
 		connectionStatusTool(
 			principal,
 			operations,

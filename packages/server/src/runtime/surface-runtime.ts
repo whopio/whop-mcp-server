@@ -5,7 +5,7 @@ import type { SurfaceName } from "../policy/surfaces.ts";
 import type { PrincipalContext } from "../policy/types.ts";
 import type { JsonSchema, OperationDef } from "../registry/types.ts";
 import type { BuiltinTool } from "./builtin-tool.ts";
-import { chatGptTools } from "./chatgpt-compat.ts";
+import { searchFetchTools } from "./search-fetch.ts";
 import {
 	CHATGPT_BUILTINS,
 	CHATGPT_INSTRUCTIONS,
@@ -28,13 +28,14 @@ import type { ToolNaming } from "./tool-names.ts";
 
 export interface SurfaceBuiltinsContext {
 	operations: OperationDef[];
+	idGets: Readonly<Record<string, string>>;
 	principal: PrincipalContext;
 	dispatcher: Dispatcher;
 	executeOperation: OperationExecutor;
 	inputSchemaFor: (operation: OperationDef) => JsonSchema;
 	naming: ToolNaming;
 	compact: boolean;
-	chatGptCompat: boolean;
+	searchAndFetch: boolean;
 	feedback: boolean;
 	docs?: DocsOptions;
 	clientName?: string;
@@ -130,8 +131,14 @@ function standardBuiltins(
 	readOnlyOperationTools: boolean,
 ): BuiltinTool[] {
 	return [
-		...(ctx.chatGptCompat
-			? chatGptTools(ctx.operations, ctx.dispatcher, ctx.principal)
+		...(ctx.searchAndFetch
+			? searchFetchTools(
+					ctx.operations,
+					ctx.idGets,
+					ctx.dispatcher,
+					ctx.executeOperation,
+					ctx.principal,
+				)
 			: []),
 		...(ctx.feedback
 			? feedbackTools(
@@ -197,9 +204,11 @@ const CHATGPT_SURFACE: SurfaceRuntime = {
 	builtins: (ctx) =>
 		chatgptBuiltins({
 			operations: ctx.operations,
+			idGets: ctx.idGets,
 			dispatcher: ctx.dispatcher,
+			executeOperation: ctx.executeOperation,
 			principal: ctx.principal,
-			chatGptCompat: ctx.chatGptCompat,
+			searchAndFetch: ctx.searchAndFetch,
 			docs: ctx.docs,
 		}),
 	instructions: (ctx) =>

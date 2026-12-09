@@ -288,7 +288,7 @@ function collectionList(
 }
 
 /** The path parameter that names the record, e.g. override_id. */
-function recordParam(operation: OperationDef): string {
+export function recordParam(operation: OperationDef): string {
 	const start = operation.path.lastIndexOf("/{") + 2;
 	return operation.path.slice(start, operation.path.indexOf("}", start));
 }

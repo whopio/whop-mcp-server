@@ -103,7 +103,7 @@ async function connect(
 		principal: options.principal ?? signedInUser,
 		fetch: options.fetch ?? fakeFetch().fetch,
 		baseUrl: "https://api.whop.test/api/v1",
-		chatGptCompat: true,
+		searchAndFetch: true,
 		docs: true,
 		feedback: true,
 		toolListing: options.toolListing,

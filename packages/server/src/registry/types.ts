@@ -150,4 +150,6 @@ export interface RegistryManifest {
 	exclusions: ExclusionDef[];
 	/** Id prefix (prod, mem) -> toolName of the list operation that returns ids of that kind. */
 	idLists: Record<string, string>;
+	/** Id prefix (dspt, mem) -> toolName of the GET that loads one record from that id alone. */
+	idGets: Record<string, string>;
 }
