@@ -20455,7 +20455,7 @@
             ]
           },
           "pixel": {
-            "description": "Tracking page views on the domain with the Whop pixel. `null` when not tracked or not visible to you.",
+            "description": "Tracking page views on the domain with the Whop pixel, and its latest audit. `null` when neither is on the domain or not visible to you.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/DomainPixel"
@@ -20915,7 +20915,7 @@
             ]
           },
           "pixel": {
-            "description": "Tracking page views on the domain with the Whop pixel. `null` when not tracked or not visible to you.",
+            "description": "Tracking page views on the domain with the Whop pixel, and its latest audit. `null` when neither is on the domain or not visible to you.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/DomainPixel"
@@ -21087,19 +21087,215 @@
       },
       "DomainPixel": {
         "properties": {
+          "audit": {
+            "description": "The latest audit of what the domain's site reports to the Whop pixel about visits and sales, with what to fix. Checking the domain starts a new one. `null` when the site has no audit, or in a list of domains.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DomainPixelAudit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "state": {
-            "description": "`ready` while the Whop pixel recorded a page view on the domain in the last 7 days. `pending` until a pixel you asked for records its first one, and `action_required` once it goes 7 days without one; its issue says what to do.",
+            "description": "`ready` while the Whop pixel recorded a page view on the domain in the last 7 days. `pending` until a pixel you asked for records its first one, and `action_required` once it goes 7 days without one. Its issue says what to do. `null` when the domain keeps an audit but isn't tracked with the pixel.",
             "enum": [
               "pending",
               "ready",
-              "action_required"
+              "action_required",
+              null
             ],
             "example": "pending",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "audit"
+        ],
+        "type": "object"
+      },
+      "DomainPixelAudit": {
+        "properties": {
+          "checked_at": {
+            "description": "When the latest audit finished, as an ISO 8601 timestamp.",
+            "type": "string"
+          },
+          "fix_prompt": {
+            "description": "Step-by-step instructions for the AI assistant or developer that edits the site, with the code to add. `null` when there is nothing to fix.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/DomainPixelAuditFix",
+              "description": "The problems the account has to fix on the site, each with its fix. Empty when the audit found none."
+            },
+            "type": "array"
+          },
+          "headline": {
+            "description": "What the latest audit found, in one plain sentence for the account's owner, with the account's own numbers.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_check_at": {
+            "description": "When checking the domain can start a new audit, as an ISO 8601 timestamp. A site is audited at most once an hour. `null` when the next check can start one now.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pages_checked": {
+            "items": {
+              "description": "The pages the audit loaded in a browser, as URLs without their query strings.",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "recordings": {
+            "items": {
+              "$ref": "#/components/schemas/DomainPixelAuditRecording",
+              "description": "Recordings of the audit's browsers going through the site. Empty when the audit has none."
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Whether an audit is running now. `running`: a new audit is checking the site, and its result replaces this one when it finishes. `idle`: no audit is running.",
+            "enum": [
+              "running",
+              "idle"
+            ],
+            "example": "running",
+            "type": "string"
+          },
+          "verdict": {
+            "description": "The result of the latest audit. `healthy`: tracking works on the pages checked. `issues_found`: the audit proved problems the account has to fix. `needs_review`: the audit found likely problems it could not prove.",
+            "enum": [
+              "healthy",
+              "issues_found",
+              "needs_review"
+            ],
+            "example": "healthy",
+            "type": "string"
+          },
+          "whop_website_id": {
+            "description": "The ID of the account's Whop website, prefixed `app_`, when the audit checked a page it serves. `null` when the checked pages are hosted elsewhere.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "verdict",
+          "checked_at",
+          "next_check_at",
+          "headline",
+          "pages_checked",
+          "fixes",
+          "fix_prompt",
+          "whop_website_id",
+          "recordings"
+        ],
+        "type": "object"
+      },
+      "DomainPixelAuditFix": {
+        "properties": {
+          "campaign_ids": {
+            "items": {
+              "description": "The campaigns to change in the ads dashboard, prefixed `adcamp_`. Empty when the fix is on the site.",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "last_spend_date": {
+            "description": "The last day those campaigns spent, as an ISO 8601 date. `null` when they spent nothing in the last 30 days.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recording_id": {
+            "description": "The recording that shows the problem, from `recordings`. `null` when no recording shows it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recording_seconds": {
+            "description": "How many seconds into that recording the problem shows.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "selector": {
+            "description": "A CSS selector for the element at fault on the recorded page, when there is one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sentence": {
+            "description": "What goes wrong and how big it is, in one plain sentence with the account's own numbers.",
+            "type": "string"
+          },
+          "spend": {
+            "description": "What the campaigns this problem costs spent in the last 30 days. `null` when it costs no campaign.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "description": "The problem in a few plain words.",
             "type": "string"
           }
         },
         "required": [
-          "state"
+          "title",
+          "sentence",
+          "spend",
+          "last_spend_date",
+          "recording_id",
+          "recording_seconds",
+          "selector",
+          "campaign_ids"
+        ],
+        "type": "object"
+      },
+      "DomainPixelAuditRecording": {
+        "properties": {
+          "duration_seconds": {
+            "description": "How long the recording runs, in seconds.",
+            "type": "number"
+          },
+          "id": {
+            "description": "The ID fixes use to point at this recording.",
+            "type": "string"
+          },
+          "url": {
+            "description": "A link to the recording's browser events as JSON, valid for an hour.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "duration_seconds",
+          "url"
         ],
         "type": "object"
       },
@@ -108227,6 +108423,18 @@
               ],
               "type": "string"
             }
+          },
+          {
+            "description": "Only domains with a finished audit of this kind, such as `pixel`.",
+            "in": "query",
+            "name": "audit_type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pixel"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -108945,7 +109153,7 @@
         }
       ],
       "post": {
-        "description": "Checks the domain's DNS, payment, and provider state again now instead of at its next scheduled check. Returns the domain as saved; retrieve it again to see the result.",
+        "description": "Checks the domain's DNS, payment, and provider state again now instead of at its next scheduled check. When the domain has a pixel audit, it also starts a new audit of its site. A site is audited at most once an hour, as `pixel.audit.next_check_at` shows. Returns the domain as saved. Retrieve it again to see the result. With `domain:read` instead of `domain:manage`, it only starts the pixel audit.",
         "operationId": "checkDomain",
         "parameters": [
           {
