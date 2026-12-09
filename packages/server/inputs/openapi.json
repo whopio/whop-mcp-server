@@ -26010,7 +26010,6 @@
               "housecall_pro",
               "servicetitan",
               "csv_customers",
-              "stripe",
               "shopify",
               "woocommerce",
               "gumroad",
@@ -26026,7 +26025,7 @@
               "hotmart",
               "stripe_links"
             ],
-            "example": "shopify",
+            "example": "jobber",
             "type": "string"
           },
           "started_at": {
@@ -26038,16 +26037,15 @@
             ]
           },
           "status": {
-            "description": "`previewing` reads the source. `ready` has a preview and waits for you to start it. `running` writes the data. `awaiting_transfer` is a Stripe import that wrote everything it could and waits for Stripe to send the saved cards, which subscriptions and payment methods need. `completed` and `failed` are final.",
+            "description": "`previewing` reads the source. `ready` has a preview and waits for you to start it. `running` writes the data. `completed` and `failed` are final.",
             "enum": [
               "previewing",
               "ready",
               "running",
-              "awaiting_transfer",
               "completed",
               "failed"
             ],
-            "example": "running",
+            "example": "previewing",
             "type": "string"
           },
           "types": {
@@ -26058,8 +26056,7 @@
                 "products",
                 "quotes",
                 "invoices",
-                "subscriptions",
-                "payment_methods"
+                "subscriptions"
               ],
               "example": "customers",
               "type": "string"
@@ -26072,7 +26069,7 @@
             "type": "string"
           },
           "url": {
-            "description": "The store or creator page address. Null for file and Stripe sources.",
+            "description": "The store or creator page address. Null for file sources.",
             "example": "https://shop.example.com",
             "type": [
               "string",
@@ -26128,10 +26125,9 @@
               "products",
               "quotes",
               "invoices",
-              "subscriptions",
-              "payment_methods"
+              "subscriptions"
             ],
-            "example": "products",
+            "example": "customers",
             "type": "string"
           },
           "updated": {
@@ -26169,10 +26165,9 @@
               "products",
               "quotes",
               "invoices",
-              "subscriptions",
-              "payment_methods"
+              "subscriptions"
             ],
-            "example": "products",
+            "example": "customers",
             "type": "string"
           }
         },
@@ -26197,8 +26192,7 @@
               "products",
               "quotes",
               "invoices",
-              "subscriptions",
-              "payment_methods"
+              "subscriptions"
             ],
             "example": "customers",
             "type": "string"
@@ -127528,7 +127522,7 @@
                           "type": "string"
                         },
                         "has_next_page": {
-                          "example": true,
+                          "example": false,
                           "type": "boolean"
                         },
                         "has_previous_page": {
@@ -127623,13 +127617,12 @@
                     "type": "boolean"
                   },
                   "source": {
-                    "description": "Where to import from. File sources (`jobber`, `housecall_pro`, `servicetitan`, `csv_customers`) take `file_ids`, store sources like `shopify` take `url`, and `stripe` takes neither.",
+                    "description": "Where to import from. File sources (`jobber`, `housecall_pro`, `servicetitan`, `csv_customers`) take `file_ids`, and store sources like `shopify` take `url`.",
                     "enum": [
                       "jobber",
                       "housecall_pro",
                       "servicetitan",
                       "csv_customers",
-                      "stripe",
                       "shopify",
                       "woocommerce",
                       "gumroad",
@@ -127656,8 +127649,7 @@
                         "products",
                         "quotes",
                         "invoices",
-                        "subscriptions",
-                        "payment_methods"
+                        "subscriptions"
                       ],
                       "example": "products",
                       "type": "string"
@@ -127665,7 +127657,7 @@
                     "type": "array"
                   },
                   "url": {
-                    "description": "The store or creator page address. Required for store sources (every source except the file sources and `stripe`).",
+                    "description": "The store or creator page address. Required for store sources (every source except the file sources).",
                     "example": "https://shop.example.com",
                     "type": "string"
                   }
@@ -127826,8 +127818,7 @@
                         "products",
                         "quotes",
                         "invoices",
-                        "subscriptions",
-                        "payment_methods"
+                        "subscriptions"
                       ],
                       "example": "customers",
                       "type": "string"
@@ -173808,7 +173799,7 @@
     },
     "/stats/{metric}/reports": {
       "get": {
-        "description": "Builds a report of the metric in the path and any `additional_metrics`, with one value for each metric over the period. With `breakdown_by`, each period has one row for each value of the property, ranked by `order`. To get a value for each interval, use `GET /stats/{metric}/time_series`.",
+        "description": "Builds a report of the metric in the path and any `additional_metrics`, with one value for each metric over the period. With `breakdown_by`, each period has one row for each value of the property, ranked by `order`. Filtering by one cohort, as `{anchor}_{interval}={start date}`, and breaking down by `account` lists that cohort's members. To get a value for each interval, use `GET /stats/{metric}/time_series`.",
         "operationId": "buildReport",
         "parameters": [
           {
@@ -189416,7 +189407,7 @@
       "x-whop-summary": "Deprecated compatibility endpoints for external accounts."
     },
     {
-      "description": "An Import copies data from another tool into an account. Sources are export files, a customer CSV, a store or creator page, or a connected Stripe account. Creating an import reads the source and returns a preview. Starting it writes the data. Imports never email or charge customers.\n\nUse the Imports API to create an import, poll it until the preview is ready, start it, and poll it again until it completes. List an account's imports to show its history. Import IDs are prefixed `imp_`.\n",
+      "description": "An Import copies data from another tool into an account. Sources are export files, a customer CSV, or a store or creator page. Creating an import reads the source and returns a preview. Starting it writes the data. Imports never email or charge customers.\n\nUse the Imports API to create an import, poll it until the preview is ready, start it, and poll it again until it completes. List an account's imports to show its history. Import IDs are prefixed `imp_`.\n",
       "name": "Imports",
       "x-whop-summary": "Bring an account's customers, products, quotes and invoices over from another tool."
     },
