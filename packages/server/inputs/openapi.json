@@ -36098,6 +36098,10 @@
             "example": "Frost Bank",
             "type": "string"
           },
+          "beneficiary_address": {
+            "description": "The account holder's address, which the buyer's bank may ask for alongside `beneficiary_name`.",
+            "type": "string"
+          },
           "beneficiary_document": {
             "description": "The account holder's tax or identity document number, where the local system needs it to send.",
             "example": "74-2210318",
