@@ -77153,6 +77153,7 @@
         "tags": [
           "Ai chats"
         ],
+        "x-whop-docs": "hidden",
         "x-whop-surface": "native"
       },
       "parameters": [
