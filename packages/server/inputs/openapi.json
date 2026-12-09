@@ -11113,6 +11113,8 @@
               "resolution_center_case.decided",
               "course_lesson_interaction.completed",
               "events.created",
+              "shipment.created",
+              "shipment.updated",
               null
             ],
             "example": "payment.succeeded",
@@ -11267,6 +11269,8 @@
               "resolution_center_case.decided",
               "course_lesson_interaction.completed",
               "events.created",
+              "shipment.created",
+              "shipment.updated",
               null
             ],
             "example": "payment.succeeded",
@@ -85637,7 +85641,9 @@
                 "resolution_center_case.created",
                 "resolution_center_case.decided",
                 "course_lesson_interaction.completed",
-                "events.created"
+                "events.created",
+                "shipment.created",
+                "shipment.updated"
               ],
               "type": "string"
             }
@@ -85833,6 +85839,8 @@
                       "resolution_center_case.decided",
                       "course_lesson_interaction.completed",
                       "events.created",
+                      "shipment.created",
+                      "shipment.updated",
                       null
                     ],
                     "example": "membership.activated",
@@ -86072,6 +86080,8 @@
                       "resolution_center_case.decided",
                       "course_lesson_interaction.completed",
                       "events.created",
+                      "shipment.created",
+                      "shipment.updated",
                       null
                     ],
                     "example": "payment.succeeded",
