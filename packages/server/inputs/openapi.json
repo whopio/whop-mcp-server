@@ -22643,7 +22643,6 @@
           },
           "target_stats": {
             "description": "The measures the experiment sets out to move, as the stats API reads them. `null` when there are none.",
-            "example": null,
             "items": {
               "$ref": "#/components/schemas/ExperimentStat"
             },
@@ -23023,11 +23022,13 @@
           },
           "estimate": {
             "description": "The value the measure is expected to reach, in its own unit. `null` when there is no estimate.",
+            "example": null,
             "nullable": true,
             "type": "number"
           },
           "metric": {
             "description": "The stats metric, the key of `GET /stats/time_series/{metric}`.",
+            "example": "funnel",
             "type": "string"
           },
           "params": {
@@ -23035,6 +23036,15 @@
               "type": "string"
             },
             "description": "The parameters of that metric beyond the account, as the stats API takes them.",
+            "example": {
+              "breakdown_by": "variant",
+              "compare_to": "control",
+              "confidence_level": "0.95",
+              "conversion_window": "24h",
+              "mature_only": "true",
+              "steps[1][event]": "experiment.exposure",
+              "steps[2][event]": "payment.completed"
+            },
             "type": "object"
           }
         },
@@ -115661,7 +115671,7 @@
                     "type": "string"
                   },
                   "kind": {
-                    "description": "`experiment` assigns its subjects to arms and takes `variants`. `beforeafter` compares a change with the period before it: it assigns nobody and needs `target_stats`. Defaults to `experiment`.",
+                    "description": "`experiment` assigns its subjects to arms and takes `variants`. `beforeafter` compares a change with the period before it: it assigns nobody and reads `target_stats`, or its `related_resource`'s primary stats when left out. Defaults to `experiment`.",
                     "enum": [
                       "experiment",
                       "beforeafter"
