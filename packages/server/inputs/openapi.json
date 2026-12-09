@@ -22880,7 +22880,8 @@
               "product",
               "plan",
               "account",
-              "checkout_configuration"
+              "checkout_configuration",
+              "automation"
             ],
             "example": "app",
             "type": "string"
