@@ -35,7 +35,7 @@
 	"POST /app_builds": "Registers a new build file for an app, using a file that has already been uploaded. Use this when a developer wants to add a new build to their app.",
 	"GET /app_builds/{id}": "Gets the details of one app build. Use this when someone asks about a specific build of an app.",
 	"GET /app_builds": "Lists an app's builds, newest first, with optional filters for platform, status and creation date. Use this when someone asks which builds an app has.",
-	"POST /app_builds/{id}/promote": "Promotes a draft or approved app build to production, so it becomes the version served to users. Use this when a developer wants to release a build. Draft builds go through review first.",
+	"POST /app_builds/{id}/promote": "Promotes a draft or approved app build to production, so it becomes the version served to users. Use this when a developer wants to release a build. A 202 response means it is not released yet: get the build again. It is released when is_production is true and failed when its status is rejected.",
 	"GET /app_installations/{id}": "Gets one app installation with the metadata the app stores on it. Use this when someone asks about a specific install of an app.",
 	"GET /app_installations": "Lists app installations, newest first. Use this when someone asks which businesses installed an app or which apps are installed on a business. Uninstalled and deleted apps are left out.",
 	"GET /apps/categories": "Lists the App Store's categories. Use this when someone needs a category ID to set on an app or a category to filter apps by.",
