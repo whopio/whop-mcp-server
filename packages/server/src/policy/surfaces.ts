@@ -12,8 +12,9 @@ import { GEMINI_TOOLS } from "./gemini.ts";
  *
  *   full              every operation the profile and scopes allow
  *   claude_directory  the Anthropic plugin directory listing: no AI media
- *                     generation and no tool that moves money out of the
- *                     account. Selling, refunds, and disputes stay.
+ *                     generation or AI agent chats, and no tool that moves
+ *                     money out of the account. Selling, refunds, and
+ *                     disputes stay.
  *   chatgpt           the OpenAI plugin directory listing: only the operations
  *                     in chatgpt-tools.json (each under its verbName with the
  *                     description given there). No one-off customer charges,
@@ -52,11 +53,13 @@ export function operationKey(operation: {
  * Operations removed from the Claude directory surface, keyed "METHOD /path".
  * Reads stay (listing past payouts is fine); every write that generates media
  * with an AI model, sends funds to someone else, funds an escrow, charges the
- * account's own stored payment method, or trades is removed.
+ * account's own stored payment method, or trades is removed, and so are chats
+ * with Whop's AI agent.
  */
 export const CLAUDE_DIRECTORY_EXCLUSIONS: ReadonlySet<string> = new Set([
-	// AI image, video, and audio generation
+	// AI image, video, and audio generation, and chats with Whop's AI agent
 	"POST /media/generate", // AI media generation
+	"POST /ai_chats", // starts a chat with Whop's AI agent
 	// Transfers, payouts, and payout destinations
 	"POST /transfers", // sends funds to another account
 	"POST /claim_links/{id}/claim", // moves funds out of a transfer link

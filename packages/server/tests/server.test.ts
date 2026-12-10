@@ -762,6 +762,7 @@ describe("claude_directory surface", () => {
 			"bounties_create",
 			"deposits_create",
 			"trades_create",
+			"ai-chats_create",
 		]) {
 			expect(names).not.toContain(hidden);
 		}

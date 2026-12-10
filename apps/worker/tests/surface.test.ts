@@ -142,12 +142,14 @@ describe("per-route tool surfaces", () => {
 		expect(transfers.isError).toBeFalsy();
 	});
 
-	it("drops media generation and money-out tools on /claude/mcp", async () => {
+	it("drops media generation, AI chats and money-out tools on /claude/mcp", async () => {
 		const names = await listToolNames("claude_directory", "/claude/mcp");
 		expect(names).toContain("payments_refund");
 		expect(names).toContain("connection_status");
 		for (const name of [
 			"media_generate",
+			"ai-chats_create",
+			"create_ai_chat",
 			"transfers_create",
 			"payouts_create",
 		]) {
