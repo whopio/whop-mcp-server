@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-09",
+          "example": "2026-12-09-1",
           "type": "string"
         }
       },
@@ -9001,9 +9001,10 @@
               "2026-12-08-3",
               "2026-12-08-4",
               "2026-12-08-5",
-              "2026-12-09"
+              "2026-12-09",
+              "2026-12-09-1"
             ],
-            "example": "2026-12-09",
+            "example": "2026-12-09-1",
             "type": "string"
           },
           "created_at": {
@@ -22180,6 +22181,894 @@
           "any"
         ],
         "type": "string"
+      },
+      "EventInput": {
+        "additionalProperties": false,
+        "description": "One event: an actor did something, and the event says what it means.",
+        "properties": {
+          "account_id": {
+            "description": "The account the event belongs to, prefixed `biz_`.",
+            "example": "biz_xxxxxxxxxxxxxx",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^biz_",
+            "type": "string"
+          },
+          "actor": {
+            "additionalProperties": false,
+            "description": "The person who did the act, and what you know about them.",
+            "properties": {
+              "anonymous_id": {
+                "description": "The client's ID for the person, such as the visitor ID of the Whop Pixel. Set it before sign-in and keep it after sign-in.",
+                "example": "wuid_k3j9x2m1p8q4r7s0t5u6",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "email": {
+                "description": "The person's email address, as given. Send it also when it is only probable. Never send the email address of another person.",
+                "example": "marcus@shinetime.example",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "first_name": {
+                "description": "The person's first name.",
+                "example": "Dana",
+                "maxLength": 50,
+                "minLength": 1,
+                "type": "string"
+              },
+              "gender": {
+                "description": "The gender that the person gave.",
+                "enum": [
+                  "male",
+                  "female"
+                ],
+                "example": "male",
+                "type": "string"
+              },
+              "id": {
+                "description": "The person's Whop user ID, prefixed `user_`.",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^user_",
+                "type": "string"
+              },
+              "identifiers": {
+                "additionalProperties": {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                "description": "Other IDs of the person, keyed by kind, such as `fbp`, `fbc`, `gclid`, `ttclid` or `external_id`. `external_id` is your own ID for the person. Each key has up to 64 characters.",
+                "example": {
+                  "external_id": "crm_8842",
+                  "fbc": "fb.1.xxxxxxxxxx.IwAR0shine",
+                  "fbp": "fb.1.xxxxxxxxxx.xxxxxxxxxx"
+                },
+                "maxProperties": 50,
+                "propertyNames": {
+                  "maxLength": 64,
+                  "minLength": 1
+                },
+                "type": "object"
+              },
+              "last_name": {
+                "description": "The person's last name.",
+                "example": "Whitfield",
+                "maxLength": 50,
+                "minLength": 1,
+                "type": "string"
+              },
+              "phone": {
+                "description": "The person's phone number, as given.",
+                "example": "+xxxxxxxxxxx",
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              },
+              "session_id": {
+                "description": "The client's ID for the session. Start a new session after 30 minutes with no event, and after 24 hours.",
+                "example": "wsid_9f2k4m1x",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "address": {
+            "additionalProperties": false,
+            "description": "The postal address that the event is about, such as the billing address of a purchase.",
+            "properties": {
+              "city": {
+                "description": "The city.",
+                "example": "Austin",
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "country": {
+                "description": "The ISO 3166-1 alpha-2 country code, such as `US`.",
+                "example": "US",
+                "maxLength": 2,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]{2}$",
+                "type": "string"
+              },
+              "line1": {
+                "description": "The first line of the address.",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "line2": {
+                "description": "The second line of the address.",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "postal_code": {
+                "description": "The postal code.",
+                "example": "78756",
+                "maxLength": 20,
+                "minLength": 1,
+                "type": "string"
+              },
+              "region": {
+                "description": "The state, province, prefecture or county.",
+                "example": "TX",
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "applied_sample_rate": {
+            "description": "The share of events that the client kept, from 0 to 1. Leave it out when the client sends every event.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "client": {
+            "additionalProperties": false,
+            "description": "The software that the actor used.",
+            "properties": {
+              "type": {
+                "description": "The kind of software.",
+                "enum": [
+                  "web",
+                  "app",
+                  "cli"
+                ],
+                "example": "web",
+                "type": "string"
+              },
+              "version": {
+                "description": "The version of the app, or the release of the web build, such as `4.12.0`.",
+                "example": "2026.12.1",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "deduplication_key": {
+            "description": "Your ID for this fact, such as an order number. Send the same key when a browser and a server report one fact. Whop merges the events of an account that have the same key.",
+            "example": "shine_quote_1",
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "device": {
+            "additionalProperties": false,
+            "description": "The device that ran the client.",
+            "properties": {
+              "hardware_concurrency": {
+                "description": "The number of logical processors that the client can use.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "id": {
+                "description": "An ID that the client makes and keeps on the device.",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "locale": {
+                "description": "The BCP 47 language tag, such as `en-US`.",
+                "example": "en-US",
+                "maxLength": 35,
+                "minLength": 1,
+                "type": "string"
+              },
+              "location": {
+                "additionalProperties": false,
+                "description": "Where the device was when the event happened, as its location services report it. Send it only after the person allows location access. Whop sets the location of the IP address itself.",
+                "properties": {
+                  "accuracy_meters": {
+                    "description": "The radius around the point, in meters, that holds the true position, as the device estimates it.",
+                    "example": 35,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "latitude": {
+                    "description": "Degrees north of the equator.",
+                    "example": 40.7128,
+                    "maximum": 90,
+                    "minimum": -90,
+                    "type": "number"
+                  },
+                  "longitude": {
+                    "description": "Degrees east of the prime meridian.",
+                    "example": -74.006,
+                    "maximum": 180,
+                    "minimum": -180,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "latitude",
+                  "longitude"
+                ],
+                "type": "object"
+              },
+              "memory_gb": {
+                "description": "The memory of the device, in gigabytes.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "model": {
+                "description": "The hardware model, such as `iPhone16,2`.",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              "os": {
+                "description": "The operating system, such as `iOS`, `Android`, `macOS` or `Windows`.",
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              },
+              "os_version": {
+                "description": "The version of the operating system.",
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              },
+              "screen_height": {
+                "description": "The height of the screen, in logical pixels.",
+                "example": 844,
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "screen_width": {
+                "description": "The width of the screen, in logical pixels.",
+                "example": 390,
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timezone": {
+                "description": "The IANA time zone, such as `America/New_York`.",
+                "example": "America/Chicago",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              "user_agent": {
+                "description": "The `User-Agent` header of the client. When a client sends the event with no credential, Whop reads it from the request if you leave it out.",
+                "example": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15",
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "duration_ms": {
+            "description": "How long the act took, in milliseconds, such as the watch time of an `impression`. On a `log` event named `load`, the time until the page showed its content and took input.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "error": {
+            "additionalProperties": false,
+            "description": "Why the act failed, or the error that the client saw. Send it with the `failure` outcome, or on a `log` event named `error`.",
+            "properties": {
+              "code": {
+                "description": "A stable code in snake_case to group errors on, such as `card_declined`.",
+                "example": "card_declined",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "is_handled": {
+                "description": "Whether the code caught the exception.",
+                "type": "boolean"
+              },
+              "message": {
+                "description": "The message of the exception.",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "stack_trace": {
+                "description": "The stack trace, as the runtime formats it.",
+                "maxLength": 16384,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": {
+                "description": "The class of the exception, as the runtime names it, such as `TypeError`.",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          },
+          "items": {
+            "description": "The lines that the event is about, such as the lines of a cart or a purchase. The event's `value` is the total of the lines.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "quantity": {
+                  "description": "How many units. Leave it out for one unit.",
+                  "example": 1,
+                  "maximum": 4294967295,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "resource": {
+                  "additionalProperties": false,
+                  "description": "The thing in the line, such as a variant.",
+                  "properties": {
+                    "id": {
+                      "description": "The ID of the thing. A Whop thing takes its Whop ID, such as `prod_xxxxxxxxxxxxx`. A thing outside Whop takes the ID from your own system.",
+                      "example": "plan_xxxxxxxxxxxxxx",
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "resource_type": {
+                      "description": "The kind of thing, in snake_case, such as `product`, `variant` or `payment`. A thing outside Whop takes your own name for its kind, such as `sku`.",
+                      "example": "variant",
+                      "maxLength": 64,
+                      "minLength": 1,
+                      "pattern": "^[a-z][a-z0-9_]*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resource_type",
+                    "id"
+                  ],
+                  "type": "object"
+                },
+                "title": {
+                  "description": "The name of the thing. Send it only for a thing outside Whop.",
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "value": {
+                  "additionalProperties": false,
+                  "description": "What the line is worth for all its units, in the kind and the unit of the event's `value`.",
+                  "properties": {
+                    "amount": {
+                      "description": "The amount, in `unit`. Money is in major units, so 29.99 USD is `29.99`.",
+                      "example": 249.0,
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "number"
+                    },
+                    "kind": {
+                      "description": "What the amount measures. Use `currency` for money.",
+                      "enum": [
+                        "currency",
+                        "time",
+                        "distance",
+                        "count",
+                        "data_size",
+                        "mass",
+                        "energy",
+                        "volume",
+                        "area"
+                      ],
+                      "example": "currency",
+                      "type": "string"
+                    },
+                    "unit": {
+                      "description": "The unit of `amount`. Money takes an ISO 4217 currency code, such as `USD`. A `count` takes the thing counted in the singular, such as `seat`. Each other kind takes one of its units, such as `second`, `meter`, `byte`, `gram`, `joule`, `liter` or `square_meter`.",
+                      "example": "USD",
+                      "maxLength": 32,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "amount",
+                    "unit"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "resource"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            "description": "Other properties of the event, keyed in snake_case, such as `plan_interval`. A key never repeats a field of the event. Each key has up to 64 characters.",
+            "example": {
+              "service": "ceramic_coating"
+            },
+            "maxProperties": 50,
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "type": "object"
+          },
+          "name": {
+            "description": "What the event means, in snake_case, such as `lead` or `purchase`. Use a standard name when one applies, else your own name. It never repeats `type`.",
+            "example": "lead",
+            "maxLength": 250,
+            "minLength": 1,
+            "type": "string"
+          },
+          "network": {
+            "additionalProperties": false,
+            "description": "The client's connection, as the client rates it. Whop sets the IP address and the location from the request.",
+            "properties": {
+              "downlink_mbps": {
+                "description": "The download speed that the client estimates, in megabits per second.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "effective_type": {
+                "description": "The class of the connection, as the Network Information API reports it.",
+                "enum": [
+                  "slow-2g",
+                  "2g",
+                  "3g",
+                  "4g"
+                ],
+                "example": "slow-2g",
+                "type": "string"
+              },
+              "rtt_ms": {
+                "description": "The round-trip time that the client estimates, in milliseconds.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "occurred_at": {
+            "description": "When the event happened, as an ISO 8601 timestamp by the sender's clock. It must be in the last 5 minutes. Leave it out to use the time that Whop received the event.",
+            "example": "2026-12-03T14:32:11Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "Whether the act succeeded. Leave it out when the act has no result, or when you do not know it.",
+            "enum": [
+              "success",
+              "failure"
+            ],
+            "example": "success",
+            "type": "string"
+          },
+          "page": {
+            "additionalProperties": false,
+            "description": "The page on the web, or the screen in an app. Sizes are in logical pixels.",
+            "properties": {
+              "content_height": {
+                "description": "The height of all the content, including the part outside the visible window.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "content_width": {
+                "description": "The width of all the content, including the part outside the visible window.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "referrer_url": {
+                "description": "The URL of the previous page.",
+                "example": "https://www.google.com/",
+                "format": "uri",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "description": "The title of the page.",
+                "example": "Ceramic coating quote request",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The full URL of the page, with the query string. Whop reads UTM parameters and ad click IDs from it.",
+                "example": "https://shinetime.example/quote",
+                "format": "uri",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "url_template": {
+                "description": "The route template of the page, with parameters in place of IDs, such as `/products/:id`. In an app, the name of the screen.",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "viewport_height": {
+                "description": "The height of the visible part of the window.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "viewport_width": {
+                "description": "The width of the visible part of the window.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "performance": {
+            "additionalProperties": false,
+            "description": "How fast a page or a screen loaded. Times count from the start of the load, in milliseconds. Leave out a number that is not final, or that the client does not measure.",
+            "properties": {
+              "cached_resource_count": {
+                "description": "The number of those resources that the client's cache answered.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cls": {
+                "description": "Cumulative Layout Shift, a score with no unit.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "cpu_ms": {
+                "description": "The CPU time that the load used.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fcp_ms": {
+                "description": "The time until the first text or image showed (FCP).",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "frame_count": {
+                "description": "The number of frames that the screen drew while it was visible.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "frozen_frame_count": {
+                "description": "The number of frames that took longer than 700 milliseconds.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "hydration_ms": {
+                "description": "The time until the page that the server rendered took input.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "inp_ms": {
+                "description": "Interaction to Next Paint.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "lcp_ms": {
+                "description": "The time until the largest text block or image showed (LCP).",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "load_type": {
+                "description": "How the load started.",
+                "enum": [
+                  "navigate",
+                  "reload",
+                  "back_forward",
+                  "back_forward_cache",
+                  "prerender",
+                  "restore",
+                  "soft_navigation",
+                  "cold_start",
+                  "warm_start"
+                ],
+                "example": "navigate",
+                "type": "string"
+              },
+              "resource_count": {
+                "description": "The number of resources that the load requested.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "resource_transfer_bytes": {
+                "description": "The bytes of those resources on the network.",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "script_count": {
+                "description": "The number of scripts that the load requested.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "script_decoded_bytes": {
+                "description": "The bytes of those scripts after decompression.",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "script_transfer_bytes": {
+                "description": "The bytes of those scripts on the network.",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "slow_frame_count": {
+                "description": "The number of frames that took too long to draw.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "tbt_ms": {
+                "description": "Total Blocking Time.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ttfb_ms": {
+                "description": "Time to First Byte.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ttid_ms": {
+                "description": "Time to Initial Display. The client drew its first frame.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "sent_at": {
+            "description": "When the client sent the event, as an ISO 8601 timestamp by the client's clock. Send it with `occurred_at` when the client holds events before it sends them. Whop uses the two times to correct the client's clock.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "source": {
+            "additionalProperties": false,
+            "description": "The library that built the event.",
+            "properties": {
+              "library": {
+                "description": "The name of the library, such as `whop-pixel`.",
+                "example": "shinetime-crm",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              "library_version": {
+                "description": "The version of the library.",
+                "example": "2.4.0",
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "subject": {
+            "additionalProperties": false,
+            "description": "The main thing that the actor acted on, such as the product of a product page.",
+            "properties": {
+              "id": {
+                "description": "The ID of the thing. A Whop thing takes its Whop ID, such as `prod_xxxxxxxxxxxxx`. A thing outside Whop takes the ID from your own system.",
+                "example": "prod_xxxxxxxxxxxxxx",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "resource_type": {
+                "description": "The kind of thing, in snake_case, such as `product`, `variant` or `payment`. A thing outside Whop takes your own name for its kind, such as `sku`.",
+                "example": "product",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "resource_type",
+              "id"
+            ],
+            "type": "object"
+          },
+          "target_element": {
+            "additionalProperties": false,
+            "description": "The element of an `impression` or a `click`. Positions and sizes are in logical pixels from the top-left corner of the page content.",
+            "properties": {
+              "height": {
+                "description": "The height of the element.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "is_interactive": {
+                "description": "Whether the element or one of its parents takes clicks. A click on an element that does not take clicks is a dead click.",
+                "type": "boolean"
+              },
+              "key": {
+                "description": "The key that you set on the element.",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "list_index": {
+                "description": "The zero-based position of the element in its list.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pointer_x": {
+                "description": "The horizontal position where the pointer or the finger hit, on a `click`.",
+                "maximum": 2147483647,
+                "minimum": -2147483647,
+                "type": "integer"
+              },
+              "pointer_y": {
+                "description": "The vertical position where the pointer or the finger hit, on a `click`.",
+                "maximum": 2147483647,
+                "minimum": -2147483647,
+                "type": "integer"
+              },
+              "role": {
+                "description": "The `role` attribute of the element, or its accessibility trait in an app.",
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              "tag": {
+                "description": "The HTML tag name, such as `button`.",
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "description": "The destination of a link.",
+                "format": "uri",
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "width": {
+                "description": "The width of the element.",
+                "maximum": 4294967295,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "x": {
+                "description": "The horizontal position of the element.",
+                "maximum": 2147483647,
+                "minimum": -2147483647,
+                "type": "integer"
+              },
+              "y": {
+                "description": "The vertical position of the element.",
+                "maximum": 2147483647,
+                "minimum": -2147483647,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "text": {
+            "description": "The main words that the actor wrote, such as a search term or the message of a form. Never send text that a system or a model wrote.",
+            "example": "Quote for a ceramic coating on a 2024 SUV",
+            "maxLength": 10000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "description": "What the actor did. A `view` is a page or a screen that became visible. A `submit` is input that the actor confirmed, such as a form. A `create` is a thing that the actor made, such as an order. A `log` is a fact that software recorded when nobody acted, such as an error.",
+            "enum": [
+              "view",
+              "impression",
+              "click",
+              "input",
+              "submit",
+              "identify",
+              "create",
+              "update",
+              "delete",
+              "log"
+            ],
+            "example": "submit",
+            "type": "string"
+          },
+          "value": {
+            "additionalProperties": false,
+            "description": "What the event is worth, such as the price of a purchase. An event has one value.",
+            "properties": {
+              "amount": {
+                "description": "The amount, in `unit`. Money is in major units, so 29.99 USD is `29.99`.",
+                "example": 249.0,
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "number"
+              },
+              "kind": {
+                "description": "What the amount measures. Use `currency` for money.",
+                "enum": [
+                  "currency",
+                  "time",
+                  "distance",
+                  "count",
+                  "data_size",
+                  "mass",
+                  "energy",
+                  "volume",
+                  "area"
+                ],
+                "example": "currency",
+                "type": "string"
+              },
+              "unit": {
+                "description": "The unit of `amount`. Money takes an ISO 4217 currency code, such as `USD`. A `count` takes the thing counted in the singular, such as `seat`. Each other kind takes one of its units, such as `second`, `meter`, `byte`, `gram`, `joule`, `liter` or `square_meter`.",
+                "example": "USD",
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "amount",
+              "unit"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "account_id",
+          "type"
+        ],
+        "type": "object"
       },
       "Experience": {
         "description": "An experience is a feature or content module within a product, such as a chat, course, or custom app.",
@@ -58653,7 +59542,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-09-1",
             "type": [
               "string",
               "null"
@@ -59262,7 +60151,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-09-1",
             "type": [
               "string",
               "null"
@@ -59680,7 +60569,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-09"
+    "x-api-version-date": "2026-12-09-1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -79196,9 +80085,10 @@
                       "2026-12-08-3",
                       "2026-12-08-4",
                       "2026-12-08-5",
-                      "2026-12-09"
+                      "2026-12-09",
+                      "2026-12-09-1"
                     ],
-                    "example": "2026-12-09",
+                    "example": "2026-12-09-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -79698,9 +80588,10 @@
                       "2026-12-08-3",
                       "2026-12-08-4",
                       "2026-12-08-5",
-                      "2026-12-09"
+                      "2026-12-09",
+                      "2026-12-09-1"
                     ],
-                    "example": "2026-12-09",
+                    "example": "2026-12-09-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -111013,9 +111904,12 @@
         ]
       },
       "post": {
-        "description": "Tracks a conversion or engagement event for an account, such as a lead or a sign-up, so it can be attributed to the ads and links that drove it. Send server-side events with an API key that has `event:create`; the browser pixel calls this without authentication.",
+        "description": "Records what an actor did, such as a page view, a lead or a purchase. Whop attributes it to the ads and links that drove it. Send one event, or up to 100 events in `events`. Whop accepts all of them or none. A server sends events with an API key. A browser sends them with no credential, as the Whop Pixel does. Whop sets the event time, the IP address and the location.",
         "operationId": "createEvent",
         "parameters": [
+          {
+            "$ref": "#/components/parameters/ApiVersionDate"
+          },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
           }
@@ -111024,704 +111918,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "description": "Parameters for CreateConversion",
-                "properties": {
-                  "account_id": {
-                    "description": "The account to associate with this event.",
-                    "example": "biz_xxxxxxxxxxxxxx",
-                    "type": "string"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/EventInput"
                   },
-                  "action_source": {
-                    "description": "Where the event originated.",
-                    "oneOf": [
-                      {
-                        "description": "The channel where an event originated",
-                        "enum": [
-                          "email",
-                          "website",
-                          "app",
-                          "phone_call",
-                          "chat",
-                          "physical_store",
-                          "system_generated",
-                          "business_messaging",
-                          "other"
-                        ],
-                        "example": "website",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "app_build_id": {
-                    "description": "The build of the hosted app that served the page where the event occurred.",
-                    "example": "apbu_xxxxxxxxxxxxx",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "app_id": {
-                    "description": "The hosted app that served the page where the event occurred.",
-                    "example": "app_xxxxxxxxxxxxxx",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "context": {
-                    "description": "Tracking and attribution context.",
+                  {
+                    "additionalProperties": false,
                     "properties": {
-                      "ad_campaign_id": {
-                        "description": "Ad campaign ID.",
-                        "example": "23851234567890123",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "ad_id": {
-                        "description": "Ad ID.",
-                        "example": "23851234567890125",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "ad_set_id": {
-                        "description": "Ad set ID.",
-                        "example": "23851234567890124",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "fbc": {
-                        "description": "Facebook click cookie (_fbc, format fb.1.{timestamp}.{fbclid}).",
-                        "example": "fb.1.xxxxxxxxxx.IwAR0shine",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "fbclid": {
-                        "description": "Facebook click ID.",
-                        "example": "IwAR0shineTimeAutoDetailing",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "fbp": {
-                        "description": "Facebook browser pixel ID.",
-                        "example": "fb.1.xxxxxxxxxx.xxxxxxxxxx",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "fingerprint": {
-                        "description": "Client-side device fingerprint.",
-                        "example": "fp_4d19c7",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "fingerprint_confidence": {
-                        "description": "Confidence score (0-1) for the device fingerprint.",
-                        "example": 6.9,
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "ga": {
-                        "description": "Google Analytics client ID.",
-                        "example": "GA1.1.xxxxxxxxxx.xxxxxxxxxx",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "gbraid": {
-                        "description": "Google Ads gbraid click ID (iOS privacy).",
-                        "example": "0AAAAA-shinetime",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "gclid": {
-                        "description": "Google click ID.",
-                        "example": "Cj0KCQiAshinetime",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "ig_sid": {
-                        "description": "Instagram session ID.",
-                        "example": "ig_shinetime_1",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "ip_address": {
-                        "description": "IP address.",
-                        "example": "1.2.3.4",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "language": {
-                        "description": "Browser language (e.g. en-US).",
-                        "example": "en-US",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "li_fat_id": {
-                        "description": "LinkedIn click ID.",
-                        "example": "lifat-shinetime",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "msclkid": {
-                        "description": "Microsoft Advertising (Bing) click ID.",
-                        "example": "a1b2c3d4shine",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "rdt_cid": {
-                        "description": "Reddit click ID.",
-                        "example": "t2_shinetime",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "sc": {
-                        "description": "Whop SC identifier.",
-                        "example": "BDFB1C71",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "sccid": {
-                        "description": "Snapchat click ID.",
-                        "example": "sccid-shinetime",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "screen_resolution": {
-                        "description": "Screen resolution (e.g. 1920x1080).",
-                        "example": "390x844",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "timezone": {
-                        "description": "IANA timezone (e.g. America/New_York).",
-                        "example": "America/Chicago",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "ttclid": {
-                        "description": "TikTok click ID.",
-                        "example": "E.C.P.ttclid.shine",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "ttp": {
-                        "description": "TikTok pixel ID.",
-                        "example": "2ShineTimeTtp",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "twclid": {
-                        "description": "X (Twitter) click ID.",
-                        "example": "twclid-shinetime",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "user_agent": {
-                        "description": "Browser user agent string.",
-                        "example": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "utm_campaign": {
-                        "description": "UTM campaign parameter.",
-                        "example": "ceramic-coating-spring",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "utm_content": {
-                        "description": "UTM content parameter.",
-                        "example": "carousel-a",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "utm_id": {
-                        "description": "UTM ID parameter.",
-                        "example": "utm_88213",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "utm_medium": {
-                        "description": "UTM medium parameter.",
-                        "example": "cpc",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "utm_source": {
-                        "description": "UTM source parameter.",
-                        "example": "google",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "utm_term": {
-                        "description": "UTM term parameter.",
-                        "example": "ceramic coating austin",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "wbraid": {
-                        "description": "Google Ads wbraid click ID (iOS privacy).",
-                        "example": "Cj0KCQjw-wbraid-shine",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                      "events": {
+                        "description": "The events, up to 100, with up to 1,000 `items` in all. Whop accepts all of them or none.",
+                        "items": {
+                          "$ref": "#/components/schemas/EventInput"
+                        },
+                        "maxItems": 100,
+                        "minItems": 1,
+                        "type": "array"
                       }
                     },
-                    "required": [],
-                    "type": [
-                      "object",
-                      "null"
-                    ]
-                  },
-                  "currency": {
-                    "description": "ISO 4217 currency code.",
-                    "oneOf": [
-                      {
-                        "description": "The available currencies on the platform",
-                        "enum": [
-                          "usd",
-                          "sgd",
-                          "inr",
-                          "aud",
-                          "brl",
-                          "cad",
-                          "dkk",
-                          "eur",
-                          "nok",
-                          "gbp",
-                          "sek",
-                          "chf",
-                          "hkd",
-                          "huf",
-                          "jpy",
-                          "mxn",
-                          "myr",
-                          "pln",
-                          "czk",
-                          "nzd",
-                          "aed",
-                          "eth",
-                          "ape",
-                          "cop",
-                          "ron",
-                          "thb",
-                          "bgn",
-                          "idr",
-                          "dop",
-                          "php",
-                          "try",
-                          "krw",
-                          "twd",
-                          "vnd",
-                          "pkr",
-                          "clp",
-                          "uyu",
-                          "ars",
-                          "zar",
-                          "dzd",
-                          "tnd",
-                          "mad",
-                          "kes",
-                          "kwd",
-                          "jod",
-                          "all",
-                          "xcd",
-                          "amd",
-                          "bsd",
-                          "bhd",
-                          "bob",
-                          "bam",
-                          "khr",
-                          "crc",
-                          "xof",
-                          "egp",
-                          "etb",
-                          "gmd",
-                          "ghs",
-                          "gtq",
-                          "gyd",
-                          "ils",
-                          "jmd",
-                          "mop",
-                          "mga",
-                          "mur",
-                          "mdl",
-                          "mnt",
-                          "nad",
-                          "ngn",
-                          "mkd",
-                          "omr",
-                          "pyg",
-                          "pen",
-                          "qar",
-                          "rwf",
-                          "sar",
-                          "rsd",
-                          "lkr",
-                          "tzs",
-                          "ttd",
-                          "uzs",
-                          "rub",
-                          "btc",
-                          "cny",
-                          "usdt",
-                          "kzt",
-                          "awg",
-                          "whop_usd",
-                          "xau",
-                          "hnl"
-                        ],
-                        "example": "usd",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "custom_name": {
-                    "description": "Custom event name when event_name is 'custom'. Maximum 35 chars for this value.",
-                    "example": "coating_deposit_paid",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "duration": {
-                    "description": "For 'leave' events: milliseconds the visitor spent on the page.",
-                    "example": 42,
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "event_id": {
-                    "description": "Client-provided identifier for deduplication. Generated if omitted.",
-                    "example": "evnt_xxxxxxxxxxxxx",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "event_name": {
-                    "description": "The type of event.\n\nUse a standard event (lead, submit_application, contact, complete_registration, schedule, view_content, add_to_cart, initiate_checkout) or pass your own name directly for a custom event.",
-                    "example": "coating_deposit_paid",
-                    "type": "string"
-                  },
-                  "event_time": {
-                    "description": "When the event occurred. Defaults to now.",
-                    "example": "2023-12-01T05:00:00.401Z",
-                    "format": "date-time",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "product_id": {
-                    "description": "The product associated with the event.",
-                    "example": "prod_xxxxxxxxxxxxx",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "referrer_url": {
-                    "description": "The referring URL.",
-                    "example": "https://www.google.com/",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "resumed": {
-                    "description": "For 'page' events: true when the page was restored from the back/forward cache.",
-                    "example": false,
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "source": {
-                    "description": "For 'identify' events: where the identity was captured (url, form, manual, iframe).",
-                    "example": "website",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "title": {
-                    "description": "For 'page' events: the document title.",
-                    "example": "Ceramic coating quote request",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "url": {
-                    "description": "The URL where the event occurred.",
-                    "example": "https://shinetime.example/quote",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "user": {
-                    "description": "User identity and profile data.",
-                    "properties": {
-                      "anonymous_id": {
-                        "description": "An anonymous identifier for the user.",
-                        "example": "anon_8f2c41",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "birthdate": {
-                        "description": "Date of birth (YYYY-MM-DD).",
-                        "example": "1990-01-15",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "city": {
-                        "description": "City.",
-                        "example": "Austin",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "country": {
-                        "description": "Country.",
-                        "example": "US",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "email": {
-                        "description": "Email address.",
-                        "example": "marcus@shinetime.example",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "external_id": {
-                        "description": "An external identifier for the user.",
-                        "example": "crm_8842",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "first_name": {
-                        "description": "First name.",
-                        "example": "Dana",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "gender": {
-                        "description": "Gender.",
-                        "oneOf": [
-                          {
-                            "description": "Gender",
-                            "enum": [
-                              "male",
-                              "female"
-                            ],
-                            "example": "female",
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "last_name": {
-                        "description": "Last name.",
-                        "example": "Whitfield",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "linked_anonymous_id": {
-                        "description": "A second anonymous identifier to link to this user (e.g. captured across an iframe boundary).",
-                        "example": "anon_1b9de0",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "linked_wuid": {
-                        "description": "A wuid from a linked frame, captured across an iframe boundary.",
-                        "example": "user_xxxxxxxxxxxxxx",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "member_id": {
-                        "description": "The Whop member ID.",
-                        "example": "mber_xxxxxxxxxxxxx",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "membership_id": {
-                        "description": "The Whop membership ID.",
-                        "example": "mem_xxxxxxxxxxxxxx",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "name": {
-                        "description": "Full display name.",
-                        "example": "Dana Whitfield",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "phone": {
-                        "description": "Phone number.",
-                        "example": "+xxxxxxxxxxx",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "postal_code": {
-                        "description": "Postal code.",
-                        "example": "78756",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "state": {
-                        "description": "State or region.",
-                        "example": "TX",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "user_id": {
-                        "description": "The Whop user ID.",
-                        "example": "user_xxxxxxxxxxxxx",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "username": {
-                        "description": "Username.",
-                        "example": "danawhitfield",
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    },
-                    "required": [],
-                    "type": [
-                      "object",
-                      "null"
-                    ]
-                  },
-                  "value": {
-                    "description": "Monetary value associated with the event.",
-                    "example": 6.9,
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "variant_id": {
-                    "description": "The variant associated with the event.",
-                    "example": "plan_xxxxxxxxxxxxx",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "required": [
+                      "events"
+                    ],
+                    "type": "object"
                   }
-                },
-                "required": [
-                  "account_id",
-                  "event_name"
-                ],
-                "type": "object"
+                ]
               }
             }
           }
@@ -111731,20 +111950,70 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "properties": {
-                    "id": {
-                      "example": "evnt_xxxxxxxxxxxxxx",
-                      "type": "string"
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "id": {
+                          "description": "The ID of the event, prefixed `evnt_`.",
+                          "example": "evnt_0193a1b2c3d47e5f8a9b0c1d2e3f4a5b",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "events": {
+                          "description": "The events, in the order of the request.",
+                          "items": {
+                            "properties": {
+                              "id": {
+                                "description": "The ID of the event, prefixed `evnt_`.",
+                                "example": "evnt_0193a1b2c3d47e5f8a9b0c1d2e3f4a5b",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "events"
+                      ],
+                      "type": "object"
                     }
-                  },
-                  "required": [
-                    "id"
-                  ],
-                  "type": "object"
+                  ]
                 }
               }
             },
             "description": "event created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorResponse"
+                }
+              }
+            },
+            "description": "a field is invalid or Whop sets it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorResponse"
+                }
+              }
+            },
+            "description": "the account was not found"
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
@@ -188186,7 +188455,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-09-1",
                     "type": [
                       "string",
                       "null"
@@ -188533,7 +188802,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-09-1",
                     "type": [
                       "string",
                       "null"
@@ -189890,7 +190159,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -190227,7 +190496,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -190564,7 +190833,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -190697,7 +190966,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "ads_spend_usd": null,
                   "balances": [],
@@ -191040,7 +191309,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -191382,7 +191651,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -191791,7 +192060,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -192206,7 +192475,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -192639,7 +192908,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -192785,7 +193054,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -192931,7 +193200,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -193354,7 +193623,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -193777,7 +194046,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -194200,7 +194469,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -194623,7 +194892,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194792,7 +195061,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -194961,7 +195230,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -195130,7 +195399,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -195299,7 +195568,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195440,7 +195709,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195581,7 +195850,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195722,7 +195991,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -195863,7 +196132,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -196004,7 +196273,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -196269,7 +196538,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -196548,7 +196817,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "completed": true,
                   "course": {
@@ -196692,7 +196961,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -196833,7 +197102,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -197029,7 +197298,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -197225,7 +197494,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -197366,7 +197635,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -197511,7 +197780,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -197656,7 +197925,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -197801,7 +198070,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -197946,7 +198215,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -198091,7 +198360,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -198236,7 +198505,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -198381,7 +198650,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "events": [
                     {
@@ -198841,7 +199110,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -198971,7 +199240,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -199101,7 +199370,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -199241,7 +199510,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -199374,7 +199643,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199558,7 +199827,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199742,7 +200011,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -199926,7 +200195,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -200110,7 +200379,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -200294,7 +200563,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "balances": [
                     {
@@ -200438,7 +200707,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200604,7 +200873,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200770,7 +201039,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -200948,7 +201217,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -201126,7 +201395,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -201304,7 +201573,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201625,7 +201894,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -201946,7 +202215,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -202267,7 +202536,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -202588,7 +202857,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -202901,7 +203170,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -203222,7 +203491,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -203543,7 +203812,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -204098,7 +204367,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -204651,7 +204920,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -205198,7 +205467,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -205340,7 +205609,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -205947,7 +206216,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206267,7 +206536,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206587,7 +206856,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -206907,7 +207176,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207075,7 +207344,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207243,7 +207512,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207411,7 +207680,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207579,7 +207848,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -207747,7 +208016,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -207917,7 +208186,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -208087,7 +208356,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -208266,7 +208535,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -208441,7 +208710,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -208616,7 +208885,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -208767,7 +209036,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -208915,7 +209184,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -209107,7 +209376,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -209249,7 +209518,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -209391,7 +209660,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -209577,7 +209846,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -209830,7 +210099,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -210220,7 +210489,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -210610,7 +210879,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -210988,7 +211257,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09",
+                "api_version_date": "2026-12-09-1",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,

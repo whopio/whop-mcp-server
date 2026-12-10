@@ -819,9 +819,6 @@ describe("dispatcher", () => {
 		expect(idGets.mber).toBe("members_get");
 		expect(idGets.plan).toBe("variants_get");
 		expect(idGets.wdrl).toBe("payouts_get");
-		// GET /events/{id} does not exist.
-		expect(idLists.evnt).toBe("events_list");
-		expect(idGets.evnt).toBeUndefined();
 		// Loading a bounty submission also needs its bounty_id.
 		expect(idLists.btys).toBe("bounties_submissions");
 		expect(idGets.btys).toBeUndefined();
