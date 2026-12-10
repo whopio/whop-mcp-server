@@ -146791,6 +146791,11 @@
                                 ],
                                 "example": "bluetooth_reader",
                                 "type": "string"
+                              },
+                              "send_receipt_email": {
+                                "description": "Whether Whop emails the receipt to the buyer without a request from the seller. Defaults to true. Whop finds the buyer by their card or by a claim of the sale. Pass false when the point of sale asks the buyer how to get their receipt. Whop still emails a buyer that `POST /payments/{id}/attach_buyer` names.",
+                                "example": false,
+                                "type": "boolean"
                               }
                             },
                             "required": [
