@@ -49771,7 +49771,7 @@
             "type": "string"
           },
           "preview": {
-            "description": "The change the action makes when it runs, to show before running it. `type` picks the shape. New types can be added, so skip a preview whose `type` you do not know. `null` while the action is `preparing`, or when the action has nothing to show.",
+            "description": "The change the action makes when it runs, to show before running it. A website change has `app_id`, a checkout change `plan_id`, an email `html` and a video ad `video_url`. New shapes can be added, so skip a preview you do not recognize. `null` while the action is `preparing`, or when the action has nothing to show.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/RecommendedActionPreview"
@@ -49846,7 +49846,8 @@
               "create_website",
               "optimize_checkout",
               "add_payment_method",
-              "make_checkout_onbrand"
+              "make_checkout_onbrand",
+              "create_and_launch_ad_campaign"
             ],
             "example": "improve_landing_page",
             "type": "string"
@@ -49884,6 +49885,51 @@
           "preview",
           "experiment_id",
           "target_stats"
+        ],
+        "type": "object"
+      },
+      "RecommendedActionAdVideoPreview": {
+        "properties": {
+          "call_to_action": {
+            "description": "Button on the ad.",
+            "enum": [
+              "shop_now",
+              "learn_more",
+              "sign_up",
+              "subscribe",
+              "get_offer"
+            ],
+            "example": "shop_now",
+            "type": "string"
+          },
+          "headline": {
+            "description": "Words shown under the video, such as `Meal plans that fit your week`.",
+            "type": "string"
+          },
+          "primary_text": {
+            "description": "Sentence shown beside the video.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Page the ad links to.",
+            "type": "string"
+          },
+          "video_id": {
+            "description": "File ID of the ad's video, prefixed `file_`. Running the action launches a new ad campaign with this video ad.",
+            "type": "string"
+          },
+          "video_url": {
+            "description": "URL the ad's video plays from.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video_id",
+          "video_url",
+          "headline",
+          "primary_text",
+          "call_to_action",
+          "url"
         ],
         "type": "object"
       },
@@ -49989,7 +50035,7 @@
         "type": "object"
       },
       "RecommendedActionPreview": {
-        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. New shapes can be added, so skip a preview you do not recognize.",
+        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. A video ad has `video_url`. New shapes can be added, so skip a preview you do not recognize.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/RecommendedActionWebsitePreview"
@@ -49999,6 +50045,9 @@
           },
           {
             "$ref": "#/components/schemas/RecommendedActionEmailPreview"
+          },
+          {
+            "$ref": "#/components/schemas/RecommendedActionAdVideoPreview"
           }
         ]
       },
