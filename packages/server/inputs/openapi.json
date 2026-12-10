@@ -23135,7 +23135,8 @@
               "cancelation_reasons",
               "child_companies",
               "ledger_lines",
-              "withdrawal_lines"
+              "withdrawal_lines",
+              "wrapped"
             ],
             "example": "members",
             "type": "string"
@@ -116733,7 +116734,8 @@
                 "cancelation_reasons",
                 "child_companies",
                 "ledger_lines",
-                "withdrawal_lines"
+                "withdrawal_lines",
+                "wrapped"
               ],
               "type": "string"
             }
@@ -117019,6 +117021,11 @@
           {
             "bearerAuth": [
               "social_account:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "stats:read"
             ]
           },
           {
@@ -117506,6 +117513,11 @@
           {
             "bearerAuth": [
               "social_account:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "stats:read"
             ]
           },
           {
