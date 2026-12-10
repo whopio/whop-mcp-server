@@ -64682,7 +64682,7 @@
                     "type": "array"
                   },
                   "merchant_of_record": {
-                    "description": "Set it to `account` to make the account the merchant of record. Only some business categories can switch. A subaccount can also switch when Whop has approved its platform. Its business category must not be prohibited. The business must be verified. The switch cannot be undone. The response shows `pending` until approval. Checkout takes no payments until then. After the switch, the account accepts only card, Apple Pay, Google Pay and crypto payments. PayPal, buy now pay later and local payment methods stop. Requires the `payout:account:update` scope on your API key.",
+                    "description": "Set it to `account` to make the account the merchant of record. Only some business categories can switch. A subaccount can also switch when Whop has approved its platform. Its business category must not be prohibited. The business must be verified and registered in the United States. The switch cannot be undone. The response shows `pending` until approval. Checkout takes no payments until then. After the switch, the account accepts only card, Apple Pay, Google Pay and crypto payments. PayPal, buy now pay later and local payment methods stop. Requires the `payout:account:update` scope on your API key.",
                     "enum": [
                       "account"
                     ],
@@ -117893,7 +117893,7 @@
                     "type": "string"
                   },
                   "platform": {
-                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `quickbooks` to connect the account’s QuickBooks Online company: pass `account_id`, and the user picks the company in QuickBooks. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. It requires the `payout:account:update` scope instead of `social_account:create`.",
+                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. It requires the `payout:account:update` scope instead of `social_account:create`.",
                     "enum": [
                       "tiktok",
                       "linkedin",
@@ -117902,7 +117902,7 @@
                       "quickbooks",
                       "stripe"
                     ],
-                    "example": "quickbooks",
+                    "example": "stripe",
                     "type": "string"
                   },
                   "redirect_url": {
@@ -117929,7 +117929,7 @@
                   "properties": {
                     "authorize_url": {
                       "description": "The OAuth authorization URL to redirect the user to.",
-                      "example": "https://appcenter.intuit.com/connect/oauth2",
+                      "example": "https://marketplace.stripe.com/oauth/v2/authorize",
                       "type": "string"
                     }
                   },
@@ -168897,7 +168897,7 @@
                     "type": "string"
                   },
                   "platform": {
-                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `quickbooks` to connect the account’s QuickBooks Online company: pass `account_id`, and the user picks the company in QuickBooks. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. It requires the `payout:account:update` scope instead of `social_account:create`.",
+                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. It requires the `payout:account:update` scope instead of `social_account:create`.",
                     "enum": [
                       "tiktok",
                       "linkedin",
@@ -168906,7 +168906,7 @@
                       "quickbooks",
                       "stripe"
                     ],
-                    "example": "quickbooks",
+                    "example": "stripe",
                     "type": "string"
                   },
                   "redirect_url": {
@@ -168932,7 +168932,7 @@
                 "schema": {
                   "properties": {
                     "authorize_url": {
-                      "example": "https://appcenter.intuit.com/connect/oauth2",
+                      "example": "https://marketplace.stripe.com/oauth/v2/authorize",
                       "type": "string"
                     }
                   },
