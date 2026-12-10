@@ -182998,6 +182998,59 @@
                               "null"
                             ]
                           },
+                          "operating_address": {
+                            "description": "Physical operating street address of the business when it differs from the registered address. Business verifications only. `null` when not set.",
+                            "properties": {
+                              "city": {
+                                "example": "Austin",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "country": {
+                                "description": "Two-letter ISO 3166-1 country code, for example `US`, `DE`, or `GB`.",
+                                "example": "US",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "line1": {
+                                "description": "First line of the street address.",
+                                "example": "4180 Burnet Rd",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Second line of the street address.",
+                                "example": "Suite 2",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "postal_code": {
+                                "description": "Postal or ZIP code.",
+                                "example": "78756",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "state": {
+                                "description": "State, province, or region code, for example `CA`.",
+                                "example": "TX",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
                           "owners": {
                             "description": "Owners of the business and the progress of each one's own verification. Empty for individual verifications.",
                             "items": {
@@ -183838,6 +183891,62 @@
                         "example": "Webb",
                         "type": "string"
                       },
+                      "operating_address": {
+                        "description": "Physical street address where the business operates, when it differs from the registered address (do not use a registered agent, virtual mailbox, or P.O. box). Send `null` when restarting to clear a previously saved operating address.",
+                        "properties": {
+                          "city": {
+                            "example": "Austin",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "country": {
+                            "description": "Two-letter ISO 3166-1 country code, for example `US`, `DE`, or `GB`. An address in a [sanctioned country or region](/trust-and-safety/trust-safety-overview/sanctioned-countries) is rejected with the error code `address_country_sanctioned`.",
+                            "example": "US",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "line1": {
+                            "description": "First line of the street address.",
+                            "example": "4180 Burnet Rd",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "line2": {
+                            "description": "Second line of the street address.",
+                            "example": "Suite 2",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "postal_code": {
+                            "description": "Postal or ZIP code.",
+                            "example": "78756",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "description": "State, province, or region code, for example `CA`.",
+                            "example": "TX",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
                       "owners": {
                         "description": "Owners of the business, up to 10 per request. Create Verification sends the business for review when the business details, business documents, and owners are in, and every new owner's documents are sent. It does this in the request that completes the set. It also does this when the last owner's documents finish sending in the background, or when you call it again after Update Verification. Owners can still be added, changed, or removed while the review waits on them.",
                         "items": {
@@ -184251,6 +184360,59 @@
                       "example": "Webb",
                       "type": [
                         "string",
+                        "null"
+                      ]
+                    },
+                    "operating_address": {
+                      "description": "Physical operating street address of the business when it differs from the registered address. Business verifications only. `null` when not set.",
+                      "properties": {
+                        "city": {
+                          "example": "Austin",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "country": {
+                          "description": "Two-letter ISO 3166-1 country code, for example `US`, `DE`, or `GB`.",
+                          "example": "US",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "line1": {
+                          "description": "First line of the street address.",
+                          "example": "4180 Burnet Rd",
+                          "type": "string"
+                        },
+                        "line2": {
+                          "description": "Second line of the street address.",
+                          "example": "Suite 2",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "postal_code": {
+                          "description": "Postal or ZIP code.",
+                          "example": "78756",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "state": {
+                          "description": "State, province, or region code, for example `CA`.",
+                          "example": "TX",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
                         "null"
                       ]
                     },
@@ -184876,6 +185038,59 @@
                       "example": "Webb",
                       "type": [
                         "string",
+                        "null"
+                      ]
+                    },
+                    "operating_address": {
+                      "description": "Physical operating street address of the business when it differs from the registered address. Business verifications only. `null` when not set.",
+                      "properties": {
+                        "city": {
+                          "example": "Austin",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "country": {
+                          "description": "Two-letter ISO 3166-1 country code, for example `US`, `DE`, or `GB`.",
+                          "example": "US",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "line1": {
+                          "description": "First line of the street address.",
+                          "example": "4180 Burnet Rd",
+                          "type": "string"
+                        },
+                        "line2": {
+                          "description": "Second line of the street address.",
+                          "example": "Suite 2",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "postal_code": {
+                          "description": "Postal or ZIP code.",
+                          "example": "78756",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "state": {
+                          "description": "State, province, or region code, for example `CA`.",
+                          "example": "TX",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
                         "null"
                       ]
                     },
@@ -185641,6 +185856,59 @@
                       "example": "Webb",
                       "type": [
                         "string",
+                        "null"
+                      ]
+                    },
+                    "operating_address": {
+                      "description": "Physical operating street address of the business when it differs from the registered address. Business verifications only. `null` when not set.",
+                      "properties": {
+                        "city": {
+                          "example": "Austin",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "country": {
+                          "description": "Two-letter ISO 3166-1 country code, for example `US`, `DE`, or `GB`.",
+                          "example": "US",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "line1": {
+                          "description": "First line of the street address.",
+                          "example": "4180 Burnet Rd",
+                          "type": "string"
+                        },
+                        "line2": {
+                          "description": "Second line of the street address.",
+                          "example": "Suite 2",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "postal_code": {
+                          "description": "Postal or ZIP code.",
+                          "example": "78756",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "state": {
+                          "description": "State, province, or region code, for example `CA`.",
+                          "example": "TX",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
                         "null"
                       ]
                     },
@@ -186512,6 +186780,62 @@
                         "example": "Webb",
                         "type": "string"
                       },
+                      "operating_address": {
+                        "description": "Physical street address where the business operates, when it differs from the registered address. Send `null` to clear it.",
+                        "properties": {
+                          "city": {
+                            "example": "Austin",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "country": {
+                            "description": "Two-letter ISO 3166-1 country code, for example `US`, `DE`, or `GB`. An address in a [sanctioned country or region](/trust-and-safety/trust-safety-overview/sanctioned-countries) is rejected with the error code `address_country_sanctioned`.",
+                            "example": "US",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "line1": {
+                            "description": "First line of the street address.",
+                            "example": "4180 Burnet Rd",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "line2": {
+                            "description": "Second line of the street address.",
+                            "example": "Suite 2",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "postal_code": {
+                            "description": "Postal or ZIP code.",
+                            "example": "78756",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "description": "State, province, or region code, for example `CA`.",
+                            "example": "TX",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
                       "owners": {
                         "description": "Owners of the business, up to 10 per request. Create Verification sends the business for review when the business details, business documents, and owners are in, and every new owner's documents are sent. It does this in the request that completes the set. It also does this when the last owner's documents finish sending in the background, or when you call it again after Update Verification. Owners can still be added, changed, or removed while the review waits on them.",
                         "items": {
@@ -187083,6 +187407,59 @@
                       "example": "Webb",
                       "type": [
                         "string",
+                        "null"
+                      ]
+                    },
+                    "operating_address": {
+                      "description": "Physical operating street address of the business when it differs from the registered address. Business verifications only. `null` when not set.",
+                      "properties": {
+                        "city": {
+                          "example": "Austin",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "country": {
+                          "description": "Two-letter ISO 3166-1 country code, for example `US`, `DE`, or `GB`.",
+                          "example": "US",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "line1": {
+                          "description": "First line of the street address.",
+                          "example": "4180 Burnet Rd",
+                          "type": "string"
+                        },
+                        "line2": {
+                          "description": "Second line of the street address.",
+                          "example": "Suite 2",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "postal_code": {
+                          "description": "Postal or ZIP code.",
+                          "example": "78756",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "state": {
+                          "description": "State, province, or region code, for example `CA`.",
+                          "example": "TX",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
                         "null"
                       ]
                     },
