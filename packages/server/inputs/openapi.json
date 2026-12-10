@@ -5661,6 +5661,7 @@
               "revise_content",
               "issues",
               "scheduled",
+              "completed",
               "off_schedule",
               "learning",
               "active"
@@ -191179,6 +191180,7 @@
                           "revise_content",
                           "issues",
                           "scheduled",
+                          "completed",
                           "off_schedule",
                           "learning",
                           "active"
