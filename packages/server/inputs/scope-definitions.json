@@ -398,7 +398,7 @@
   },
   "identity_token:create": {
     "bot": true,
-    "user": false,
+    "user": true,
     "app_owned": true
   },
   "incorporation:read": {

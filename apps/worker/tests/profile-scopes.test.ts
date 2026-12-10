@@ -229,7 +229,6 @@ describe("profile scopes", () => {
 			"company:suspend_child",
 			"company:update_child_fees",
 			"developer:app_installation:update",
-			"identity_token:create",
 			"authorized_user:create",
 			"authorized_user:delete",
 			"partner:email:read",
