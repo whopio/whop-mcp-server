@@ -32528,6 +32528,17 @@
             "example": false,
             "type": "boolean"
           },
+          "cancel_discount": {
+            "description": "Cancellation discount the buyer can accept instead of canceling. `null` unless the caller is the buyer, and always in webhooks. Also `null` when the membership can't take it now. For example, a cancellation is scheduled, a promo code is applied, or the buyer can't cancel an installment plan.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MembershipCancelDiscount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cancel_option": {
             "description": "The category the member picked for why they canceled. `null` when no category was picked.",
             "enum": [
@@ -32830,6 +32841,7 @@
           "most_recent_action",
           "most_recent_action_at",
           "manage_url",
+          "cancel_discount",
           "metadata",
           "created_at",
           "updated_at",
@@ -32911,6 +32923,49 @@
           "commission_amount",
           "enabled",
           "applies_to_payments"
+        ],
+        "type": "object"
+      },
+      "MembershipCancelDiscount": {
+        "properties": {
+          "code": {
+            "description": "The code that gives the discount. Send it as `promo_code` to `apply_promo_code` to apply the discount.",
+            "type": "string"
+          },
+          "discounted_payments": {
+            "description": "How many upcoming payments the discount covers, starting with the next one. `null` when it covers every future payment.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "discounted_renewal_price": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The renewal price for each payment that the discount covers."
+          },
+          "percentage": {
+            "description": "The discount as a percentage, rounded to a whole number. For example, `40` is 40% off. `null` for a fixed-amount discount.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "promo_code_id": {
+            "description": "The promo code that gives the discount, prefixed `promo_`.",
+            "type": "string"
+          },
+          "renewal_price": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The renewal price before the discount."
+          }
+        },
+        "required": [
+          "promo_code_id",
+          "code",
+          "percentage",
+          "discounted_payments",
+          "renewal_price",
+          "discounted_renewal_price"
         ],
         "type": "object"
       },
@@ -134043,7 +134098,7 @@
         }
       ],
       "post": {
-        "description": "Applies a promo code to an `active` or `trialing` membership that does not already have one and has exactly one recurring item, for Stripe-billed memberships and memberships billed by Whop's billing engine. The discount lands on the next invoice and follows the code's duration (`once`, `repeating`, or `forever`).",
+        "description": "Applies a promo code to an `active` or `trialing` membership that has no promo code and exactly one recurring item. It works for Stripe-billed memberships and memberships billed by Whop's billing engine. The discount lands on the next invoice and follows the code's duration (`once`, `repeating`, or `forever`). The membership's buyer can apply only the `code` in the membership's `cancel_discount`, when they accept it instead of canceling. A buyer's scoped token needs `membership:cancel`. Returns a `cancel_discount_unavailable` error when the membership has no cancellation discount to apply. Returns a `cancel_discount_changed` conflict when the membership's cancellation discount is no longer the one sent.",
         "operationId": "applyPromoCodeMembership",
         "parameters": [
           {
@@ -134056,8 +134111,8 @@
               "schema": {
                 "properties": {
                   "promo_code": {
-                    "description": "The promo code to apply, as customers enter it at checkout (for example `SAVE20`). Its stock, variant eligibility, and expiry are checked as at checkout.",
-                    "example": "SAVE20",
+                    "description": "The promo code to apply, as customers enter it at checkout (for example `SAVE20`). Its stock, variant eligibility, and expiry are checked as at checkout. A buyer sends the `code` from the membership's `cancel_discount`. That code gets the cancellation discount checks, not the checkout checks.",
+                    "example": "STAY40",
                     "type": "string"
                   }
                 },
@@ -134092,14 +134147,24 @@
             "$ref": "#/components/responses/Forbidden",
             "description": "credential lacks the manage scope"
           },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "unknown membership"
+          },
           "409": {
-            "$ref": "#/components/responses/Conflict"
+            "$ref": "#/components/responses/Conflict",
+            "description": "the cancellation discount changed"
           }
         },
         "security": [
           {
             "bearerAuth": [
               "member:manage"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "membership:cancel"
             ]
           }
         ],
@@ -201541,6 +201606,7 @@
                   "affiliate": null,
                   "billing_period_days": 30,
                   "cancel_at_period_end": false,
+                  "cancel_discount": null,
                   "cancel_option": null,
                   "canceled_at": null,
                   "cancellation_reason": null,
@@ -201719,6 +201785,7 @@
                   "affiliate": null,
                   "billing_period_days": 30,
                   "cancel_at_period_end": false,
+                  "cancel_discount": null,
                   "cancel_option": null,
                   "canceled_at": null,
                   "cancellation_reason": null,
@@ -201897,6 +201964,7 @@
                   "affiliate": null,
                   "billing_period_days": 30,
                   "cancel_at_period_end": false,
+                  "cancel_discount": null,
                   "cancel_option": null,
                   "canceled_at": null,
                   "cancellation_reason": null,
