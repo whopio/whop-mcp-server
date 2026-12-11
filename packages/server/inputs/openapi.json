@@ -173103,7 +173103,7 @@
             }
           },
           {
-            "description": "IANA time zone to bucket the series in, for example America/New_York. Defaults to UTC. Not accepted by snapshot metrics, which are UTC only.",
+            "description": "IANA time zone to bucket the series in, for example America/New_York. Defaults to UTC. Metrics that are UTC only, such as snapshot metrics, accept only UTC.",
             "in": "query",
             "name": "time_zone",
             "required": false,
@@ -174350,7 +174350,7 @@
             }
           },
           {
-            "description": "IANA time zone to bucket the series in, for example America/New_York. Defaults to UTC. Not accepted by snapshot metrics, which are UTC only.",
+            "description": "IANA time zone to bucket the series in, for example America/New_York. Defaults to UTC. Metrics that are UTC only, such as snapshot metrics, accept only UTC.",
             "in": "query",
             "name": "time_zone",
             "required": false,
