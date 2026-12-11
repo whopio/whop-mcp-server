@@ -49932,6 +49932,8 @@
             "enum": [
               "create_message_automation",
               "create_email_automation",
+              "optimize_message_automation",
+              "optimize_email_automation",
               "improve_landing_page",
               "fix_broken_website",
               "improve_seo",
@@ -50025,6 +50027,47 @@
           "primary_text",
           "call_to_action",
           "url"
+        ],
+        "type": "object"
+      },
+      "RecommendedActionAutomationPreview": {
+        "properties": {
+          "automation_id": {
+            "description": "The automation the action writes a new version of, prefixed `ato_`. The action's `workflow` steps are the changes to its draft.",
+            "type": "string"
+          },
+          "trigger_event": {
+            "description": "The event that enrolls a member in the automation. `null` when members are enrolled by hand.",
+            "enum": [
+              "payment.succeeded",
+              "payment.failed",
+              "membership.activated",
+              "membership.trial_ending_soon",
+              "membership.cancel_at_period_end_changed",
+              "member.created",
+              "invoice.created",
+              "invoice.paid",
+              "invoice.past_due",
+              "refund.created",
+              "dispute.created",
+              "resolution_center_case.created",
+              "resolution_center_case.decided",
+              "course_lesson_interaction.completed",
+              "events.created",
+              "shipment.created",
+              "shipment.updated",
+              null
+            ],
+            "example": "payment.succeeded",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "automation_id",
+          "trigger_event"
         ],
         "type": "object"
       },
@@ -50130,7 +50173,7 @@
         "type": "object"
       },
       "RecommendedActionPreview": {
-        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. A video ad has `video_url`. New shapes can be added, so skip a preview you do not recognize.",
+        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. A video ad has `video_url`. A new version of an automation has `automation_id`. New shapes can be added, so skip a preview you do not recognize.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/RecommendedActionWebsitePreview"
@@ -50143,6 +50186,9 @@
           },
           {
             "$ref": "#/components/schemas/RecommendedActionAdVideoPreview"
+          },
+          {
+            "$ref": "#/components/schemas/RecommendedActionAutomationPreview"
           }
         ]
       },
