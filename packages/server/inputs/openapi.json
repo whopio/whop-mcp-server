@@ -86695,7 +86695,8 @@
               "social_account:read",
               "support_chat:read",
               "tracking_link:basic:read",
-              "tracking_link:stats:read"
+              "tracking_link:stats:read",
+              "waitlist_entry:read"
             ]
           }
         ],
