@@ -38027,7 +38027,8 @@
                 ]
               },
               "title": {
-                "description": "Variant title.",
+                "description": "Variant title. Maximum 80 characters.",
+                "maxLength": 80,
                 "type": [
                   "string",
                   "null"
@@ -47194,7 +47195,7 @@
             ]
           },
           "title": {
-            "description": "Variant display name shown to customers. Maximum 30 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
+            "description": "Variant display name shown to customers. Maximum 80 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
             "example": "Deprecated plan update",
             "type": [
               "string",
@@ -47617,7 +47618,7 @@
             ]
           },
           "title": {
-            "description": "Variant display name shown to customers. Maximum 30 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
+            "description": "Variant display name shown to customers. Maximum 80 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
             "example": "Unlimited Wash Club",
             "type": [
               "string",
@@ -59344,7 +59345,7 @@
             ]
           },
           "title": {
-            "description": "Variant display name shown to customers. Maximum 30 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
+            "description": "Variant display name shown to customers. Maximum 80 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
             "example": "Unlimited Wash Club",
             "type": [
               "string",
@@ -59737,7 +59738,7 @@
             ]
           },
           "title": {
-            "description": "Variant display name shown to customers. Maximum 30 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
+            "description": "Variant display name shown to customers. Maximum 80 characters. A variant created without one defaults to its attribute values joined with ` / `. `null` if no title has been set.",
             "example": "Unlimited Wash Club",
             "type": [
               "string",
@@ -95454,8 +95455,9 @@
                         ]
                       },
                       "title": {
-                        "description": "Variant display name shown to customers.",
+                        "description": "Variant display name shown to customers. Maximum 80 characters.",
                         "example": "Ceramic Coating — Full Vehicle",
+                        "maxLength": 80,
                         "type": [
                           "string",
                           "null"
@@ -129983,8 +129985,9 @@
                               ]
                             },
                             "title": {
-                              "description": "Variant title.",
+                              "description": "Variant title. Maximum 80 characters.",
                               "example": "Unlimited Wash Club",
+                              "maxLength": 80,
                               "type": [
                                 "string",
                                 "null"
@@ -130770,8 +130773,9 @@
                               ]
                             },
                             "title": {
-                              "description": "Variant title.",
+                              "description": "Variant title. Maximum 80 characters.",
                               "example": "Unlimited Wash Club",
+                              "maxLength": 80,
                               "type": [
                                 "string",
                                 "null"
@@ -147908,7 +147912,8 @@
                                   ]
                                 },
                                 "title": {
-                                  "description": "Variant title.",
+                                  "description": "Variant title. Maximum 80 characters.",
+                                  "maxLength": 80,
                                   "type": [
                                     "string",
                                     "null"
@@ -148815,7 +148820,8 @@
                             ]
                           },
                           "title": {
-                            "description": "Variant title.",
+                            "description": "Variant title. Maximum 80 characters.",
+                            "maxLength": 80,
                             "type": [
                               "string",
                               "null"
@@ -149789,7 +149795,7 @@
                                 "title": {
                                   "description": "Product name, shown as the line's label on the receipt.",
                                   "example": "Delivery fee",
-                                  "maxLength": 30,
+                                  "maxLength": 80,
                                   "minLength": 1,
                                   "type": "string"
                                 }
@@ -160137,7 +160143,7 @@
                   },
                   "title": {
                     "example": "Deprecated plan creation",
-                    "maxLength": 30,
+                    "maxLength": 80,
                     "type": [
                       "string",
                       "null"
@@ -160513,7 +160519,7 @@
                   },
                   "title": {
                     "example": "Deprecated plan creation",
-                    "maxLength": 30,
+                    "maxLength": 80,
                     "type": [
                       "string",
                       "null"
@@ -183008,9 +183014,9 @@
                     ]
                   },
                   "title": {
-                    "description": "The display name of the variant shown to customers on the product page. Maximum 30 characters.",
+                    "description": "The display name of the variant shown to customers on the product page. Maximum 80 characters.",
                     "example": "Unlimited Wash Club",
-                    "maxLength": 30,
+                    "maxLength": 80,
                     "type": [
                       "string",
                       "null"
@@ -183524,9 +183530,9 @@
                     ]
                   },
                   "title": {
-                    "description": "The display name of the variant shown to customers on the product page. Maximum 30 characters.",
+                    "description": "The display name of the variant shown to customers on the product page. Maximum 80 characters.",
                     "example": "Unlimited Wash Club",
-                    "maxLength": 30,
+                    "maxLength": 80,
                     "type": [
                       "string",
                       "null"
