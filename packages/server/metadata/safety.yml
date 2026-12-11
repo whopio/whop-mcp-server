@@ -120,6 +120,7 @@ rules:
         - POST /payments
         - POST /payments/{id}/refund
         - POST /payments/{id}/retry
+        - POST /memberships/{id}/change_variant
         - POST /payments/{id}/void
         - POST /payments/{id}/capture
         - POST /waitlist_entries/{id}/approve

@@ -11806,7 +11806,8 @@
           "one_time",
           "manual",
           "subscription",
-          "add_on"
+          "add_on",
+          "variant_change"
         ],
         "example": "subscription_create",
         "type": "string"
@@ -28453,6 +28454,45 @@
         ],
         "type": "string"
       },
+      "LatestMembershipVariantChange": {
+        "properties": {
+          "created_at": {
+            "description": "When the change was requested, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "payment_id": {
+            "description": "The proration payment, prefixed `pay_`.",
+            "example": "pay_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "status": {
+            "description": "`pending` while payment or application is unresolved, `applied` once the variant changes, or `failed` if the charge failed or was canceled. Whop keeps reconciling unresolved payments after 24 hours and refunds any capture after that window. `refund_processing`, `refunded`, and `refund_failed` mean the charge succeeded but the change could not apply.",
+            "enum": [
+              "pending",
+              "applied",
+              "failed",
+              "refund_processing",
+              "refund_failed",
+              "refunded"
+            ],
+            "example": "pending",
+            "type": "string"
+          },
+          "variant_id": {
+            "description": "The requested variant, prefixed `plan_`.",
+            "example": "plan_xxxxxxxxxxxxxx",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_id",
+          "payment_id",
+          "status",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "LedgerAccount": {
         "description": "A ledger account represents a financial account on Whop that can hold many balances.",
         "properties": {
@@ -32744,6 +32784,17 @@
             "$ref": "#/components/schemas/Money",
             "description": "The variant's current up-front price, in the variant's currency. A list price, not necessarily what the buyer paid. `amount` is `\"0.00\"` when the first charge is free."
           },
+          "latest_variant_change": {
+            "description": "The most recent variant change that created a proration payment, with its outcome. `null` if the membership has never had one.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatestMembershipVariantChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "license_key": {
             "description": "The software license key for this membership. Only present when the product includes a software licensing experience.",
             "example": "WHOP-XXXX-XXXX-XXXX",
@@ -32852,6 +32903,14 @@
               }
             ]
           },
+          "scheduled_variant_id": {
+            "description": "The variant scheduled to replace the current variant at renewal, prefixed `plan_`. `null` when no change is scheduled.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "split_pay_current_payments": {
             "description": "Paid installments counted so far on a split pay membership. `null` when the membership is not on split pay, or before its first installment is counted.",
             "example": null,
@@ -32910,6 +32969,8 @@
           "product_id",
           "product",
           "variant_id",
+          "scheduled_variant_id",
+          "latest_variant_change",
           "promo_code_id",
           "billing_period_days",
           "initial_price",
@@ -36394,7 +36455,7 @@
             ]
           },
           "billing_reason": {
-            "description": "Why the charge was created: a first purchase, a renewal, a one-time payment, or a manual charge. `add_on` is a one-time charge that added items to an existing membership.",
+            "description": "Why the charge was created: a first purchase, a renewal, a one-time payment, or a manual charge. `add_on` is a one-time charge to add items to a membership. `variant_change` is a proration charge to change its variant.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BillingReasons"
@@ -134059,7 +134120,7 @@
         }
       ],
       "patch": {
-        "description": "Updates a membership's metadata, scheduled cancellation, renewal payment method, renewal cadence, next renewal date, or renewal price.",
+        "description": "Updates a membership's metadata, scheduled variant change, scheduled cancellation, payment method, renewal cadence, next renewal date, or renewal price.",
         "operationId": "updateMembership",
         "parameters": [],
         "requestBody": {
@@ -134072,6 +134133,12 @@
                     "billing_period_days": 45
                   }
                 },
+                "clear_scheduled_variant": {
+                  "summary": "Clear a scheduled change of variant",
+                  "value": {
+                    "scheduled_variant_id": null
+                  }
+                },
                 "current_period_end": {
                   "summary": "Move the next renewal date",
                   "value": {
@@ -134082,6 +134149,12 @@
                   "summary": "Lower the renewal price",
                   "value": {
                     "renewal_price": 19.99
+                  }
+                },
+                "schedule_variant": {
+                  "summary": "Schedule a change of variant",
+                  "value": {
+                    "scheduled_variant_id": "plan_xxxxxxxxxxxxxx"
                   }
                 }
               },
@@ -134205,6 +134278,14 @@
                     "example": 19.99,
                     "exclusiveMinimum": 0,
                     "type": "number"
+                  },
+                  "scheduled_variant_id": {
+                    "description": "The ID of the variant to switch to at renewal, prefixed `plan_`. It must use the same currency and billing period. Pass `null` to clear the change. Send this field by itself. Requires the member:manage permission.",
+                    "example": "plan_xxxxxxxxxxxxxx",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -134571,6 +134652,256 @@
           }
         ],
         "summary": "Cancel Membership",
+        "tags": [
+          "Memberships"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/memberships/{id}/change_variant": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Membership ID (`mem_` tag).",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Immediately switches an active or trialing membership to another recurring variant on the same account. The new variant must use the same currency and billing period. It must have no initial price and must have unlimited stock. The membership keeps its renewal date and affiliate. A request with charge_now requires payment:charge and a saved card that can be charged without an authentication challenge. Clear any scheduled variant change before using charge_now. A 202 response means a prorated payment was created. Poll the membership to track the outcome in `latest_variant_change`. A higher renewal price without a proration charge requires advance notice. An immediate change with none clears any scheduled change. To switch at renewal, update scheduled_variant_id on the membership.",
+        "operationId": "changeVariantMembership",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "change_variant": {
+                  "summary": "Change the variant immediately",
+                  "value": {
+                    "variant_id": "plan_xxxxxxxxxxxxxx"
+                  }
+                },
+                "charge_upgrade": {
+                  "summary": "Charge the prorated price difference",
+                  "value": {
+                    "proration_behavior": "charge_now",
+                    "variant_id": "plan_xxxxxxxxxxxxxx"
+                  }
+                }
+              },
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "proration_behavior": {
+                    "default": "none",
+                    "description": "Use charge_now to charge the upgrade price difference for the rest of the current period. This requires payment:charge. Clear any scheduled variant change before using charge_now. Use none to switch without charging proration.",
+                    "enum": [
+                      "charge_now",
+                      "none"
+                    ],
+                    "example": "charge_now",
+                    "type": "string"
+                  },
+                  "variant_id": {
+                    "description": "The ID of the new variant, prefixed `plan_`.",
+                    "example": "plan_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "variant_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "variant_changed": {
+                    "value": {
+                      "account": {
+                        "banner_image_url": null,
+                        "id": "biz_xxxxxxxxxxxxxx",
+                        "logo_url": null,
+                        "route": "project-tools",
+                        "title": "Project Tools"
+                      },
+                      "affiliate": null,
+                      "billing_period_days": 30,
+                      "cancel_at_period_end": false,
+                      "cancel_discount": null,
+                      "cancel_option": null,
+                      "canceled_at": null,
+                      "cancellation_reason": null,
+                      "cancels_at": null,
+                      "collection_method": "charge_automatically",
+                      "created_at": "2026-01-01T12:00:00.000Z",
+                      "current_period_end": "2026-01-31T12:00:00.000Z",
+                      "current_period_start": "2026-01-01T12:00:00.000Z",
+                      "expires_at": null,
+                      "external_accounts": null,
+                      "feedback_option": null,
+                      "id": "mem_xxxxxxxxxxxxxx",
+                      "initial_price": {
+                        "amount": "0.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "latest_variant_change": null,
+                      "license_key": null,
+                      "manage_url": "https://whop.com/billing/manage/mber_xxxxxxxxxxxxxx",
+                      "member": null,
+                      "member_id": "mber_xxxxxxxxxxxxxx",
+                      "metadata": {},
+                      "most_recent_action": "renewing_on",
+                      "most_recent_action_at": "2026-01-01T12:00:00.000Z",
+                      "phone_number": null,
+                      "product": {
+                        "id": "prod_xxxxxxxxxxxxxx",
+                        "logo_url": null,
+                        "title": "Project Management"
+                      },
+                      "product_id": "prod_xxxxxxxxxxxxxx",
+                      "promo_code_id": null,
+                      "renewal_price": {
+                        "amount": "80.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "scheduled_variant_id": null,
+                      "split_pay_current_payments": null,
+                      "split_pay_required_payments": null,
+                      "status": "active",
+                      "updated_at": "2026-01-11T12:00:00.000Z",
+                      "user_id": "user_xxxxxxxxxxxxxx",
+                      "variant_id": "plan_proxxxxxxxxxxx"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            },
+            "description": "variant changed"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "proration_payment_pending": {
+                    "value": {
+                      "account": {
+                        "banner_image_url": null,
+                        "id": "biz_xxxxxxxxxxxxxx",
+                        "logo_url": null,
+                        "route": "project-tools",
+                        "title": "Project Tools"
+                      },
+                      "affiliate": null,
+                      "billing_period_days": 30,
+                      "cancel_at_period_end": false,
+                      "cancel_discount": null,
+                      "cancel_option": null,
+                      "canceled_at": null,
+                      "cancellation_reason": null,
+                      "cancels_at": null,
+                      "collection_method": "charge_automatically",
+                      "created_at": "2026-01-01T12:00:00.000Z",
+                      "current_period_end": "2026-01-31T12:00:00.000Z",
+                      "current_period_start": "2026-01-01T12:00:00.000Z",
+                      "expires_at": null,
+                      "external_accounts": null,
+                      "feedback_option": null,
+                      "id": "mem_xxxxxxxxxxxxxx",
+                      "initial_price": {
+                        "amount": "0.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "latest_variant_change": {
+                        "created_at": "2026-01-11T12:00:00.000Z",
+                        "payment_id": "pay_xxxxxxxxxxxxxx",
+                        "status": "pending",
+                        "variant_id": "plan_proxxxxxxxxxxx"
+                      },
+                      "license_key": null,
+                      "manage_url": "https://whop.com/billing/manage/mber_xxxxxxxxxxxxxx",
+                      "member": null,
+                      "member_id": "mber_xxxxxxxxxxxxxx",
+                      "metadata": {},
+                      "most_recent_action": "renewing_on",
+                      "most_recent_action_at": "2026-01-01T12:00:00.000Z",
+                      "phone_number": null,
+                      "product": {
+                        "id": "prod_xxxxxxxxxxxxxx",
+                        "logo_url": null,
+                        "title": "Project Management"
+                      },
+                      "product_id": "prod_xxxxxxxxxxxxxx",
+                      "promo_code_id": null,
+                      "renewal_price": {
+                        "amount": "35.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "scheduled_variant_id": null,
+                      "split_pay_current_payments": null,
+                      "split_pay_required_payments": null,
+                      "status": "active",
+                      "updated_at": "2026-01-11T12:00:00.000Z",
+                      "user_id": "user_xxxxxxxxxxxxxx",
+                      "variant_id": "plan_basicxxxxxxxxx"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            },
+            "description": "proration payment pending"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "variant_id is missing"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "credential lacks the manage scope"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "another billing edit holds the membership lock"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:manage"
+            ]
+          }
+        ],
+        "summary": "Change Membership Variant",
         "tags": [
           "Memberships"
         ]
@@ -145734,7 +146065,8 @@
                 "one_time",
                 "manual",
                 "subscription",
-                "add_on"
+                "add_on",
+                "variant_change"
               ],
               "type": "string"
             }
@@ -145911,7 +146243,8 @@
                   "one_time",
                   "manual",
                   "subscription",
-                  "add_on"
+                  "add_on",
+                  "variant_change"
                 ],
                 "example": "subscription_cycle",
                 "type": "string"
@@ -148130,7 +148463,8 @@
                   "one_time",
                   "manual",
                   "subscription",
-                  "add_on"
+                  "add_on",
+                  "variant_change"
                 ],
                 "example": "subscription_cycle",
                 "type": "string"
@@ -202162,6 +202496,7 @@
                     "decimals": 2,
                     "display_decimals": 2
                   },
+                  "latest_variant_change": null,
                   "license_key": null,
                   "manage_url": null,
                   "member": null,
@@ -202183,6 +202518,7 @@
                     "decimals": 2,
                     "display_decimals": 2
                   },
+                  "scheduled_variant_id": null,
                   "split_pay_current_payments": null,
                   "split_pay_required_payments": null,
                   "status": "active",
@@ -202341,6 +202677,7 @@
                     "decimals": 2,
                     "display_decimals": 2
                   },
+                  "latest_variant_change": null,
                   "license_key": null,
                   "manage_url": null,
                   "member": null,
@@ -202362,6 +202699,7 @@
                     "decimals": 2,
                     "display_decimals": 2
                   },
+                  "scheduled_variant_id": null,
                   "split_pay_current_payments": null,
                   "split_pay_required_payments": null,
                   "status": "trialing",
@@ -202520,6 +202858,7 @@
                     "decimals": 2,
                     "display_decimals": 2
                   },
+                  "latest_variant_change": null,
                   "license_key": null,
                   "manage_url": null,
                   "member": null,
@@ -202541,6 +202880,7 @@
                     "decimals": 2,
                     "display_decimals": 2
                   },
+                  "scheduled_variant_id": null,
                   "split_pay_current_payments": null,
                   "split_pay_required_payments": null,
                   "status": "active",
