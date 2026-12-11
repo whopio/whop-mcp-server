@@ -134454,7 +134454,7 @@
         }
       ],
       "post": {
-        "description": "Cancels a membership, either immediately or at the end of the current billing period. Buyers cannot cancel buy-now-pay-later (`splitit`, `sezzle`) or non-trial split-pay memberships.",
+        "description": "Cancels a membership now and revokes access. To cancel at the end of the current billing period, or to undo a pending cancellation, send `cancel_at_period_end` to `PATCH /memberships/:id` instead. Buyers cannot cancel buy-now-pay-later (`splitit`, `sezzle`) or non-trial split-pay memberships.",
         "operationId": "cancelMembership",
         "parameters": [
           {
@@ -134467,7 +134467,8 @@
               "schema": {
                 "properties": {
                   "cancel_at_period_end": {
-                    "description": "`true` stops auto-renewal and keeps access until the current billing period ends. Omit or `false` revokes access immediately.",
+                    "deprecated": true,
+                    "description": "Deprecated: send `cancel_at_period_end` to `PATCH /memberships/:id` instead. `true` stops auto-renewal and keeps access until the current billing period ends. Omit or `false` revokes access immediately.",
                     "example": true,
                     "type": "boolean"
                   },
