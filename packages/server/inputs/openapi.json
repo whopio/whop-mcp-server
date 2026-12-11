@@ -183356,6 +183356,10 @@
                                   "description": "URL for a related action, such as completing liveness verification or viewing a payment. Absent when no action is available.",
                                   "type": "string"
                                 },
+                                "allows_non_us_address": {
+                                  "description": "Present and `true` when this item accepts an operating address outside the 50 US states and the District of Columbia.",
+                                  "type": "boolean"
+                                },
                                 "alternative_document_label": {
                                   "description": "A document that answers this item in place of `value`, such as an IRS EIN letter when the EIN could not be matched. Send its pages in `files`, with or without a corrected `value`. Absent when only `value` is accepted.",
                                   "example": "IRS EIN letter (CP 575 or 147C) that shows your business's legal name and your EIN on the same letter",
@@ -184721,6 +184725,10 @@
                             "description": "URL for a related action, such as completing liveness verification or viewing a payment. Absent when no action is available.",
                             "type": "string"
                           },
+                          "allows_non_us_address": {
+                            "description": "Present and `true` when this item accepts an operating address outside the 50 US states and the District of Columbia.",
+                            "type": "boolean"
+                          },
                           "alternative_document_label": {
                             "description": "A document that answers this item in place of `value`, such as an IRS EIN letter when the EIN could not be matched. Send its pages in `files`, with or without a corrected `value`. Absent when only `value` is accepted.",
                             "example": "IRS EIN letter (CP 575 or 147C) that shows your business's legal name and your EIN on the same letter",
@@ -185399,6 +185407,10 @@
                           "action_url": {
                             "description": "URL for a related action, such as completing liveness verification or viewing a payment. Absent when no action is available.",
                             "type": "string"
+                          },
+                          "allows_non_us_address": {
+                            "description": "Present and `true` when this item accepts an operating address outside the 50 US states and the District of Columbia.",
+                            "type": "boolean"
                           },
                           "alternative_document_label": {
                             "description": "A document that answers this item in place of `value`, such as an IRS EIN letter when the EIN could not be matched. Send its pages in `files`, with or without a corrected `value`. Absent when only `value` is accepted.",
@@ -186216,6 +186228,10 @@
                           "action_url": {
                             "description": "URL for a related action, such as completing liveness verification or viewing a payment. Absent when no action is available.",
                             "type": "string"
+                          },
+                          "allows_non_us_address": {
+                            "description": "Present and `true` when this item accepts an operating address outside the 50 US states and the District of Columbia.",
+                            "type": "boolean"
                           },
                           "alternative_document_label": {
                             "description": "A document that answers this item in place of `value`, such as an IRS EIN letter when the EIN could not be matched. Send its pages in `files`, with or without a corrected `value`. Absent when only `value` is accepted.",
@@ -187767,6 +187783,10 @@
                           "action_url": {
                             "description": "URL for a related action, such as completing liveness verification or viewing a payment. Absent when no action is available.",
                             "type": "string"
+                          },
+                          "allows_non_us_address": {
+                            "description": "Present and `true` when this item accepts an operating address outside the 50 US states and the District of Columbia.",
+                            "type": "boolean"
                           },
                           "alternative_document_label": {
                             "description": "A document that answers this item in place of `value`, such as an IRS EIN letter when the EIN could not be matched. Send its pages in `files`, with or without a corrected `value`. Absent when only `value` is accepted.",
