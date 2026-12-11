@@ -24083,7 +24083,7 @@
             "type": "string"
           },
           "download_url": {
-            "description": "A short-lived link to download the finished file. `null` until `status` is `completed`, and again once the export has expired.",
+            "description": "A short-lived link to download the finished file. `null` until `status` is `completed`, when a completed export has no records, or after it expires.",
             "example": "https://whop-assets-example.s3.amazonaws.com/uploads/image/2026-01-01/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
             "type": [
               "string",
@@ -24109,7 +24109,7 @@
             ]
           },
           "resource": {
-            "description": "The resource that was exported, e.g. `receipts`, `members`, or `payouts`.",
+            "description": "The resource that was exported, such as `receipts`, `members`, or `payouts`.",
             "enum": [
               "ad_campaigns",
               "ad_groups",
@@ -24138,6 +24138,7 @@
               "webhooks",
               "members",
               "receipts",
+              "tax_reports",
               "unclaimed_memberships",
               "memberships",
               "tracking_links",
@@ -24155,7 +24156,7 @@
             "type": "string"
           },
           "status": {
-            "description": "`pending` or `processing` while the file is generated, `completed` when the download is ready, `failed` if it errored, `expired` once the file has been deleted.",
+            "description": "`pending` or `processing` while generating, `completed` when finished, `failed` on error, or `expired` after Whop deletes the file.",
             "enum": [
               "pending",
               "processing",
@@ -117392,6 +117393,7 @@
                 "webhooks",
                 "members",
                 "receipts",
+                "tax_reports",
                 "unclaimed_memberships",
                 "memberships",
                 "tracking_links",
@@ -117714,7 +117716,7 @@
         }
       ],
       "post": {
-        "description": "Starts an asynchronous export of a resource for an account. Returns the export in `pending`; poll `GET /exports/:id` until `download_url` is set.",
+        "description": "Starts an asynchronous export of a resource for an account. Returns the export in `pending`. Poll `GET /exports/:id` until `status` is `completed` or `failed`, then check `download_url`. The `tax_reports` resource is not available to all accounts yet.",
         "operationId": "createExport",
         "parameters": [
           {
@@ -117740,7 +117742,8 @@
                     "type": "array"
                   },
                   "filters": {
-                    "description": "Resource-specific filters. For a native REST resource, such as `payouts`, `transfers` or `products`, these are the query params of its list endpoint. For a dashboard table, they are the table's filters.",
+                    "additionalProperties": true,
+                    "description": "Resource-specific filters. For a native REST resource, such as `payouts`, `transfers`, or `products`, these are the query parameters of its list endpoint. For a dashboard table, they are the table's filters. For `tax_reports`, pass `document_type`, `from`, and `to`. Pass no other filters. `document_type` is `jurisdiction_report`, `transaction_report`, or `remittance_letter`. `jurisdiction_report` is a CSV of sales and tax totals for each tax jurisdiction. `transaction_report` is a CSV with one row for each sale, refund, or lost dispute and tax jurisdiction. `remittance_letter` is a PDF of the tax Whop collected and remits for the account. `from` and `to` are ISO 8601 timestamps or dates that cover at most 366 days. A date starts at midnight in `timezone`. A period with nothing to report completes with `download_url` set to `null`.",
                     "example": {
                       "include_resource": false,
                       "posted_after": "2026-01-01T12:00:00.000Z",
@@ -117749,7 +117752,7 @@
                     "type": "object"
                   },
                   "resource": {
-                    "description": "The resource to export, e.g. `payouts`, `receipts`, or `members`.",
+                    "description": "The resource to export, such as `payouts`, `receipts`, or `members`.",
                     "enum": [
                       "ad_campaigns",
                       "ad_groups",
@@ -117778,6 +117781,7 @@
                       "webhooks",
                       "members",
                       "receipts",
+                      "tax_reports",
                       "unclaimed_memberships",
                       "memberships",
                       "tracking_links",
@@ -117797,7 +117801,7 @@
                     "type": "boolean"
                   },
                   "timezone": {
-                    "description": "IANA timezone for date columns, e.g. `America/New_York`. Defaults to `UTC`.",
+                    "description": "IANA timezone for date columns, such as `America/New_York`. Defaults to `UTC`.",
                     "example": "America/Chicago",
                     "type": "string"
                   }
@@ -118003,7 +118007,7 @@
     },
     "/exports/{id}": {
       "get": {
-        "description": "Fetches an export's status and, once complete, its download link.",
+        "description": "Fetches an export's status and download link. `download_url` is `null` if a completed export has no records.",
         "operationId": "retrieveExport",
         "responses": {
           "200": {
@@ -191079,9 +191083,9 @@
       "x-whop-summary": "Conversion and engagement events tracked for attribution."
     },
     {
-      "description": "An Export is a CSV of one of an account's dashboard tables, such as members, payments, or disputes. Exports are generated in the background, so a new export starts `pending` and becomes `completed` with a download link.\n\nUse the Exports API to start an export, poll it until `download_url` is set, and list an account's past exports. Each table requires its own export scope, and finished files are deleted after 30 days.\n",
+      "description": "An Export is a CSV or PDF file generated from an account's data, such as members, payments, balance statements, or tax reports. Exports run in the background, starting in `pending` and finishing as `completed` or `failed`.\n\nUse the Exports API to start exports, check their status, and list an account's past exports. Poll `GET /exports/:id` until `status` is `completed` or `failed`, then check `download_url`. Completed exports with no records have `download_url` set to `null`. Each resource requires its own export scope, and Whop deletes finished files after 30 days.\n",
       "name": "Exports",
-      "x-whop-summary": "Asynchronous CSV dumps of an account's dashboard data."
+      "x-whop-summary": "Asynchronous CSV and PDF exports of an account's data."
     },
     {
       "description": "Economic Intelligence is Whop's recommendation engine for an account. Each recommendation is one action: a title the owner sees, a step-by-step brief Whop AI carries out, and the result it expects. Whop generates them from the account's sales, site, ads, and what its owner has said.\n\nUse the Economic Intelligence API to list an account's recommendations, request new ones for a specific goal, and follow each one from `queued` to `ready`, then to `executed` once the owner runs it or `superseded` when a newer one replaces it or you retire it.\n\nRead `economic_intelligence_offers` from account preferences and send one of its keys as `economic_intelligence_duration_key` to turn it on.\n",
