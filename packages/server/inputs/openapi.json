@@ -50161,6 +50161,8 @@
             "enum": [
               "create_message_automation",
               "create_email_automation",
+              "send_message_blast",
+              "send_email_blast",
               "optimize_message_automation",
               "optimize_email_automation",
               "improve_landing_page",
@@ -50300,6 +50302,49 @@
         ],
         "type": "object"
       },
+      "RecommendedActionBlastAudience": {
+        "properties": {
+          "count": {
+            "description": "Recipients counted when the recommendation was written.",
+            "example": 1,
+            "type": "integer"
+          },
+          "label": {
+            "description": "The selected audience's display name.",
+            "example": "All members",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "count"
+        ],
+        "type": "object"
+      },
+      "RecommendedActionBlastPreview": {
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/RecommendedActionBlastAudience",
+            "description": "The audience and recipient count prepared for approval."
+          },
+          "email": {
+            "description": "The final email, or null for a chat message.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecommendedActionEmailPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "audience",
+          "email"
+        ],
+        "type": "object"
+      },
       "RecommendedActionChangedResource": {
         "properties": {
           "id": {
@@ -50380,10 +50425,12 @@
         "properties": {
           "html": {
             "description": "The email's HTML, as rendered for one of the account's members when the action was written.",
+            "example": "<p>Check your payment method.</p>",
             "type": "string"
           },
           "preheader": {
             "description": "The line an inbox shows after the subject. `null` when the email has none.",
+            "example": "Check your payment method.",
             "type": [
               "string",
               "null"
@@ -50391,6 +50438,7 @@
           },
           "subject": {
             "description": "The email's subject line, as rendered for one of the account's members.",
+            "example": "Your renewal is coming up",
             "type": "string"
           }
         },
@@ -50402,7 +50450,7 @@
         "type": "object"
       },
       "RecommendedActionPreview": {
-        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. A video ad has `video_url`. A new version of an automation has `automation_id`. New shapes can be added, so skip a preview you do not recognize.",
+        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. A member blast has `audience`. A video ad has `video_url`. A new version of an automation has `automation_id`. New shapes can be added, so skip a preview you do not recognize.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/RecommendedActionWebsitePreview"
@@ -50412,6 +50460,9 @@
           },
           {
             "$ref": "#/components/schemas/RecommendedActionEmailPreview"
+          },
+          {
+            "$ref": "#/components/schemas/RecommendedActionBlastPreview"
           },
           {
             "$ref": "#/components/schemas/RecommendedActionAdVideoPreview"
@@ -50543,8 +50594,9 @@
           "arguments": {
             "description": "The input of the operation under `api_version`. It holds the path, query and body parameters in one map. A value of the form `{{steps[<index>].<field>}}` reads a field from the response of an earlier step. `<index>` is that step's position in `steps`, counting from 0. The value is replaced before the step is sent.",
             "example": {
-              "id": "plan_xxxxxxxxxxxxxx",
-              "visibility": "hidden"
+              "action_type": "message",
+              "automation_id": "{{steps[0].id}}",
+              "source_code": "import { message } from \"whop:message\";\nexport default () => message.send({\"subject\":\"Your renewal is coming up\",\"text\":\"Check your payment method.\"});"
             },
             "type": "object"
           },
@@ -50558,7 +50610,7 @@
           },
           "operation": {
             "description": "The `operationId` of the API operation the step calls, such as `createExperiment`.",
-            "example": "updatePlan",
+            "example": "createAutomationStep",
             "type": "string"
           },
           "status": {
@@ -50575,7 +50627,7 @@
           },
           "title": {
             "description": "One sentence for the account owner about what the step changes, such as `Add a one-time wash button in the hero`.",
-            "example": "Offer the Ceramic Coating Package on the website",
+            "example": "Message · Renewal reminder",
             "type": "string"
           }
         },
