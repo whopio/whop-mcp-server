@@ -139111,7 +139111,7 @@
         }
       ],
       "post": {
-        "description": "Enrolls the calling user in the Whop partner program, making their partner businesses eligible for earnings. Idempotent — enrolling again keeps the original enrollment time.",
+        "description": "Enrolls the calling user in the Whop partner program, making their partner businesses eligible for earnings, and returns their referral link. Enrolling again keeps the original enrollment time and returns the same link.",
         "operationId": "createReferralPartner",
         "parameters": [
           {
@@ -139126,8 +139126,8 @@
                   "additionalProperties": false,
                   "properties": {
                     "referral_link": {
-                      "description": "The caller's referral link — businesses that sign up through it are attributed to the caller.",
-                      "example": "https://whop.com/network/",
+                      "description": "The caller's personal saved referral link, created if they have none. Businesses that sign up through it are attributed to the caller.",
+                      "example": "https://whop.com/start/",
                       "type": "string"
                     },
                     "whop_partner_enabled_at": {
