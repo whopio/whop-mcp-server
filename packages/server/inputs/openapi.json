@@ -1935,7 +1935,7 @@
             ]
           },
           "region": {
-            "description": "The acquirer region `percentage` and `fixed` describe, for a fee that varies by where the money is processed. `null` for a fee that does not vary by region.",
+            "description": "The region `percentage` and `fixed` describe: where a payment is processed, or where a payout is sent. `null` when they apply in every region.",
             "enum": [
               "usa",
               "eu",
@@ -58235,7 +58235,38 @@
                 "minimum": null,
                 "percentage": 0.0,
                 "region": null,
-                "regions": {},
+                "regions": {
+                  "co": {
+                    "default": {
+                      "fixed": {
+                        "amount": "0.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "percentage": 0.0
+                    },
+                    "fixed": {
+                      "amount": "0.00",
+                      "currency": "usd",
+                      "decimals": 2,
+                      "display_decimals": 2
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "percentage": 0.0,
+                    "reset": {
+                      "fixed": {
+                        "amount": "0.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "percentage": 0.0
+                    },
+                    "source": "default"
+                  }
+                },
                 "reset": {
                   "fixed": {
                     "amount": "0.00",
@@ -58271,7 +58302,38 @@
                 "minimum": null,
                 "percentage": null,
                 "region": null,
-                "regions": {},
+                "regions": {
+                  "co": {
+                    "default": {
+                      "fixed": {
+                        "amount": "0.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "percentage": 0.0
+                    },
+                    "fixed": {
+                      "amount": "0.00",
+                      "currency": "usd",
+                      "decimals": 2,
+                      "display_decimals": 2
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "percentage": 0.0,
+                    "reset": {
+                      "fixed": {
+                        "amount": "0.00",
+                        "currency": "usd",
+                        "decimals": 2,
+                        "display_decimals": 2
+                      },
+                      "percentage": 0.0
+                    },
+                    "source": "default"
+                  }
+                },
                 "reset": {
                   "fixed": {
                     "amount": "2.50",
@@ -64191,6 +64253,17 @@
                       "type": "object"
                     },
                     "description": "Changes to withdrawal fees, keyed by payout method.",
+                    "example": {
+                      "next_day_bank": {
+                        "fixed": 3,
+                        "regions": {
+                          "co": {
+                            "fixed": 2,
+                            "percentage": 0.46
+                          }
+                        }
+                      }
+                    },
                     "type": "object"
                   },
                   "pending_auto_topup": {
