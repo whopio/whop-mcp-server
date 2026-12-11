@@ -59738,6 +59738,7 @@
               "description": "Event types this webhook is subscribed to, in dot form (for example `payment.succeeded`).",
               "enum": [
                 "account.updated",
+                "account.deleted",
                 "account.financing_approved",
                 "account.financing_denied",
                 "account.financing_disabled",
@@ -59899,6 +59900,7 @@
               "description": "The subset of subscribed event types that support sending test payloads, in dot form.",
               "enum": [
                 "account.updated",
+                "account.deleted",
                 "account.financing_approved",
                 "account.financing_denied",
                 "account.financing_disabled",
@@ -60170,6 +60172,7 @@
         "description": "The different event types available",
         "enum": [
           "account.updated",
+          "account.deleted",
           "account.financing_approved",
           "account.financing_denied",
           "account.financing_disabled",
@@ -60347,6 +60350,7 @@
               "description": "Event types this webhook is subscribed to, in dot form (for example `payment.succeeded`).",
               "enum": [
                 "account.updated",
+                "account.deleted",
                 "account.financing_approved",
                 "account.financing_denied",
                 "account.financing_disabled",
@@ -189035,6 +189039,7 @@
                     "items": {
                       "enum": [
                         "account.updated",
+                        "account.deleted",
                         "account.financing_approved",
                         "account.financing_denied",
                         "account.financing_disabled",
@@ -189382,6 +189387,7 @@
                     "items": {
                       "enum": [
                         "account.updated",
+                        "account.deleted",
                         "account.financing_approved",
                         "account.financing_denied",
                         "account.financing_disabled",
@@ -189616,6 +189622,7 @@
               "items": {
                 "enum": [
                   "account.updated",
+                  "account.deleted",
                   "account.financing_approved",
                   "account.financing_denied",
                   "account.financing_disabled",
@@ -190677,6 +190684,343 @@
     }
   ],
   "webhooks": {
+    "account.deleted": {
+      "post": {
+        "description": "Sent when a connected subaccount is deleted, whether the platform deletes it through the API or its owner deletes it on Whop. The payload is the account as it was when it was deleted. Parent platforms subscribe with child_resource_events enabled to be notified when one of their subaccounts is deleted\n\nRequired permissions:\n - `webhook_receive:accounts`",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "description": "A unique identifier for this webhook request",
+              "example": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "description": "The signature of the webhook request with the webhook version prepended",
+              "example": "v1,BASE64ENCODEDSIGNATURE",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "description": "The timestamp in seconds since the Unix epoch that the webhook was sent at on the server",
+              "example": "1727606400",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "account_id": "biz_xxxxxxxxxxxxxx",
+                "api_version": "v1",
+                "api_version_date": "2026-12-09-1",
+                "data": {
+                  "ads_spend_usd": null,
+                  "balances": [],
+                  "banner_image_url": null,
+                  "business_address": null,
+                  "business_name": null,
+                  "business_type": "software",
+                  "can_transfer_pending_balance_to_children": false,
+                  "cancellation_policy": null,
+                  "capabilities": {
+                    "accept_bank_payments": "active",
+                    "accept_bnpl_payments": "inactive",
+                    "accept_card_payments": "active",
+                    "accept_card_present_payments": "inactive",
+                    "bank_deposit": "inactive",
+                    "card_deposit": "inactive",
+                    "card_issuing": "inactive",
+                    "crypto_deposit": "active",
+                    "crypto_payout": "inactive",
+                    "instant_payout": "inactive",
+                    "run_ads": "active",
+                    "standard_payout": "inactive",
+                    "transfer": "inactive"
+                  },
+                  "card_present_readiness": null,
+                  "cards": null,
+                  "collect_vat_id": false,
+                  "company_formation": {
+                    "status": "draft"
+                  },
+                  "country": "us",
+                  "created_at": "2026-01-01T12:00:00.000Z",
+                  "customers_l30d": null,
+                  "deleted_at": null,
+                  "description": "Mobile ceramic coating, paint correction, and interior detailing across the Austin metro.",
+                  "dispute_fighter_enabled": false,
+                  "dispute_rate": null,
+                  "economic_intelligence": false,
+                  "email": "marcus@shinetime.example",
+                  "eula": null,
+                  "external_id": null,
+                  "financing": null,
+                  "funds_release_at": null,
+                  "home_preferences": [],
+                  "id": "biz_xxxxxxxxxxxxxx",
+                  "industry_type": null,
+                  "invoice_prefix": "SHINE",
+                  "level": null,
+                  "logo_url": null,
+                  "merchant_of_record": null,
+                  "metadata": {
+                    "external_id": "shop_4417",
+                    "region": "austin"
+                  },
+                  "onboarding_type": "seller",
+                  "opengraph_image_url": null,
+                  "opengraph_image_variant": null,
+                  "orchestration_enabled": true,
+                  "other_business_description": null,
+                  "other_industry_description": null,
+                  "owner": {
+                    "badges": [],
+                    "id": "user_xxxxxxxxxxxxxx",
+                    "name": "Marcus Webb",
+                    "profile_picture": {
+                      "url": "https://ui-avatars.com/api/"
+                    },
+                    "username": "marcuswebb"
+                  },
+                  "parent_account": null,
+                  "payment_controls": {
+                    "dispute_alert_auto_refund": {
+                      "locked": false,
+                      "threshold_usd": 500
+                    },
+                    "dispute_alert_fee_usd": 29,
+                    "dispute_insurance": null,
+                    "enforce_3ds": false,
+                    "financing_disabled": false,
+                    "high_risk_processing_fee_percentage": 0,
+                    "payment_method_warnings": [],
+                    "pending_auto_topup_fee_percentage": 2.0,
+                    "pending_balance_delay_days": 0,
+                    "reserve": {
+                      "hold_period_days": 90,
+                      "percentage": null
+                    },
+                    "resolution_center_auto_refund": {
+                      "card_threshold_usd": null,
+                      "financing_threshold_usd": null,
+                      "locked": false,
+                      "message": null,
+                      "paypal_threshold_usd": null
+                    },
+                    "restricted_payment_methods": [],
+                    "undated_pending_reason": null,
+                    "withdrawal_schedule": {
+                      "day": null,
+                      "frequency": "manual",
+                      "next_payout_date": null
+                    }
+                  },
+                  "payment_method_configuration": null,
+                  "platform_credits": [],
+                  "privacy_policy": null,
+                  "product_tax_code": null,
+                  "recommended_actions": null,
+                  "require_2fa": false,
+                  "required_actions": [
+                    {
+                      "action": "verify_identity",
+                      "blocked_capabilities": [],
+                      "cta": "https://whop.com/dashboard/biz_xxxxxxxxxxxxxx/balance/",
+                      "cta_label": "Verify now",
+                      "description": "Two-stage paint correction, a three-year ceramic coating, and sealed wheel faces.",
+                      "icon_url": null,
+                      "status": "required",
+                      "title": "Ceramic Coating Package"
+                    }
+                  ],
+                  "return_policy": null,
+                  "route": "biz_xxxxxxxxxxxxxx",
+                  "send_customer_emails": true,
+                  "shipping_policy": null,
+                  "show_joined_whops": true,
+                  "show_reviews_dtc": true,
+                  "show_user_directory": true,
+                  "social_links": [
+                    {
+                      "id": "social_1",
+                      "title": null,
+                      "url": "https://instagram.com/shinetimedetailing",
+                      "website": "instagram"
+                    }
+                  ],
+                  "statement_descriptor": null,
+                  "status": "active",
+                  "status_reason": null,
+                  "store_page_config": {
+                    "accent_color": "blue",
+                    "layout": "featured",
+                    "profile_variant": null,
+                    "whop_affiliate_link": false
+                  },
+                  "target_audience": "Owners of new and enthusiast vehicles in Austin, TX",
+                  "tax_collection_enabled_states": [
+                    "AL",
+                    "AK",
+                    "AZ",
+                    "AR",
+                    "CA",
+                    "CO",
+                    "CT",
+                    "DE",
+                    "DC",
+                    "FL",
+                    "GA",
+                    "HI",
+                    "ID",
+                    "IL",
+                    "IN",
+                    "IA",
+                    "KS",
+                    "KY",
+                    "LA",
+                    "ME",
+                    "MD",
+                    "MA",
+                    "MI",
+                    "MN",
+                    "MS",
+                    "MO",
+                    "MT",
+                    "NE",
+                    "NV",
+                    "NH",
+                    "NJ",
+                    "NM",
+                    "NY",
+                    "NC",
+                    "ND",
+                    "OH",
+                    "OK",
+                    "OR",
+                    "PA",
+                    "RI",
+                    "SC",
+                    "SD",
+                    "TN",
+                    "TX",
+                    "UT",
+                    "VT",
+                    "VA",
+                    "WA",
+                    "WV",
+                    "WI",
+                    "WY"
+                  ],
+                  "tax_identifiers": [],
+                  "tax_remitted_by": "whop",
+                  "tax_type": null,
+                  "terms_of_service": null,
+                  "three_ds_level": null,
+                  "title": "Shine Time Auto Detailing",
+                  "total_earned_usd": 0.0,
+                  "total_usd": null,
+                  "trading": null,
+                  "use_logo_as_opengraph_image_fallback": false,
+                  "verification": {
+                    "business": null,
+                    "individual": null
+                  },
+                  "volume_l30d_usd": null,
+                  "volume_usd": 0.0,
+                  "wallet": null,
+                  "website": null
+                },
+                "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
+                "timestamp": "2025-01-01T00:00:00.000Z",
+                "type": "account.deleted"
+              },
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account ID that this webhook event is associated with",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "api_version": {
+                    "const": "v1",
+                    "description": "The API version for this webhook",
+                    "example": "v1",
+                    "type": "string"
+                  },
+                  "api_version_date": {
+                    "description": "The dated API version (Api-Version-Date) the payload is serialized to",
+                    "example": "2026-07-20",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/Account"
+                  },
+                  "id": {
+                    "description": "A unique ID for every single webhook request",
+                    "example": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "previous_attributes": {
+                    "description": "For some `.updated` events, the old values of the payload fields that changed, keyed by field name. Omitted when no capture is available for the event",
+                    "type": "object"
+                  },
+                  "timestamp": {
+                    "description": "The timestamp in ISO 8601 format that the webhook was sent at on the server",
+                    "example": "2025-01-01T00:00:00.000Z",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "type": {
+                    "const": "account.deleted",
+                    "description": "The webhook event type",
+                    "example": "account.deleted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "api_version",
+                  "api_version_date",
+                  "timestamp",
+                  "type",
+                  "data"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 status to indicate that the data was received successfully"
+          }
+        },
+        "summary": "Account Deleted",
+        "tags": [
+          "Accounts"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
     "account.financing_approved": {
       "post": {
         "description": "Sent when the account is approved for financing and buy-now-pay-later options unlock at checkout\n\nRequired permissions:\n - `webhook_receive:accounts`",
