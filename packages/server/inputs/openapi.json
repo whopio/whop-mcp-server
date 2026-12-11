@@ -5854,6 +5854,13 @@
             "example": 0,
             "type": "number"
           },
+          "reference_files": {
+            "items": {
+              "$ref": "#/components/schemas/File",
+              "description": "Files that give context for the ad, such as a brief, product photos, or brand guidelines, in the order they were sent. They are never shown in the ad."
+            },
+            "type": "array"
+          },
           "result_event": {
             "description": "The Whop pixel event whose attributed count represents results. It's the optimization goal, or the highest-volume attributed event for a campaign that budgets per ad group. `impressions` counts reported impressions. `null` when the goal isn't a Whop-attributed event.",
             "enum": [
@@ -6052,6 +6059,7 @@
           "ad_group",
           "ad_campaign",
           "creatives",
+          "reference_files",
           "content_review",
           "appeal_available_at",
           "decline_reason",
@@ -73012,6 +73020,23 @@
                     },
                     "type": "array"
                   },
+                  "reference_files": {
+                    "description": "Files that give context for the ad, such as a brief, product photos, or brand guidelines. Each file is at most 10 MB. Send PNG, JPEG, WebP, or GIF images, MP4 or MOV videos, PDFs, or plain text or markdown files. They are never shown in the ad.",
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "description": "Uploaded file ID, prefixed `file_`.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 10,
+                    "type": "array"
+                  },
                   "title": {
                     "description": "The display name of the ad.",
                     "example": "Ceramic coating — spring hook",
@@ -73258,7 +73283,7 @@
                     "type": "string"
                   },
                   "creatives": {
-                    "description": "The ad's creative assets. Each entry is an uploaded file id with an optional format; omit format for the original asset. Replaces a live ad's creative. Entries with no format replace it with a carousel's ordered cards.",
+                    "description": "The ad's creative assets. Each entry is an uploaded file id with an optional format. Omit format for the original asset. Replaces a live ad's creative. Entries with no format replace it with a carousel's ordered cards. Send an empty list to remove the creative.",
                     "items": {
                       "properties": {
                         "crop": {
@@ -73355,6 +73380,23 @@
                       ],
                       "type": "object"
                     },
+                    "type": "array"
+                  },
+                  "reference_files": {
+                    "description": "Files that give context for the ad, such as a brief, product photos, or brand guidelines. Each file is at most 10 MB. Send PNG, JPEG, WebP, or GIF images, MP4 or MOV videos, PDFs, or plain text or markdown files. Replaces the ad's reference files. Send an empty list to remove them.",
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "description": "Uploaded file ID, prefixed `file_`.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 10,
                     "type": "array"
                   },
                   "title": {
@@ -193165,6 +193207,7 @@
                   "id": "ad_xxxxxxxxxxxxxx",
                   "issues": [],
                   "primary_texts": [],
+                  "reference_files": [],
                   "status": "rejected",
                   "title": "Ceramic Coating Package",
                   "updated_at": "2026-01-01T12:00:00.000Z",
@@ -193360,6 +193403,13 @@
                         },
                         "type": "array"
                       },
+                      "reference_files": {
+                        "items": {
+                          "$ref": "#/components/schemas/File",
+                          "description": "Files that give context for the ad, such as a brief, product photos, or brand guidelines, in the order they were sent. They are never shown in the ad."
+                        },
+                        "type": "array"
+                      },
                       "status": {
                         "description": "Whether the ad is enabled. `active` and `paused` are set by you. `in_review` and `rejected` come from ad review. An ad that another user adds to the campaign starts as `pending_approval`. It becomes `active` when the business approves it. It becomes `declined` when the business declines it.",
                         "enum": [
@@ -193414,6 +193464,7 @@
                       "ad_group",
                       "ad_campaign",
                       "creatives",
+                      "reference_files",
                       "content_review",
                       "appeal_available_at",
                       "decline_reason",
