@@ -171297,6 +171297,7 @@
                                           "$ref": "#/components/schemas/Money"
                                         },
                                         {
+                                          "example": null,
                                           "type": "null"
                                         }
                                       ]
@@ -172008,6 +172009,7 @@
                                                   "$ref": "#/components/schemas/Money"
                                                 },
                                                 {
+                                                  "example": null,
                                                   "type": "null"
                                                 }
                                               ]
