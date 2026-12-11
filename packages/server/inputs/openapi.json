@@ -9656,6 +9656,14 @@
             "description": "Whether the app has been verified by Whop and is eligible for the featured apps section.",
             "example": false,
             "type": "boolean"
+          },
+          "website_script_url": {
+            "description": "The `https` address of the script Whop adds to the websites of each business that lets this app add its script, such as `https://cdn.example.com/pixel.js`. `null` if the app adds no script.",
+            "example": "https://cdn.shinetime.example/pixel.js",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -9710,7 +9718,8 @@
           "deployment",
           "elements_used",
           "preview_token",
-          "imported_from_url"
+          "imported_from_url",
+          "website_script_url"
         ],
         "type": "object"
       },
@@ -10165,6 +10174,17 @@
             "description": "When the installation last changed, such as a `metadata` update or the account changing the app's permissions, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
             "type": "string"
+          },
+          "website_script": {
+            "description": "The websites of the account this app adds its script to. `null` when the app adds no script.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppInstallationWebsiteScript"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -10174,8 +10194,29 @@
           "external_id",
           "metadata",
           "requesting_reauthorization",
+          "website_script",
           "created_at",
           "updated_at"
+        ],
+        "type": "object"
+      },
+      "AppInstallationWebsiteScript": {
+        "properties": {
+          "all_websites": {
+            "description": "Whether the app adds its script to every website of the account, including ones made later.",
+            "type": "boolean"
+          },
+          "website_ids": {
+            "items": {
+              "description": "When `all_websites` is `false`, the websites the app adds its script to, prefixed `app_`. Empty when it adds it to none.",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "all_websites",
+          "website_ids"
         ],
         "type": "object"
       },
@@ -45930,6 +45971,7 @@
           "developer:manage_webhook",
           "developer:update_app",
           "developer:update_app_authorization",
+          "developer:website_script:create",
           "dms:channel:manage",
           "dms:message:manage",
           "dms:read",
@@ -46237,6 +46279,7 @@
           "DeveloperManageWebhook",
           "DeveloperUpdateApp",
           "DeveloperUpdateAppAuthorization",
+          "DeveloperWebsiteScriptCreate",
           "DmsChannelManage",
           "DmsMessageManage",
           "DmsRead",
@@ -82116,6 +82159,27 @@
                       "last_synced_at": "2026-10-16T21:00:00Z"
                     },
                     "type": "object"
+                  },
+                  "website_script": {
+                    "additionalProperties": false,
+                    "description": "The account's choice of websites the app adds its script to. Only a signed-in team member of the account can change it, not the app.",
+                    "properties": {
+                      "all_websites": {
+                        "description": "Add the app's script to every website of the account, including ones made later.",
+                        "type": "boolean"
+                      },
+                      "website_ids": {
+                        "description": "When `all_websites` is `false`, the websites to add the script to, prefixed `app_`. An empty list removes it from all of them.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "all_websites"
+                    ],
+                    "type": "object"
                   }
                 },
                 "required": [],
@@ -83058,6 +83122,14 @@
                     ],
                     "example": "unlisted",
                     "type": "string"
+                  },
+                  "website_script_url": {
+                    "description": "The `https` address of the script Whop adds to the websites of each business that lets this app add its script, such as `https://cdn.example.com/pixel.js`. Set to `null` to stop adding it.",
+                    "example": "https://cdn.shinetime.example/pixel.js",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -193903,7 +193975,8 @@
                     "store_handle": "shinetime"
                   },
                   "requesting_reauthorization": false,
-                  "updated_at": "2026-01-01T12:00:00.000Z"
+                  "updated_at": "2026-01-01T12:00:00.000Z",
+                  "website_script": null
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
@@ -194049,7 +194122,8 @@
                     "store_handle": "shinetime"
                   },
                   "requesting_reauthorization": false,
-                  "updated_at": "2026-01-01T12:00:00.000Z"
+                  "updated_at": "2026-01-01T12:00:00.000Z",
+                  "website_script": null
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
