@@ -275,6 +275,11 @@
               "null"
             ]
           },
+          "average_review_rating": {
+            "description": "Average star rating across this account's published reviews, from `1.0` to `5.0`. Returns `0.0` when the account has no published reviews.",
+            "example": 0.0,
+            "type": "number"
+          },
           "balances": {
             "items": {
               "$ref": "#/components/schemas/AccountBalanceToken",
@@ -690,6 +695,11 @@
               "null"
             ]
           },
+          "published_reviews_count": {
+            "description": "Published customer reviews across this account's products.",
+            "example": 0,
+            "type": "integer"
+          },
           "recommended_actions": {
             "deprecated": true,
             "description": "DEPRECATED: Use the `GET /economic_intelligence?account_id={account_id}` endpoint instead.",
@@ -1012,6 +1022,8 @@
           "payment_method_configuration",
           "show_joined_whops",
           "show_reviews_dtc",
+          "published_reviews_count",
+          "average_review_rating",
           "show_user_directory",
           "store_page_config",
           "metadata",
@@ -47868,6 +47880,14 @@
             "example": 0.0,
             "type": "number"
           },
+          "business_type": {
+            "description": "Business type the product belongs to. It comes from the product's category, and is the account's own business type when the category allows it. See the [business types and industries glossary](/api-reference/accounts/account#business-types-and-industries-glossary) for valid values. `null` when neither is classified.",
+            "example": "software",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "collect_shipping_address": {
             "description": "Whether checkout collects a shipping address, so the product ships physically. Fulfillment apps use it to skip digital items in mixed carts.",
             "example": false,
@@ -47963,6 +47983,13 @@
               "null"
             ]
           },
+          "faq": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFaq",
+              "description": "Questions and answers shown on the product page, in display order."
+            },
+            "type": "array"
+          },
           "gallery_images": {
             "items": {
               "$ref": "#/components/schemas/ProductGalleryImage",
@@ -48003,6 +48030,14 @@
             "description": "Product ID, prefixed `prod_`.",
             "example": "prod_xxxxxxxxxxxxxx",
             "type": "string"
+          },
+          "industry_type": {
+            "description": "Industry type the product belongs to, within its `business_type`. It comes from the product's category, and is the account's own industry type when the category allows it. `null` when neither is classified.",
+            "example": "activewear",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "labels": {
             "items": {
@@ -48078,6 +48113,10 @@
               "object",
               "null"
             ]
+          },
+          "product_page_config": {
+            "$ref": "#/components/schemas/ProductPageConfig",
+            "description": "Display settings of the product page."
           },
           "product_tax_code": {
             "description": "Tax code for this product. Whop uses it only on direct sales when the account's `tax_remitted_by` is `self`. `null` when the product has no tax code.",
@@ -48242,6 +48281,10 @@
           "owner_user",
           "marketplace_status",
           "variants",
+          "faq",
+          "business_type",
+          "industry_type",
+          "product_page_config",
           "gallery_images"
         ],
         "type": "object"
@@ -48438,6 +48481,31 @@
           "id",
           "name",
           "icon"
+        ],
+        "type": "object"
+      },
+      "ProductFaq": {
+        "properties": {
+          "answer": {
+            "description": "Answer shown when a buyer opens the question.",
+            "example": "Two years.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Question ID, prefixed `faq_`.",
+            "example": "faq_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "question": {
+            "description": "Question shown on the product page.",
+            "example": "How long does it last?",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "answer"
         ],
         "type": "object"
       },
@@ -48953,6 +49021,74 @@
           "logo_url",
           "experiences",
           "gallery_images"
+        ],
+        "type": "object"
+      },
+      "ProductPageConfig": {
+        "properties": {
+          "accent_color": {
+            "description": "Accent color of the product page. `null` when the product page uses the default color.",
+            "enum": [
+              "ruby",
+              "tomato",
+              "red",
+              "crimson",
+              "pink",
+              "plum",
+              "purple",
+              "violet",
+              "iris",
+              "cyan",
+              "teal",
+              "jade",
+              "green",
+              "grass",
+              "brown",
+              "blue",
+              "orange",
+              "indigo",
+              "sky",
+              "mint",
+              "yellow",
+              "amber",
+              "lime",
+              "lemon",
+              "magenta",
+              "gold",
+              "bronze",
+              "gray",
+              null
+            ],
+            "example": "ruby",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "show_reviews": {
+            "description": "Whether the product page shows customer reviews.",
+            "example": false,
+            "type": "boolean"
+          },
+          "show_sale_banner": {
+            "description": "Whether the product page shows a sale banner above the page.",
+            "example": true,
+            "type": "boolean"
+          },
+          "strike_through_percentage": {
+            "description": "Discount the product page shows next to a struck-through price, as a percent, where `20` means 20%. `null` when no discount is shown.",
+            "example": 20.0,
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "accent_color",
+          "show_reviews",
+          "show_sale_banner",
+          "strike_through_percentage"
         ],
         "type": "object"
       },
@@ -52381,6 +52517,11 @@
               "null"
             ]
           },
+          "pinned": {
+            "description": "Whether the account pinned this review to its store page.",
+            "example": false,
+            "type": "boolean"
+          },
           "product": {
             "$ref": "#/components/schemas/ReviewProduct",
             "description": "The product that this review was written for."
@@ -52431,6 +52572,7 @@
           "stars",
           "status",
           "paid_for_product",
+          "pinned",
           "created_at",
           "updated_at",
           "published_at",
@@ -52550,6 +52692,11 @@
               "null"
             ]
           },
+          "pinned": {
+            "description": "Whether the account pinned this review to its store page.",
+            "example": false,
+            "type": "boolean"
+          },
           "published_at": {
             "description": "When the review was published, as an ISO 8601 timestamp. Null if unknown.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -52596,6 +52743,7 @@
           "stars",
           "status",
           "paid_for_product",
+          "pinned",
           "created_at",
           "updated_at",
           "published_at",
@@ -168044,6 +168192,15 @@
             }
           },
           {
+            "description": "Whether to return only the reviews the account pinned to its store page, or only the reviews it did not pin.",
+            "in": "query",
+            "name": "pinned",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "description": "The maximum star rating to include in results, from 1 to 5 inclusive.",
             "in": "query",
             "name": "max_stars",
@@ -191698,6 +191855,7 @@
                 "api_version_date": "2026-12-09-3",
                 "data": {
                   "ads_spend_usd": null,
+                  "average_review_rating": 0.0,
                   "balances": [],
                   "banner_image_url": null,
                   "business_address": null,
@@ -191802,6 +191960,7 @@
                   "platform_credits": [],
                   "privacy_policy": null,
                   "product_tax_code": null,
+                  "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
                   "required_actions": [
@@ -192035,6 +192194,7 @@
                 "api_version_date": "2026-12-09-3",
                 "data": {
                   "ads_spend_usd": null,
+                  "average_review_rating": 0.0,
                   "balances": [],
                   "banner_image_url": null,
                   "business_address": null,
@@ -192139,6 +192299,7 @@
                   "platform_credits": [],
                   "privacy_policy": null,
                   "product_tax_code": null,
+                  "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
                   "required_actions": [
@@ -192372,6 +192533,7 @@
                 "api_version_date": "2026-12-09-3",
                 "data": {
                   "ads_spend_usd": null,
+                  "average_review_rating": 0.0,
                   "balances": [],
                   "banner_image_url": null,
                   "business_address": null,
@@ -192476,6 +192638,7 @@
                   "platform_credits": [],
                   "privacy_policy": null,
                   "product_tax_code": null,
+                  "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
                   "required_actions": [
@@ -192842,6 +193005,7 @@
                 "api_version_date": "2026-12-09-3",
                 "data": {
                   "ads_spend_usd": null,
+                  "average_review_rating": 0.0,
                   "balances": [],
                   "banner_image_url": null,
                   "business_address": null,
@@ -192946,6 +193110,7 @@
                   "platform_credits": [],
                   "privacy_policy": null,
                   "product_tax_code": null,
+                  "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
                   "required_actions": [
@@ -209110,6 +209275,7 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "business_type": "software",
                   "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
@@ -209120,11 +209286,13 @@
                   "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
+                  "faq": [],
                   "gallery_images": [],
                   "global_affiliate_percentage": 30.0,
                   "global_affiliate_status": "enabled",
                   "headline": "A showroom finish that lasts three years",
                   "id": "prod_xxxxxxxxxxxxxx",
+                  "industry_type": null,
                   "labels": [],
                   "logo_url": null,
                   "marketplace_status": "not_available",
@@ -209136,6 +209304,12 @@
                     "id": "user_xxxxxxxxxxxxxx",
                     "name": "Marcus Webb",
                     "username": "marcuswebb"
+                  },
+                  "product_page_config": {
+                    "accent_color": null,
+                    "show_reviews": true,
+                    "show_sale_banner": false,
+                    "strike_through_percentage": null
                   },
                   "product_tax_code": null,
                   "published_reviews_count": 0,
@@ -209278,6 +209452,7 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "business_type": "software",
                   "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
@@ -209288,11 +209463,13 @@
                   "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
+                  "faq": [],
                   "gallery_images": [],
                   "global_affiliate_percentage": 30.0,
                   "global_affiliate_status": "enabled",
                   "headline": "A showroom finish that lasts three years",
                   "id": "prod_xxxxxxxxxxxxxx",
+                  "industry_type": null,
                   "labels": [],
                   "logo_url": null,
                   "marketplace_status": "not_available",
@@ -209304,6 +209481,12 @@
                     "id": "user_xxxxxxxxxxxxxx",
                     "name": "Marcus Webb",
                     "username": "marcuswebb"
+                  },
+                  "product_page_config": {
+                    "accent_color": null,
+                    "show_reviews": true,
+                    "show_sale_banner": false,
+                    "strike_through_percentage": null
                   },
                   "product_tax_code": null,
                   "published_reviews_count": 0,
@@ -209446,6 +209629,7 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "business_type": "software",
                   "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
@@ -209456,11 +209640,13 @@
                   "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
+                  "faq": [],
                   "gallery_images": [],
                   "global_affiliate_percentage": 30.0,
                   "global_affiliate_status": "enabled",
                   "headline": "A showroom finish that lasts three years",
                   "id": "prod_xxxxxxxxxxxxxx",
+                  "industry_type": null,
                   "labels": [],
                   "logo_url": null,
                   "marketplace_status": "live_marketplace",
@@ -209472,6 +209658,12 @@
                     "id": "user_xxxxxxxxxxxxxx",
                     "name": "Marcus Webb",
                     "username": "marcuswebb"
+                  },
+                  "product_page_config": {
+                    "accent_color": null,
+                    "show_reviews": true,
+                    "show_sale_banner": false,
+                    "strike_through_percentage": null
                   },
                   "product_tax_code": null,
                   "published_reviews_count": 0,
@@ -209614,6 +209806,7 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "business_type": "software",
                   "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
@@ -209624,11 +209817,13 @@
                   "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
+                  "faq": [],
                   "gallery_images": [],
                   "global_affiliate_percentage": 30.0,
                   "global_affiliate_status": "enabled",
                   "headline": "A showroom finish that lasts three years",
                   "id": "prod_xxxxxxxxxxxxxx",
+                  "industry_type": null,
                   "labels": [],
                   "logo_url": null,
                   "marketplace_status": "not_available",
@@ -209640,6 +209835,12 @@
                     "id": "user_xxxxxxxxxxxxxx",
                     "name": "Marcus Webb",
                     "username": "marcuswebb"
+                  },
+                  "product_page_config": {
+                    "accent_color": null,
+                    "show_reviews": true,
+                    "show_sale_banner": false,
+                    "strike_through_percentage": null
                   },
                   "product_tax_code": null,
                   "published_reviews_count": 0,
@@ -209782,6 +209983,7 @@
                     "title": "Shine Time Auto Detailing"
                   },
                   "average_review_rating": 0.0,
+                  "business_type": "software",
                   "collect_shipping_address": false,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_cta": null,
@@ -209792,11 +209994,13 @@
                   "dimensions": null,
                   "experiences": [],
                   "external_identifier": null,
+                  "faq": [],
                   "gallery_images": [],
                   "global_affiliate_percentage": 30.0,
                   "global_affiliate_status": "enabled",
                   "headline": "A showroom finish that lasts three years",
                   "id": "prod_xxxxxxxxxxxxxx",
+                  "industry_type": null,
                   "labels": [],
                   "logo_url": null,
                   "marketplace_status": "not_available",
@@ -209808,6 +210012,12 @@
                     "id": "user_xxxxxxxxxxxxxx",
                     "name": "Marcus Webb",
                     "username": "marcuswebb"
+                  },
+                  "product_page_config": {
+                    "accent_color": null,
+                    "show_reviews": true,
+                    "show_sale_banner": false,
+                    "strike_through_percentage": null
                   },
                   "product_tax_code": null,
                   "published_reviews_count": 0,
