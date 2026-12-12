@@ -4071,7 +4071,8 @@
         "description": "The different use cases for generating an account link.",
         "enum": [
           "account_onboarding",
-          "payouts_portal"
+          "payouts_portal",
+          "cards_portal"
         ],
         "type": "string"
       },
@@ -62032,7 +62033,7 @@
                   },
                   "use_case": {
                     "$ref": "#/components/schemas/AccountLinkUseCases",
-                    "description": "The purpose of the account link, such as hosted payouts portal or hosted KYC onboarding."
+                    "description": "The purpose of the account link, such as the hosted payouts portal, the hosted cards portal or hosted KYC onboarding."
                   }
                 },
                 "required": [
