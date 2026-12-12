@@ -75,6 +75,22 @@
     "bot": true,
     "user": false
   },
+  "article:create": {
+    "bot": true,
+    "user": true
+  },
+  "article:delete": {
+    "bot": true,
+    "user": true
+  },
+  "article:read": {
+    "bot": true,
+    "user": true
+  },
+  "article:update": {
+    "bot": true,
+    "user": true
+  },
   "audience:basic:read": {
     "bot": true,
     "user": true
