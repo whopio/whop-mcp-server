@@ -135948,7 +135948,7 @@
                     "type": "integer"
                   },
                   "cancel_at_period_end": {
-                    "description": "`true` cancels at the end of the current billing period (the customer keeps access until then); `false` reverses a pending cancellation.",
+                    "description": "Set to `true` to end access at the end of the billing period. Past-due memberships end immediately. Set to `false` with `member:manage` to undo a period-end cancellation. This keeps any separate `cancels_at` date.",
                     "example": true,
                     "type": "boolean"
                   },
@@ -136302,7 +136302,7 @@
                 "properties": {
                   "cancel_at_period_end": {
                     "deprecated": true,
-                    "description": "Deprecated: send `cancel_at_period_end` to `PATCH /memberships/:id` instead. `true` stops auto-renewal and keeps access until the current billing period ends. Omit or `false` revokes access immediately.",
+                    "description": "Deprecated. Use `PATCH /memberships/{id}` to schedule a cancellation. On this endpoint, `true` cancels at period end unless the membership is past due. Past-due memberships end immediately. Omitting this field or sending `false` ends access immediately.",
                     "example": true,
                     "type": "boolean"
                   },
@@ -174242,7 +174242,7 @@
             }
           },
           {
-            "description": "Filter the events metric to one tracked event name, for example pixel.page or pixel.custom. Pair with breakdown_by=event_name to split by event.",
+            "description": "Filter `traffic_events` by event name, such as `pixel.page` or `pixel.custom`. Use `breakdown_by=event_name` to split by event.",
             "in": "query",
             "name": "event_name",
             "required": false,
@@ -174251,7 +174251,7 @@
             }
           },
           {
-            "description": "Filter the events metric to a canonical group of events: page_view (pixel page views plus whop.com store views), checkout_start (hosted and embedded checkout views), or other. Pair with breakdown_by=event_type to split by group.",
+            "description": "Filter `traffic_events` by group. `page_view` counts pixel page views and whop.com store views. `checkout_start` counts hosted and embedded checkout views. `other` counts the remaining events. Use `breakdown_by=event_type` to split by group.",
             "in": "query",
             "name": "event_type",
             "required": false,
@@ -174265,7 +174265,7 @@
             }
           },
           {
-            "description": "Filter the events metric to one merchant-defined custom event name. Only valid alongside event_name=pixel.custom. Pair with breakdown_by=custom_name to split custom events by name.",
+            "description": "Filter `traffic_events` by custom event name. Requires `event_name=pixel.custom`. Use `breakdown_by=custom_name` to split by name.",
             "in": "query",
             "name": "custom_name",
             "required": false,
@@ -175304,7 +175304,7 @@
       },
       "parameters": [
         {
-          "description": "The metric to retrieve, for example `net_revenue`. The Stats overview lists every metric key. The metric sets the unit and the properties you can filter or break down by.",
+          "description": "The metric key, for example `net_revenue`. See the Stats glossary for units, filters, and breakdowns. Use `GET /stats/{metric}/time_series` for keys from `GET /stats`.",
           "in": "path",
           "name": "metric",
           "required": true,
@@ -175489,7 +175489,7 @@
             }
           },
           {
-            "description": "Filter the events metric to one tracked event name, for example pixel.page or pixel.custom. Pair with breakdown_by=event_name to split by event.",
+            "description": "Filter `traffic_events` by event name, such as `pixel.page` or `pixel.custom`. Use `breakdown_by=event_name` to split by event.",
             "in": "query",
             "name": "event_name",
             "required": false,
@@ -175498,7 +175498,7 @@
             }
           },
           {
-            "description": "Filter the events metric to a canonical group of events: page_view (pixel page views plus whop.com store views), checkout_start (hosted and embedded checkout views), or other. Pair with breakdown_by=event_type to split by group.",
+            "description": "Filter `traffic_events` by group. `page_view` counts pixel page views and whop.com store views. `checkout_start` counts hosted and embedded checkout views. `other` counts the remaining events. Use `breakdown_by=event_type` to split by group.",
             "in": "query",
             "name": "event_type",
             "required": false,
@@ -175512,7 +175512,7 @@
             }
           },
           {
-            "description": "Filter the events metric to one merchant-defined custom event name. Only valid alongside event_name=pixel.custom. Pair with breakdown_by=custom_name to split custom events by name.",
+            "description": "Filter `traffic_events` by custom event name. Requires `event_name=pixel.custom`. Use `breakdown_by=custom_name` to split by name.",
             "in": "query",
             "name": "custom_name",
             "required": false,
