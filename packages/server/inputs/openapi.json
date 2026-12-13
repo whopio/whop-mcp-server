@@ -376,6 +376,11 @@
               }
             ]
           },
+          "checkout_limit_usd": {
+            "description": "The maximum total price, in USD, a buyer can pay in a single checkout for this account. A subaccount inherits its parent platform's limit when the platform has a higher one. Bank wire and ACH push payments can exceed this limit on a one-time USD purchase.",
+            "example": 2500,
+            "type": "integer"
+          },
           "collect_vat_id": {
             "description": "The account's saved preference for offering optional buyer VAT/tax ID entry. Checkouts where Whop collects and remits tax offer entry automatically, regardless of this preference. Does not require a VAT ID to purchase.",
             "example": false,
@@ -1014,6 +1019,7 @@
           "three_ds_level",
           "statement_descriptor",
           "merchant_of_record",
+          "checkout_limit_usd",
           "collect_vat_id",
           "target_audience",
           "dispute_fighter_enabled",
@@ -192995,6 +193001,7 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
+                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
@@ -193334,6 +193341,7 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
+                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
@@ -193673,6 +193681,7 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
+                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
@@ -194145,6 +194154,7 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
+                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
