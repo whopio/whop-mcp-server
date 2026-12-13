@@ -44198,6 +44198,11 @@
             "example": "reader_location",
             "type": "string"
           },
+          "merchant_name": {
+            "description": "The merchant name the reader shows the buyer. It is the account's current name, or the person's name for a personal account. It is `Whop Tap to Pay` when no name is set. A test-mode session returns a fixed name. Pass it as the merchant display name when the reader connects.",
+            "example": "Jack Sharkey the 5th",
+            "type": "string"
+          },
           "on_behalf_of_account": {
             "description": "The account the reader settles payments on. Pass it with `secret` when the reader connects. `null` when Whop settles the payment in the seller's country. Treat the value as opaque.",
             "example": null,
@@ -44225,7 +44230,8 @@
           "platform",
           "secret",
           "location_id",
-          "on_behalf_of_account"
+          "on_behalf_of_account",
+          "merchant_name"
         ],
         "title": "Reader",
         "type": "object"
