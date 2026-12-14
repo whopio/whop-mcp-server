@@ -33356,6 +33356,11 @@
             "example": "active",
             "type": "string"
           },
+          "top_up_eligible": {
+            "description": "Whether the buyer can pay now to add another term to this membership. To do this, create a checkout session for its variant and set `top_up_membership` to this membership. Only memberships on an expiring one-time variant are eligible.",
+            "example": false,
+            "type": "boolean"
+          },
           "updated_at": {
             "description": "When the membership was last changed, as an ISO 8601 timestamp. Reflects the most recent change to the membership itself, so you can reconcile against webhook retries, replays, and backfills.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -33407,6 +33412,7 @@
           "most_recent_action_at",
           "manage_url",
           "cancel_discount",
+          "top_up_eligible",
           "metadata",
           "created_at",
           "updated_at",
@@ -136601,6 +136607,7 @@
                       "split_pay_current_payments": null,
                       "split_pay_required_payments": null,
                       "status": "active",
+                      "top_up_eligible": false,
                       "updated_at": "2026-01-11T12:00:00.000Z",
                       "user_id": "user_xxxxxxxxxxxxxx",
                       "variant_id": "plan_proxxxxxxxxxxx"
@@ -136680,6 +136687,7 @@
                       "split_pay_current_payments": null,
                       "split_pay_required_payments": null,
                       "status": "active",
+                      "top_up_eligible": false,
                       "updated_at": "2026-01-11T12:00:00.000Z",
                       "user_id": "user_xxxxxxxxxxxxxx",
                       "variant_id": "plan_basicxxxxxxxxx"
@@ -204495,6 +204503,7 @@
                   "split_pay_current_payments": null,
                   "split_pay_required_payments": null,
                   "status": "active",
+                  "top_up_eligible": false,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "user_id": "user_xxxxxxxxxxxxxx",
                   "variant_id": "plan_xxxxxxxxxxxxxx"
@@ -204676,6 +204685,7 @@
                   "split_pay_current_payments": null,
                   "split_pay_required_payments": null,
                   "status": "trialing",
+                  "top_up_eligible": false,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "user_id": "user_xxxxxxxxxxxxxx",
                   "variant_id": "plan_xxxxxxxxxxxxxx"
@@ -204857,6 +204867,7 @@
                   "split_pay_current_payments": null,
                   "split_pay_required_payments": null,
                   "status": "active",
+                  "top_up_eligible": false,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "user_id": "user_xxxxxxxxxxxxxx",
                   "variant_id": "plan_xxxxxxxxxxxxxx"
