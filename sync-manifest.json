@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "sourceRepository": "whopio/whop-monorepo",
-  "sourceCommit": "cf8569991b304c44b93bca692e73b1d059247f89",
-  "openapiSha256": "b4dc319c25956e3f65de30c6e8dec07bf91bd1d7dabab394a070474b7d51a76f",
+  "sourceCommit": "7aac2f8a3b5b25522febe978d85b8e804c13cf03",
+  "openapiSha256": "a629a722f1e2acb4badd0f9b6db284d015fb9a4d114f39f73baa2c991b669085",
   "scopeDefinitionsSha256": "56f2cec41c9ae8d3cbf02f50f5a66bae7dea4064dcbf1a71de398b415a93fee1",
-  "managedTreeSha256": "2e20aee424f353ebafc269f2fe5ae114005c112c4f0519ba8689418f975fa913",
+  "managedTreeSha256": "2c7a8b99df24f45dd0b6775c1a381cf7de03e713afb1a102da1a02f97017303d",
   "lockfileSha256": "5420f348bf590e7af4192762a5d1e65f776d670bd4ebad0aade90d556353646c",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
