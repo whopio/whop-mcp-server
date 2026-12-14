@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-09-3",
+          "example": "2026-12-13",
           "type": "string"
         }
       },
@@ -375,11 +375,6 @@
                 "type": "null"
               }
             ]
-          },
-          "checkout_limit_usd": {
-            "description": "The maximum total price, in USD, a buyer can pay in a single checkout for this account. A subaccount inherits its parent platform's limit when the platform has a higher one. Bank wire and ACH push payments can exceed this limit on a one-time USD purchase.",
-            "example": 2500,
-            "type": "integer"
           },
           "collect_vat_id": {
             "description": "The account's saved preference for offering optional buyer VAT/tax ID entry. Checkouts where Whop collects and remits tax offer entry automatically, regardless of this preference. Does not require a VAT ID to purchase.",
@@ -1019,7 +1014,6 @@
           "three_ds_level",
           "statement_descriptor",
           "merchant_of_record",
-          "checkout_limit_usd",
           "collect_vat_id",
           "target_audience",
           "dispute_fighter_enabled",
@@ -4266,6 +4260,17 @@
       },
       "AccountPaymentControls": {
         "properties": {
+          "checkout_limit": {
+            "description": "Highest amount a buyer can pay in one purchase at this account. A purchase in another currency is converted to USD and checked against it. Bank wire and ACH push payments can go above it. The account cannot change it itself. `null` when unavailable.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "dispute_alert_auto_refund": {
             "$ref": "#/components/schemas/AccountDisputeAlertAutoRefundControl",
             "description": "Automatic refund settings for pre-chargeback dispute alerts."
@@ -4418,6 +4423,7 @@
           "withdrawal_schedule",
           "undated_pending_reason",
           "enforce_3ds",
+          "checkout_limit",
           "restricted_payment_methods",
           "payment_method_warnings",
           "dispute_insurance"
@@ -9192,9 +9198,10 @@
               "2026-12-09",
               "2026-12-09-1",
               "2026-12-09-2",
-              "2026-12-09-3"
+              "2026-12-09-3",
+              "2026-12-13"
             ],
-            "example": "2026-12-09-3",
+            "example": "2026-12-13",
             "type": "string"
           },
           "created_at": {
@@ -60552,7 +60559,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-12-09-3",
+            "example": "2026-01-01",
             "type": [
               "string",
               "null"
@@ -61164,7 +61171,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-12-09-3",
+            "example": "2026-01-01",
             "type": [
               "string",
               "null"
@@ -61583,7 +61590,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-09-3"
+    "x-api-version-date": "2026-12-13"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -81349,9 +81356,10 @@
                       "2026-12-09",
                       "2026-12-09-1",
                       "2026-12-09-2",
-                      "2026-12-09-3"
+                      "2026-12-09-3",
+                      "2026-12-13"
                     ],
-                    "example": "2026-12-09-3",
+                    "example": "2026-12-13",
                     "type": "string"
                   },
                   "expires_at": {
@@ -81854,9 +81862,10 @@
                       "2026-12-09",
                       "2026-12-09-1",
                       "2026-12-09-2",
-                      "2026-12-09-3"
+                      "2026-12-09-3",
+                      "2026-12-13"
                     ],
-                    "example": "2026-12-09-3",
+                    "example": "2026-12-13",
                     "type": "string"
                   },
                   "expires_at": {
@@ -191356,7 +191365,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-12-09-3",
+                    "example": "2026-01-01",
                     "type": [
                       "string",
                       "null"
@@ -191704,7 +191713,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-12-09-3",
+                    "example": "2026-01-01",
                     "type": [
                       "string",
                       "null"
@@ -193068,7 +193077,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193096,7 +193105,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
@@ -193142,6 +193150,12 @@
                   },
                   "parent_account": null,
                   "payment_controls": {
+                    "checkout_limit": {
+                      "amount": "2500.00",
+                      "currency": "usd",
+                      "decimals": 2,
+                      "display_decimals": 2
+                    },
                     "dispute_alert_auto_refund": {
                       "locked": false,
                       "threshold_usd": 500
@@ -193408,7 +193422,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193436,7 +193450,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
@@ -193482,6 +193495,12 @@
                   },
                   "parent_account": null,
                   "payment_controls": {
+                    "checkout_limit": {
+                      "amount": "2500.00",
+                      "currency": "usd",
+                      "decimals": 2,
+                      "display_decimals": 2
+                    },
                     "dispute_alert_auto_refund": {
                       "locked": false,
                       "threshold_usd": 500
@@ -193748,7 +193767,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193776,7 +193795,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
@@ -193822,6 +193840,12 @@
                   },
                   "parent_account": null,
                   "payment_controls": {
+                    "checkout_limit": {
+                      "amount": "2500.00",
+                      "currency": "usd",
+                      "decimals": 2,
+                      "display_decimals": 2
+                    },
                     "dispute_alert_auto_refund": {
                       "locked": false,
                       "threshold_usd": 500
@@ -194088,7 +194112,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -194221,7 +194245,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -194249,7 +194273,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "checkout_limit_usd": 2500,
                   "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
@@ -194295,6 +194318,12 @@
                   },
                   "parent_account": null,
                   "payment_controls": {
+                    "checkout_limit": {
+                      "amount": "2500.00",
+                      "currency": "usd",
+                      "decimals": 2,
+                      "display_decimals": 2
+                    },
                     "dispute_alert_auto_refund": {
                       "locked": false,
                       "threshold_usd": 500
@@ -194567,7 +194596,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -194951,7 +194980,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -195360,7 +195389,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -195775,7 +195804,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -196208,7 +196237,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -196355,7 +196384,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -196502,7 +196531,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -196925,7 +196954,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197348,7 +197377,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197771,7 +197800,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -198194,7 +198223,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198363,7 +198392,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198532,7 +198561,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198701,7 +198730,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198870,7 +198899,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199011,7 +199040,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199152,7 +199181,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199293,7 +199322,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199434,7 +199463,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199575,7 +199604,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -199840,7 +199869,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -200119,7 +200148,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "completed": true,
                   "course": {
@@ -200263,7 +200292,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -200404,7 +200433,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200600,7 +200629,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200796,7 +200825,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -200937,7 +200966,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201082,7 +201111,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201227,7 +201256,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201372,7 +201401,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201517,7 +201546,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201662,7 +201691,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201807,7 +201836,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201952,7 +201981,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "events": [
                     {
@@ -202412,7 +202441,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -202542,7 +202571,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -202672,7 +202701,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -202812,7 +202841,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -202945,7 +202974,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203129,7 +203158,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203313,7 +203342,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203497,7 +203526,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203681,7 +203710,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203865,7 +203894,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "balances": [
                     {
@@ -204009,7 +204038,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -204176,7 +204205,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -204343,7 +204372,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204524,7 +204553,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204705,7 +204734,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204886,7 +204915,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205207,7 +205236,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205528,7 +205557,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205849,7 +205878,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206170,7 +206199,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206483,7 +206512,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206804,7 +206833,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -207125,7 +207154,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -207680,7 +207709,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -208233,7 +208262,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -208780,7 +208809,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -208922,7 +208951,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -209529,7 +209558,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -209849,7 +209878,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210169,7 +210198,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210489,7 +210518,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210666,7 +210695,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210843,7 +210872,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211020,7 +211049,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211197,7 +211226,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211374,7 +211403,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -211544,7 +211573,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -211714,7 +211743,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211893,7 +211922,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212068,7 +212097,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212243,7 +212272,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212394,7 +212423,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212542,7 +212571,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212734,7 +212763,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -212876,7 +212905,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "carrier": "ups",
@@ -213018,7 +213047,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -213204,7 +213233,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -213457,7 +213486,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -213847,7 +213876,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -214237,7 +214266,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -214615,7 +214644,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-09-3",
+                "api_version_date": "2026-12-13",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,
