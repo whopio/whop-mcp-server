@@ -15503,6 +15503,15 @@
               "null"
             ]
           },
+          "trial_eligibility": {
+            "description": "Free trial eligibility for the checkout variant. `once_per_variant` skips the trial if the buyer previously held the variant. `always` applies the configured trial regardless of buyer history.",
+            "enum": [
+              "once_per_variant",
+              "always"
+            ],
+            "example": "once_per_variant",
+            "type": "string"
+          },
           "updated_at": {
             "description": "When the checkout configuration was last updated, as an ISO 8601 timestamp.",
             "type": "string"
@@ -15527,6 +15536,7 @@
           "mode",
           "currency",
           "variant",
+          "trial_eligibility",
           "affiliate_code",
           "metadata",
           "redirect_url",
@@ -47350,7 +47360,7 @@
           },
           "initial_price_due": {
             "$ref": "#/components/schemas/Money",
-            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. The trial does not apply when the viewing user has already used one for this variant. Stated in `currency`."
+            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. This estimate uses the viewing user's variant history. A checkout configuration with `trial_eligibility: always` can apply the configured trial regardless of this history. Stated in `currency`."
           },
           "internal_notes": {
             "description": "Private notes not shown to customers. `null` unless the actor has the `plan:basic:read` scope on the variant's account.",
@@ -47783,7 +47793,7 @@
           },
           "initial_price_due": {
             "$ref": "#/components/schemas/Money",
-            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. The trial does not apply when the viewing user has already used one for this variant. Stated in `currency`."
+            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. This estimate uses the viewing user's variant history. A checkout configuration with `trial_eligibility: always` can apply the configured trial regardless of this history. Stated in `currency`."
           },
           "internal_notes": {
             "description": "Private notes not shown to customers. `null` unless the actor has the `plan:basic:read` scope on the variant's account.",
@@ -59501,7 +59511,7 @@
           },
           "initial_price_due": {
             "$ref": "#/components/schemas/Money",
-            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. The trial does not apply when the viewing user has already used one for this variant. Stated in `currency`."
+            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. This estimate uses the viewing user's variant history. A checkout configuration with `trial_eligibility: always` can apply the configured trial regardless of this history. Stated in `currency`."
           },
           "internal_notes": {
             "description": "Private notes not shown to customers. `null` unless the actor has the `plan:basic:read` scope on the variant's account.",
@@ -59904,7 +59914,7 @@
           },
           "initial_price_due": {
             "$ref": "#/components/schemas/Money",
-            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. The trial does not apply when the viewing user has already used one for this variant. Stated in `currency`."
+            "description": "Total charged at checkout for one unit, before promo codes and tax. For recurring variants it is `initial_price` plus the first `renewal_price`. It is `initial_price` alone while a free trial applies or the `subscription_starts_at` metadata key is in the future. This estimate uses the viewing user's variant history. A checkout configuration with `trial_eligibility: always` can apply the configured trial regardless of this history. Stated in `currency`."
           },
           "internal_notes": {
             "description": "Private notes not shown to customers. `null` unless the actor has the `plan:basic:read` scope on the variant's account.",
@@ -95889,6 +95899,15 @@
                               "null"
                             ]
                           },
+                          "trial_eligibility": {
+                            "description": "Free trial eligibility for the checkout variant. `once_per_variant` skips the trial if the buyer previously held the variant. `always` applies the configured trial regardless of buyer history.",
+                            "enum": [
+                              "once_per_variant",
+                              "always"
+                            ],
+                            "example": "once_per_variant",
+                            "type": "string"
+                          },
                           "updated_at": {
                             "description": "When the checkout configuration was last updated, as an ISO 8601 timestamp.",
                             "example": "2026-01-01T12:00:00.000Z",
@@ -96015,7 +96034,8 @@
                           "created_at",
                           "updated_at",
                           "account_id",
-                          "mode"
+                          "mode",
+                          "trial_eligibility"
                         ],
                         "type": "object"
                       },
@@ -96243,6 +96263,16 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "trial_eligibility": {
+                    "default": "once_per_variant",
+                    "description": "`once_per_variant` skips repeat trials. `always` ignores history and requires `plan:update`.",
+                    "enum": [
+                      "once_per_variant",
+                      "always"
+                    ],
+                    "example": "always",
+                    "type": "string"
                   },
                   "variant": {
                     "description": "Variant attributes used to create or find a variant for this checkout configuration. Mutually exclusive with `variant_id`.",
@@ -96630,6 +96660,15 @@
                         "null"
                       ]
                     },
+                    "trial_eligibility": {
+                      "description": "Free trial eligibility for the checkout variant. `once_per_variant` skips the trial if the buyer previously held the variant. `always` applies the configured trial regardless of buyer history.",
+                      "enum": [
+                        "once_per_variant",
+                        "always"
+                      ],
+                      "example": "once_per_variant",
+                      "type": "string"
+                    },
                     "updated_at": {
                       "description": "When the checkout configuration was last updated, as an ISO 8601 timestamp.",
                       "example": "2026-01-01T12:00:00.000Z",
@@ -96756,7 +96795,8 @@
                     "created_at",
                     "updated_at",
                     "account_id",
-                    "mode"
+                    "mode",
+                    "trial_eligibility"
                   ],
                   "type": "object"
                 }
@@ -96987,6 +97027,15 @@
                         "null"
                       ]
                     },
+                    "trial_eligibility": {
+                      "description": "Free trial eligibility for the checkout variant. `once_per_variant` skips the trial if the buyer previously held the variant. `always` applies the configured trial regardless of buyer history.",
+                      "enum": [
+                        "once_per_variant",
+                        "always"
+                      ],
+                      "example": "once_per_variant",
+                      "type": "string"
+                    },
                     "updated_at": {
                       "description": "When the checkout configuration was last updated, as an ISO 8601 timestamp.",
                       "example": "2026-01-01T12:00:00.000Z",
@@ -97113,7 +97162,8 @@
                     "created_at",
                     "updated_at",
                     "account_id",
-                    "mode"
+                    "mode",
+                    "trial_eligibility"
                   ],
                   "type": "object"
                 }
@@ -192785,7 +192835,7 @@
       "x-whop-summary": "Discounts that creators configure for checkout."
     },
     {
-      "description": "A Checkout Configuration is a reusable checkout link owned by an account. In `payment` mode it sells a specific variant; in `setup` mode it collects and saves payment details without charging. Each configuration can also override which payment methods are accepted and how 3D Secure is enforced for that checkout.\n\nUse the Checkout Configurations API to create checkout links for an existing or inline variant, list configurations for an account, retrieve the configuration behind a checkout URL, and delete links that should no longer be used.\n",
+      "description": "A Checkout Configuration is a reusable checkout link owned by an account. In `payment` mode, the link sells a specific variant. In `setup` mode, it saves payment details without charging. Each configuration can override the accepted payment methods and the 3D Secure policy. To manage free trial eligibility yourself, set `trial_eligibility` to `always` in payment mode.\n\nUse the Checkout Configurations API to create a checkout link for an existing or inline variant. You can list configurations for an account or retrieve the configuration behind a checkout URL. Delete checkout links you no longer use.\n",
       "name": "Checkout Configurations",
       "x-whop-summary": "Turn a variant into a shareable, prefilled checkout link."
     },
