@@ -88804,13 +88804,17 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "account_id": {
+                    "description": "The account to preview for, prefixed `biz_`. Required without `member_id`.",
+                    "type": "string"
+                  },
                   "member_id": {
-                    "description": "The member to preview the step for, prefixed `mber_`.",
+                    "description": "The member to preview the step for, prefixed `mber_`. Without one, the step previews with its code's `example`.",
                     "example": "mber_xxxxxxxxxxxxxx",
                     "type": "string"
                   },
                   "trigger_resource_id": {
-                    "description": "ID of the record the automation's trigger event was about for this member, such as a `pay_` payment.",
+                    "description": "ID of the record the automation's trigger event was about for this member, such as a `pay_` payment. Needs `member_id`.",
                     "example": "pay_xxxxxxxxxxxxxx",
                     "type": [
                       "string",
@@ -88818,9 +88822,6 @@
                     ]
                   }
                 },
-                "required": [
-                  "member_id"
-                ],
                 "type": "object"
               }
             }
