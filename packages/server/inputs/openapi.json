@@ -38154,7 +38154,7 @@
                 "type": "string"
               },
               "description": {
-                "description": "Variant description.",
+                "description": "Variant description. Maximum 1000 characters.",
                 "type": [
                   "string",
                   "null"
@@ -38177,6 +38177,7 @@
               "initial_price": {
                 "description": "Additional amount charged on the first purchase, in the variant currency. For recurring variants without a trial, the first charge includes this amount plus renewal_price.",
                 "example": 31,
+                "minimum": 0,
                 "type": [
                   "number",
                   "null"
@@ -38331,6 +38332,7 @@
               },
               "renewal_price": {
                 "description": "Recurring price in the variant currency.",
+                "minimum": 0,
                 "type": [
                   "number",
                   "null"
@@ -66657,7 +66659,7 @@
                     "type": "array"
                   },
                   "merchant_of_record": {
-                    "description": "Set it to `account` to make the account the merchant of record. Only some business categories can switch. A subaccount can also switch when Whop has approved its platform. Its business category must not be prohibited. The business must be verified and registered in the United States. The switch cannot be undone. The response shows `pending` until approval. Checkout takes no payments until then. After the switch, the account accepts only card, Apple Pay, Google Pay and crypto payments. PayPal, buy now pay later and local payment methods stop. Requires the `payout:account:update` scope on your API key.",
+                    "description": "Set it to `account` to make the account the merchant of record. Only some business categories can switch. A subaccount can also switch when Whop has approved its platform. Its business category must not be prohibited. The business must be verified and registered in the United States. The switch cannot be undone. The response shows `pending` until approval. Checkout takes no payments until then. After the switch, the account accepts only card, Apple Pay, Google Pay, crypto and bank wire payments. PayPal, buy now pay later and local payment methods stop. Requires the `payout:account:update` scope on your API key.",
                     "enum": [
                       "account"
                     ],
@@ -96167,6 +96169,7 @@
                     "description": "Checkout appearance over the variant's and account's: hex colors, a font key and a corner shape.",
                     "properties": {
                       "background_color": {
+                        "pattern": "^#[0-9a-fA-F]{6}$",
                         "type": [
                           "string",
                           "null"
@@ -96186,12 +96189,14 @@
                         ]
                       },
                       "button_color": {
+                        "pattern": "^#[0-9a-fA-F]{6}$",
                         "type": [
                           "string",
                           "null"
                         ]
                       },
                       "font_family": {
+                        "description": "One of `system`, `roboto`, `open_sans`.",
                         "type": [
                           "string",
                           "null"
@@ -96344,8 +96349,9 @@
                         ]
                       },
                       "description": {
-                        "description": "Customer-visible variant description.",
+                        "description": "Customer-visible variant description. Maximum 1000 characters.",
                         "example": "Two hand washes a month, interior vacuum, and a quarterly sealant top-up.",
+                        "maxLength": 1000,
                         "type": [
                           "string",
                           "null"
@@ -96368,8 +96374,9 @@
                         ]
                       },
                       "initial_price": {
-                        "description": "Initial purchase price in the variant currency.",
+                        "description": "Initial purchase price in the variant currency. Omit it for 0.",
                         "example": 249,
+                        "minimum": 0,
                         "type": [
                           "number",
                           "null"
@@ -96449,16 +96456,18 @@
                         ]
                       },
                       "renewal_price": {
-                        "description": "Recurring price charged each billing period.",
+                        "description": "Recurring price charged each billing period. Omit it for 0.",
                         "example": 59,
+                        "minimum": 0,
                         "type": [
                           "number",
                           "null"
                         ]
                       },
                       "stock": {
-                        "description": "Units available for purchase.",
+                        "description": "Units available for purchase. Omit it for unlimited stock.",
                         "example": 25,
+                        "minimum": 0,
                         "type": [
                           "integer",
                           "null"
@@ -96490,6 +96499,7 @@
                       "trial_period_days": {
                         "description": "Free trial days before the first renewal charge.",
                         "example": 7,
+                        "minimum": 0,
                         "type": [
                           "integer",
                           "null"
@@ -130982,7 +130992,7 @@
                               "type": "string"
                             },
                             "description": {
-                              "description": "Variant description.",
+                              "description": "Variant description. Maximum 1000 characters.",
                               "type": [
                                 "string",
                                 "null"
@@ -131005,6 +131015,7 @@
                             "initial_price": {
                               "description": "Additional amount charged on the first purchase, in the variant currency. For recurring variants without a trial, the first charge includes this amount plus renewal_price.",
                               "example": 99,
+                              "minimum": 0,
                               "type": [
                                 "number",
                                 "null"
@@ -131154,6 +131165,7 @@
                             "renewal_price": {
                               "description": "Recurring price in the variant currency.",
                               "example": 499,
+                              "minimum": 0,
                               "type": [
                                 "number",
                                 "null"
@@ -131770,7 +131782,7 @@
                               "type": "string"
                             },
                             "description": {
-                              "description": "Variant description.",
+                              "description": "Variant description. Maximum 1000 characters.",
                               "type": [
                                 "string",
                                 "null"
@@ -131793,6 +131805,7 @@
                             "initial_price": {
                               "description": "Additional amount charged on the first purchase, in the variant currency. For recurring variants without a trial, the first charge includes this amount plus renewal_price.",
                               "example": 99,
+                              "minimum": 0,
                               "type": [
                                 "number",
                                 "null"
@@ -131942,6 +131955,7 @@
                             "renewal_price": {
                               "description": "Recurring price in the variant currency.",
                               "example": 499,
+                              "minimum": 0,
                               "type": [
                                 "number",
                                 "null"
@@ -148948,7 +148962,7 @@
                                   "type": "string"
                                 },
                                 "description": {
-                                  "description": "Variant description.",
+                                  "description": "Variant description. Maximum 1000 characters.",
                                   "type": [
                                     "string",
                                     "null"
@@ -148970,6 +148984,7 @@
                                 },
                                 "initial_price": {
                                   "description": "Additional amount charged on the first purchase, in the variant currency. For recurring variants without a trial, the first charge includes this amount plus renewal_price.",
+                                  "minimum": 0,
                                   "type": [
                                     "number",
                                     "null"
@@ -149116,6 +149131,7 @@
                                 },
                                 "renewal_price": {
                                   "description": "Recurring price in the variant currency.",
+                                  "minimum": 0,
                                   "type": [
                                     "number",
                                     "null"
@@ -149843,7 +149859,7 @@
                             "type": "string"
                           },
                           "description": {
-                            "description": "Variant description.",
+                            "description": "Variant description. Maximum 1000 characters.",
                             "type": [
                               "string",
                               "null"
@@ -149865,6 +149881,7 @@
                           },
                           "initial_price": {
                             "description": "Additional amount charged on the first purchase, in the variant currency. For recurring variants without a trial, the first charge includes this amount plus renewal_price.",
+                            "minimum": 0,
                             "type": [
                               "number",
                               "null"
@@ -150024,6 +150041,7 @@
                           },
                           "renewal_price": {
                             "description": "Recurring price in the variant currency.",
+                            "minimum": 0,
                             "type": [
                               "number",
                               "null"
@@ -161213,6 +161231,7 @@
                           "type": "string"
                         },
                         "name": {
+                          "pattern": "\\S",
                           "type": "string"
                         },
                         "order": {
@@ -161236,6 +161255,7 @@
                     ]
                   },
                   "description": {
+                    "maxLength": 1000,
                     "type": [
                       "string",
                       "null"
@@ -161262,6 +161282,7 @@
                     ]
                   },
                   "initial_price": {
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -161320,6 +161341,7 @@
                     "type": "string"
                   },
                   "renewal_price": {
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -161340,6 +161362,7 @@
                     ]
                   },
                   "stock": {
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
@@ -161367,6 +161390,7 @@
                     ]
                   },
                   "trial_period_days": {
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
@@ -161581,6 +161605,7 @@
                           "type": "string"
                         },
                         "name": {
+                          "pattern": "\\S",
                           "type": "string"
                         },
                         "order": {
@@ -161604,6 +161629,7 @@
                     ]
                   },
                   "description": {
+                    "maxLength": 1000,
                     "type": [
                       "string",
                       "null"
@@ -161630,6 +161656,7 @@
                     ]
                   },
                   "initial_price": {
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -161684,6 +161711,7 @@
                     "type": "string"
                   },
                   "renewal_price": {
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -161704,6 +161732,7 @@
                     ]
                   },
                   "stock": {
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
@@ -161743,6 +161772,7 @@
                     ]
                   },
                   "trial_period_days": {
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
@@ -184065,7 +184095,7 @@
                     ]
                   },
                   "checkout_styling": {
-                    "description": "Checkout styling overrides for this variant.",
+                    "description": "Checkout styling overrides for this variant. `background_color` and `button_color` take six-digit hex colors such as `#0B1117`. `font_family` is one of `system`, `roboto`, `open_sans`. `border_style` is one of `rounded`, `pill`, `rectangular`.",
                     "example": {
                       "background_color": "#0f172a",
                       "border_style": "rounded",
@@ -184100,8 +184130,9 @@
                           "type": "string"
                         },
                         "name": {
-                          "description": "The name of the custom field.",
+                          "description": "The question shown at checkout. Required for a new field.",
                           "example": "Vehicle make and model",
+                          "pattern": "\\S",
                           "type": "string"
                         },
                         "order": {
@@ -184131,8 +184162,9 @@
                     ]
                   },
                   "description": {
-                    "description": "A text description of the variant displayed to customers on the product page.",
+                    "description": "A text description of the variant displayed to customers on the product page. Maximum 1000 characters.",
                     "example": "Two hand washes a month, interior vacuum, and a quarterly sealant top-up.",
+                    "maxLength": 1000,
                     "type": [
                       "string",
                       "null"
@@ -184164,8 +184196,9 @@
                     ]
                   },
                   "initial_price": {
-                    "description": "Initial amount charged in the variant's currency, e.g. 10.43 for $10.43. A paid fiat variant charges at least 1.00 in its currency; use 0 for free.",
+                    "description": "Initial amount charged in the variant's currency, such as 10.43 for $10.43. A paid fiat variant charges at least 1.00 in its currency. Use 0 for free. `null` is rejected.",
                     "example": 0,
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -184180,7 +184213,7 @@
                     ]
                   },
                   "metadata": {
-                    "description": "Custom key-value pairs to store on the variant. Included in webhook payloads for payment and membership events. Max 50 keys, 100 chars per key, 500 chars per string value. The reserved keys `custom_cta` (a checkout call-to-action button label — one of the product custom CTA values, e.g. `subscribe`, `get_offer`) and `custom_cta_url` (a URL the button links to; web or `tel:`) override the product's call to action for this variant and are validated on save.",
+                    "description": "Custom key-value pairs to store on the variant. Included in webhook payloads for payment and membership events. Max 50 keys, 100 chars per key, 500 chars per string value. Reserved keys are validated on save. `custom_cta` is the checkout button label, such as `subscribe` or `get_offer`. `custom_cta_url` is the web or `tel:` link it opens. `subscription_starts_at` is an ISO 8601 time when a `renewal` variant's first billing period starts. It can't be combined with a free trial or split pay.",
                     "example": {
                       "bay": "2",
                       "custom_cta": "subscribe",
@@ -184249,8 +184282,9 @@
                     "type": "string"
                   },
                   "renewal_price": {
-                    "description": "The amount charged each billing period for recurring variants, in the variant's currency. A paid fiat variant charges at least 1.00 in its currency.",
+                    "description": "The amount charged each billing period for recurring variants, in the variant's currency. A paid fiat variant charges at least 1.00 in its currency. `null` is rejected.",
                     "example": 59,
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -184275,8 +184309,9 @@
                     ]
                   },
                   "stock": {
-                    "description": "The maximum number of units available for purchase. Ignored when unlimited_stock is true.",
+                    "description": "The maximum number of units available for purchase. Ignored when unlimited_stock is true. `null` is rejected.",
                     "example": 25,
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
@@ -184308,6 +184343,7 @@
                   "trial_period_days": {
                     "description": "Free trial duration before the first recurring charge.",
                     "example": 7,
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
@@ -184565,7 +184601,7 @@
                     ]
                   },
                   "checkout_styling": {
-                    "description": "Checkout styling overrides for this variant.",
+                    "description": "Checkout styling overrides for this variant. `background_color` and `button_color` take six-digit hex colors such as `#0B1117`. `font_family` is one of `system`, `roboto`, `open_sans`. `border_style` is one of `rounded`, `pill`, `rectangular`.",
                     "example": {
                       "background_color": "#0f172a",
                       "border_style": "rounded",
@@ -184600,8 +184636,9 @@
                           "type": "string"
                         },
                         "name": {
-                          "description": "The name of the custom field.",
+                          "description": "The question shown at checkout. Required for a new field.",
                           "example": "Vehicle make and model",
+                          "pattern": "\\S",
                           "type": "string"
                         },
                         "order": {
@@ -184631,8 +184668,9 @@
                     ]
                   },
                   "description": {
-                    "description": "A text description of the variant displayed to customers on the product page.",
+                    "description": "A text description of the variant displayed to customers on the product page. Maximum 1000 characters.",
                     "example": "Two hand washes a month, interior vacuum, and a quarterly sealant top-up.",
+                    "maxLength": 1000,
                     "type": [
                       "string",
                       "null"
@@ -184664,8 +184702,9 @@
                     ]
                   },
                   "initial_price": {
-                    "description": "Initial amount charged in the variant's currency, e.g. 10.43 for $10.43. A paid fiat variant charges at least 1.00 in its currency; use 0 for free.",
+                    "description": "Initial amount charged in the variant's currency, such as 10.43 for $10.43. A paid fiat variant charges at least 1.00 in its currency. Use 0 for free. `null` is rejected.",
                     "example": 0,
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -184680,7 +184719,7 @@
                     ]
                   },
                   "metadata": {
-                    "description": "Custom key-value pairs to store on the variant. Included in webhook payloads for payment and membership events. Max 50 keys, 100 chars per key, 500 chars per string value. The reserved keys `custom_cta` (a checkout call-to-action button label — one of the product custom CTA values, e.g. `subscribe`, `get_offer`) and `custom_cta_url` (a URL the button links to; web or `tel:`) override the product's call to action for this variant and are validated on save.",
+                    "description": "Custom key-value pairs to store on the variant. Included in webhook payloads for payment and membership events. Max 50 keys, 100 chars per key, 500 chars per string value. Reserved keys are validated on save. `custom_cta` is the checkout button label, such as `subscribe` or `get_offer`. `custom_cta_url` is the web or `tel:` link it opens. `subscription_starts_at` is an ISO 8601 time when a `renewal` variant's first billing period starts. It can't be combined with a free trial or split pay.",
                     "example": {
                       "bay": "2",
                       "custom_cta": "subscribe",
@@ -184744,8 +184783,9 @@
                     "type": "string"
                   },
                   "renewal_price": {
-                    "description": "The amount charged each billing period for recurring variants, in the variant's currency. A paid fiat variant charges at least 1.00 in its currency.",
+                    "description": "The amount charged each billing period for recurring variants, in the variant's currency. A paid fiat variant charges at least 1.00 in its currency. `null` is rejected.",
                     "example": 59,
+                    "minimum": 0,
                     "type": [
                       "number",
                       "null"
@@ -184770,8 +184810,9 @@
                     ]
                   },
                   "stock": {
-                    "description": "The maximum number of units available for purchase. Ignored when unlimited_stock is true.",
+                    "description": "The maximum number of units available for purchase. Ignored when unlimited_stock is true. `null` is rejected.",
                     "example": 25,
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
@@ -184824,6 +184865,7 @@
                   "trial_period_days": {
                     "description": "Free trial duration before the first recurring charge.",
                     "example": 7,
+                    "minimum": 0,
                     "type": [
                       "integer",
                       "null"
