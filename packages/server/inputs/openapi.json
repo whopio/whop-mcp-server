@@ -4956,9 +4956,19 @@
               "number",
               "null"
             ]
+          },
+          "set_by": {
+            "description": "Who sets this reserve. `whop` when Whop sets it. `platform` when the platform that covers this subaccount's negative balances set it with `PATCH /accounts/{id}`. Whop then leaves it alone. It goes back to Whop when the platform sends `whop`, Whop stops the cover, or Whop staff set another reserve.",
+            "enum": [
+              "whop",
+              "platform"
+            ],
+            "example": "whop",
+            "type": "string"
           }
         },
         "required": [
+          "set_by",
           "percentage",
           "hold_period_days"
         ],
@@ -68167,8 +68177,41 @@
                   },
                   "payment_controls": {
                     "additionalProperties": false,
-                    "description": "Payment controls to change. Only `resolution_center_auto_refund` can change. Whop ignores the other fields, so you can send back the object from `GET`. Requires the `payment:resolution_center` and `company:balance:read` scopes.",
+                    "description": "Payment controls to change. Only `resolution_center_auto_refund` and `reserve` can change. Whop ignores the other fields, so you can send back the object from `GET`. `resolution_center_auto_refund` requires the `payment:resolution_center` and `company:balance:read` scopes. `reserve` requires `company:balance:read`.",
                     "properties": {
+                      "reserve": {
+                        "description": "Who sets the subaccount's reserve, and the reserve itself. Send `set_by` `platform` with `percentage` to take the reserve, or `set_by` `whop` to hand it back to Whop. Only the platform that covers this subaccount's negative balances can change it, with its API key. Sending back the object from `GET` unchanged, or without `set_by`, changes nothing. A reserve applies to payments from now on and doesn't release funds already in reserve.",
+                        "properties": {
+                          "hold_period_days": {
+                            "description": "How many days each reserved amount is held before it is released, from `1` to `365`. Required when `percentage` is above `0`. Left out, the current hold period stays.",
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "percentage": {
+                            "description": "The percentage of each payment held in reserve, from `0` to `100`, with at most one decimal place. `0` or `null` holds no reserve. Left out, the current percentage stays.",
+                            "example": 0,
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "set_by": {
+                            "description": "`platform` to set the reserve yourself. `whop` to let Whop set it again. With `whop`, Whop ignores `percentage` and `hold_period_days`.",
+                            "enum": [
+                              "whop",
+                              "platform"
+                            ],
+                            "example": "whop",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "set_by"
+                        ],
+                        "type": "object"
+                      },
                       "resolution_center_auto_refund": {
                         "additionalProperties": false,
                         "description": "Settings for automatic refunds of Resolution Center cases. Fields you leave out keep their value. A threshold change while `locked` is `true` returns a `403`. You can send back the object from `GET` unchanged.",
@@ -161370,6 +161413,7 @@
                     ]
                   },
                   "sku": {
+                    "maxLength": 100,
                     "type": [
                       "string",
                       "null"
@@ -161740,6 +161784,7 @@
                     ]
                   },
                   "sku": {
+                    "maxLength": 100,
                     "type": [
                       "string",
                       "null"
@@ -184315,6 +184360,7 @@
                   "sku": {
                     "description": "Stock keeping unit for this variant. Maximum 100 characters. Free text, not enforced unique.",
                     "example": "TEE-LARGE-BLUE",
+                    "maxLength": 100,
                     "type": [
                       "string",
                       "null"
@@ -184816,6 +184862,7 @@
                   "sku": {
                     "description": "Stock keeping unit for this variant. Maximum 100 characters. Free text, not enforced unique.",
                     "example": "TEE-LARGE-BLUE",
+                    "maxLength": 100,
                     "type": [
                       "string",
                       "null"
@@ -193308,7 +193355,8 @@
                     "pending_balance_delay_days": 0,
                     "reserve": {
                       "hold_period_days": 90,
-                      "percentage": null
+                      "percentage": null,
+                      "set_by": "whop"
                     },
                     "resolution_center_auto_refund": {
                       "card_threshold_usd": null,
@@ -193653,7 +193701,8 @@
                     "pending_balance_delay_days": 0,
                     "reserve": {
                       "hold_period_days": 90,
-                      "percentage": null
+                      "percentage": null,
+                      "set_by": "whop"
                     },
                     "resolution_center_auto_refund": {
                       "card_threshold_usd": null,
@@ -193998,7 +194047,8 @@
                     "pending_balance_delay_days": 0,
                     "reserve": {
                       "hold_period_days": 90,
-                      "percentage": null
+                      "percentage": null,
+                      "set_by": "whop"
                     },
                     "resolution_center_auto_refund": {
                       "card_threshold_usd": null,
@@ -194476,7 +194526,8 @@
                     "pending_balance_delay_days": 0,
                     "reserve": {
                       "hold_period_days": 90,
-                      "percentage": null
+                      "percentage": null,
+                      "set_by": "whop"
                     },
                     "resolution_center_auto_refund": {
                       "card_threshold_usd": null,
