@@ -4588,7 +4588,7 @@
             ]
           },
           "failed_payment_emails": {
-            "description": "Whether Whop emails members when a renewal payment fails or needs them to verify it. `true` by default. Set it to `false` to stop these emails while keeping the account's other customer emails. Subscriptions billed by invoice still get the invoice and its past-due reminders, since that is how the member pays. These emails also stop while the account's `send_customer_emails` is `false`.",
+            "description": "Whether Whop emails members when a renewal payment fails or needs them to verify it. `true` by default. Set it to `false` to stop these emails while keeping the account's other customer emails. Subscriptions billed by invoice still get the invoice, since that is how the member pays, and its past due reminders unless `invoice_reminder_emails` is `false`. These emails also stop while the account's `send_customer_emails` is `false`.",
             "type": "boolean"
           },
           "feedback_options": {
@@ -4597,6 +4597,10 @@
               "description": "The account's own cancel reasons, in the order members see them when they cancel. Each is filed under a standard category, saved as the membership's `cancel_option`, so reports keep grouping cancellations. Empty when the account uses Whop's default reasons."
             },
             "type": "array"
+          },
+          "invoice_reminder_emails": {
+            "description": "Whether Whop emails customers past due reminders for unpaid invoices, from the day after the due date up to 60 days after it. `true` by default. Set it to `false` to stop them, including ones already scheduled. The invoice itself is still sent.",
+            "type": "boolean"
           },
           "merchant_of_record": {
             "description": "The merchant of record for the account's payments. `whop` means Whop is the merchant of record and the account can switch. `null` means Whop is the merchant of record and the account cannot switch. `pending` means the account switched and waits for approval. Checkout takes no payments until then. `rejected` means the payment provider declined the account. Checkout takes no payments. Contact support. `account` means the account is the merchant of record.",
@@ -4703,6 +4707,7 @@
           "cancellation_emails",
           "renewal_reminder_emails",
           "failed_payment_emails",
+          "invoice_reminder_emails",
           "subaccount_notifications",
           "subaccount_team_view_only",
           "subscription_failure_behavior",
@@ -66052,7 +66057,7 @@
                       ]
                     },
                     "failed_payment_emails": {
-                      "description": "Whether Whop emails members when a renewal payment fails or needs them to verify it. `true` by default. Set it to `false` to stop these emails while keeping the account's other customer emails. Subscriptions billed by invoice still get the invoice and its past-due reminders, since that is how the member pays. These emails also stop while the account's `send_customer_emails` is `false`.",
+                      "description": "Whether Whop emails members when a renewal payment fails or needs them to verify it. `true` by default. Set it to `false` to stop these emails while keeping the account's other customer emails. Subscriptions billed by invoice still get the invoice, since that is how the member pays, and its past due reminders unless `invoice_reminder_emails` is `false`. These emails also stop while the account's `send_customer_emails` is `false`.",
                       "example": true,
                       "type": "boolean"
                     },
@@ -66093,6 +66098,11 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "invoice_reminder_emails": {
+                      "description": "Whether Whop emails customers past due reminders for unpaid invoices, from the day after the due date up to 60 days after it. `true` by default. Set it to `false` to stop them, including ones already scheduled. The invoice itself is still sent.",
+                      "example": true,
+                      "type": "boolean"
                     },
                     "merchant_of_record": {
                       "description": "The merchant of record for the account's payments. `whop` means Whop is the merchant of record and the account can switch. `null` means Whop is the merchant of record and the account cannot switch. `pending` means the account switched and waits for approval. Checkout takes no payments until then. `rejected` means the payment provider declined the account. Checkout takes no payments. Contact support. `account` means the account is the merchant of record.",
@@ -66211,6 +66221,7 @@
                     "cancellation_emails",
                     "renewal_reminder_emails",
                     "failed_payment_emails",
+                    "invoice_reminder_emails",
                     "subaccount_notifications",
                     "subaccount_team_view_only",
                     "subscription_failure_behavior",
@@ -66278,7 +66289,7 @@
         }
       ],
       "patch": {
-        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`, `ads_certifications`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `covers_subaccount_negative_balances`, `merchant_of_record`, `card_present_enabled`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`, `dispute_insurance`, `dispute_alert_auto_refund_threshold_usd`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `customer_tracking`, `pos_receipt`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
+        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`, `ads_certifications`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `covers_subaccount_negative_balances`, `merchant_of_record`, `card_present_enabled`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`, `dispute_insurance`, `dispute_alert_auto_refund_threshold_usd`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `invoice_reminder_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `customer_tracking`, `pos_receipt`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
         "operationId": "updateAccountPreferences",
         "parameters": [
           {
@@ -66657,6 +66668,11 @@
                     },
                     "maxItems": 10,
                     "type": "array"
+                  },
+                  "invoice_reminder_emails": {
+                    "description": "Whether Whop emails customers past due reminders for unpaid invoices. Set it to `false` to stop them, including ones already scheduled. The invoice itself is still sent. Requires the `company:update` scope on your API key.",
+                    "example": false,
+                    "type": "boolean"
                   },
                   "merchant_of_record": {
                     "description": "Set it to `account` to make the account the merchant of record. Only some business categories can switch. A subaccount can also switch when Whop has approved its platform. Its business category must not be prohibited. The business must be verified and registered in the United States. The switch cannot be undone. The response shows `pending` until approval. Checkout takes no payments until then. After the switch, the account accepts only card, Apple Pay, Google Pay, crypto and bank wire payments. PayPal, buy now pay later and local payment methods stop. Requires the `payout:account:update` scope on your API key.",
@@ -67411,7 +67427,7 @@
                       ]
                     },
                     "failed_payment_emails": {
-                      "description": "Whether Whop emails members when a renewal payment fails or needs them to verify it. `true` by default. Set it to `false` to stop these emails while keeping the account's other customer emails. Subscriptions billed by invoice still get the invoice and its past-due reminders, since that is how the member pays. These emails also stop while the account's `send_customer_emails` is `false`.",
+                      "description": "Whether Whop emails members when a renewal payment fails or needs them to verify it. `true` by default. Set it to `false` to stop these emails while keeping the account's other customer emails. Subscriptions billed by invoice still get the invoice, since that is how the member pays, and its past due reminders unless `invoice_reminder_emails` is `false`. These emails also stop while the account's `send_customer_emails` is `false`.",
                       "example": true,
                       "type": "boolean"
                     },
@@ -67452,6 +67468,11 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "invoice_reminder_emails": {
+                      "description": "Whether Whop emails customers past due reminders for unpaid invoices, from the day after the due date up to 60 days after it. `true` by default. Set it to `false` to stop them, including ones already scheduled. The invoice itself is still sent.",
+                      "example": true,
+                      "type": "boolean"
                     },
                     "merchant_of_record": {
                       "description": "The merchant of record for the account's payments. `whop` means Whop is the merchant of record and the account can switch. `null` means Whop is the merchant of record and the account cannot switch. `pending` means the account switched and waits for approval. Checkout takes no payments until then. `rejected` means the payment provider declined the account. Checkout takes no payments. Contact support. `account` means the account is the merchant of record.",
@@ -67570,6 +67591,7 @@
                     "cancellation_emails",
                     "renewal_reminder_emails",
                     "failed_payment_emails",
+                    "invoice_reminder_emails",
                     "subaccount_notifications",
                     "subaccount_team_view_only",
                     "subscription_failure_behavior",
