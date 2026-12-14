@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-13",
+          "example": "2026-12-13-1",
           "type": "string"
         }
       },
@@ -883,7 +883,7 @@
             ]
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` uses the standard checkout flow.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` uses the standard checkout flow.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -9214,9 +9214,10 @@
               "2026-12-09-1",
               "2026-12-09-2",
               "2026-12-09-3",
-              "2026-12-13"
+              "2026-12-13",
+              "2026-12-13-1"
             ],
-            "example": "2026-12-13",
+            "example": "2026-12-13-1",
             "type": "string"
           },
           "created_at": {
@@ -15352,7 +15353,7 @@
             "type": "string"
           },
           "currency": {
-            "description": "Currency used for setup-mode payment method availability; defaults to `usd` when omitted.",
+            "description": "Currency used for setup-mode payment method availability. Defaults to `usd` when omitted.",
             "enum": [
               "usd",
               "sgd",
@@ -15505,7 +15506,7 @@
             ]
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode; `null` uses frictionless 3DS. Payment mode uses the variant policy.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode; `null` uses frictionless 3DS. Payment mode uses the variant policy.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -15815,7 +15816,7 @@
             "type": "number"
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -47541,7 +47542,7 @@
             "type": "string"
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -47964,7 +47965,7 @@
             ]
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -54169,7 +54170,7 @@
             "type": "string"
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. The setting requested for this setup, or `null` when unset.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. The setting requested for this setup, or `null` when unset.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -54904,14 +54905,6 @@
             "example": "biz_xxxxxxxxxxxxxx",
             "type": "string"
           },
-          "carrier": {
-            "description": "The shipping carrier detected for this shipment. Null until a tracking update identifies it.",
-            "example": "ups",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "checkpoints": {
             "items": {
               "$ref": "#/components/schemas/ShipmentCheckpoint",
@@ -54929,6 +54922,17 @@
             "example": "ship_xxxxxxxxxxxxxx",
             "type": "string"
           },
+          "label": {
+            "description": "The shipment's label with its tracking number, carrier and tracking URL, whether it was bought through Whop or added with a tracking number. `null` for a shipment with no label.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "line_items": {
             "items": {
               "$ref": "#/components/schemas/ShipmentLineItem",
@@ -54942,6 +54946,17 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "parcel": {
+            "description": "The parcel the shipment was packed in. `null` for a shipment with no Whop label.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentLabelParcel"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "payment_ids": {
@@ -54977,17 +54992,7 @@
               "cancelled",
               "error"
             ],
-            "example": "in_transit",
-            "type": "string"
-          },
-          "tracking_number": {
-            "description": "The carrier-assigned tracking number used to look up shipment progress.",
-            "example": "1Z999AA10123456784",
-            "type": "string"
-          },
-          "tracking_url": {
-            "description": "A customer-facing URL to track this shipment's progress.",
-            "example": "https://track.aftership.com/xxxxxxxxxxxxxxxxxx",
+            "example": "cancelled",
             "type": "string"
           },
           "updated_at": {
@@ -55000,14 +55005,13 @@
           "id",
           "account_id",
           "status",
-          "tracking_number",
-          "carrier",
-          "tracking_url",
           "checkpoints",
           "membership_id",
           "payment_ids",
           "product",
           "line_items",
+          "label",
+          "parcel",
           "created_at",
           "updated_at"
         ],
@@ -55062,6 +55066,281 @@
           "message",
           "location",
           "timestamp"
+        ],
+        "type": "object"
+      },
+      "ShipmentLabel": {
+        "properties": {
+          "amount": {
+            "description": "Price of the label, including postage and the label fee. `null` for external labels and buyers.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "carrier": {
+            "description": "Carrier for the selected rate or external tracking number. `null` until a tracking update identifies the external carrier.",
+            "example": "ups",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkout_configuration_id": {
+            "description": "Checkout configuration ID, prefixed `ch_`. Pass it as `checkout_configuration` to create a checkout session. `null` unless the label awaits payment and you have `shipment:create`.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label_format": {
+            "description": "The file format of the label at `label_url`. `null` for an external label and until purchased.",
+            "enum": [
+              "pdf",
+              "png",
+              null
+            ],
+            "example": "pdf",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label_url": {
+            "description": "A URL to download the 4x6 label. `null` for an external label and until purchased.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_id": {
+            "description": "Payment ID for the label, prefixed `pay_`. `null` before payment, for external labels and for buyers.",
+            "example": "pay_xxxxxxxxxxxxxx",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purchased_at": {
+            "description": "The datetime the label was purchased (ISO 8601). `null` for an external label and until purchased.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seller_account_id": {
+            "description": "Whop Shipping account ID for the payment element, prefixed `biz_`. `null` unless the label awaits payment and you have `shipment:create`.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "description": "Carrier service for the selected rate. `null` for external labels and buyers.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ship_from": {
+            "description": "The address the parcel ships from. `null` for an external label.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentLabelAddress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "description": "`whop` for a label bought through Whop, `external` for a tracking number added directly.",
+            "enum": [
+              "whop",
+              "external"
+            ],
+            "example": "whop",
+            "type": "string"
+          },
+          "status": {
+            "description": "`awaiting_payment` until you pay for the label. `purchasing` while Whop buys the label. `purchased` once the label exists, and always for an external label. `voiding` while Whop waits for the carrier to refund a void. `voided` after a refund.",
+            "enum": [
+              "awaiting_payment",
+              "purchasing",
+              "purchased",
+              "voiding",
+              "voided"
+            ],
+            "example": "voided",
+            "type": "string"
+          },
+          "tracking_number": {
+            "description": "The carrier-assigned tracking number used to look up shipment progress. `null` while a label is still being purchased.",
+            "example": "9400111899223197428490",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking_url": {
+            "description": "A customer-facing URL to track this shipment's progress. `null` while a label is still being purchased.",
+            "example": "https://track.aftership.com/trk_xxxxxxxxxxxxxx",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variant_id": {
+            "description": "Variant ID for the selected price, prefixed `plan_`. Use it to render the payment element. `null` unless the label awaits payment and you have `shipment:create`.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "status",
+          "tracking_number",
+          "tracking_url",
+          "carrier",
+          "service",
+          "checkout_configuration_id",
+          "variant_id",
+          "seller_account_id",
+          "payment_id",
+          "amount",
+          "ship_from",
+          "label_url",
+          "label_format",
+          "purchased_at"
+        ],
+        "type": "object"
+      },
+      "ShipmentLabelAddress": {
+        "properties": {
+          "city": {
+            "description": "The city.",
+            "example": "San Francisco",
+            "type": "string"
+          },
+          "country": {
+            "description": "The two-letter country code. Only `US` is supported.",
+            "enum": [
+              "US"
+            ],
+            "example": "US",
+            "type": "string"
+          },
+          "line1": {
+            "description": "The street address.",
+            "example": "1 Market St",
+            "type": "string"
+          },
+          "line2": {
+            "description": "The apartment, suite or unit.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The sender's name or business name.",
+            "example": "Shop",
+            "type": "string"
+          },
+          "phone": {
+            "description": "The phone number the carrier can reach.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postal_code": {
+            "description": "The ZIP code.",
+            "example": "94105",
+            "type": "string"
+          },
+          "state": {
+            "description": "The two-letter state code.",
+            "example": "CA",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "line1",
+          "line2",
+          "city",
+          "state",
+          "postal_code",
+          "country",
+          "phone"
+        ],
+        "type": "object"
+      },
+      "ShipmentLabelParcel": {
+        "properties": {
+          "dimension_unit": {
+            "description": "The unit of `length`, `width` and `height`.",
+            "enum": [
+              "in",
+              "cm"
+            ],
+            "example": "in",
+            "type": "string"
+          },
+          "height": {
+            "description": "The parcel's height.",
+            "example": 4,
+            "type": "number"
+          },
+          "length": {
+            "description": "The parcel's length.",
+            "example": 6,
+            "type": "number"
+          },
+          "weight": {
+            "description": "The parcel's weight.",
+            "example": 16,
+            "type": "number"
+          },
+          "weight_unit": {
+            "description": "The unit of `weight`.",
+            "enum": [
+              "oz",
+              "lb",
+              "g",
+              "kg"
+            ],
+            "example": "oz",
+            "type": "string"
+          },
+          "width": {
+            "description": "The parcel's width.",
+            "example": 6,
+            "type": "number"
+          }
+        },
+        "required": [
+          "weight",
+          "weight_unit",
+          "length",
+          "width",
+          "height",
+          "dimension_unit"
         ],
         "type": "object"
       },
@@ -55348,6 +55627,51 @@
           "id",
           "title",
           "image_url"
+        ],
+        "type": "object"
+      },
+      "ShipmentRate": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What the payer pays for the label."
+          },
+          "carrier": {
+            "description": "The carrier, such as `USPS`.",
+            "example": "USPS",
+            "type": "string"
+          },
+          "estimated_days": {
+            "description": "Estimated days in transit. `null` when the carrier gives no estimate.",
+            "example": 5,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The rate id, prefixed `rate_`. Pass it as `label.rate_id` to create or update a shipment within 30 minutes.",
+            "example": "rate_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "name": {
+            "description": "The rate as a person reads it, such as `USPS Ground Advantage`.",
+            "example": "USPS Ground Advantage",
+            "type": "string"
+          },
+          "service": {
+            "description": "The carrier's own name for the service, such as `GroundAdvantage`.",
+            "example": "GroundAdvantage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "carrier",
+          "service",
+          "estimated_days",
+          "amount"
         ],
         "type": "object"
       },
@@ -59700,7 +60024,7 @@
             "type": "string"
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -60093,7 +60417,7 @@
             ]
           },
           "three_ds_level": {
-            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
             "enum": [
               "mandate_challenge",
               "mandate_if_required",
@@ -60608,7 +60932,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-13-1",
             "type": [
               "string",
               "null"
@@ -61220,7 +61544,7 @@
           },
           "api_version_date": {
             "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
-            "example": "2026-01-01",
+            "example": "2026-12-13-1",
             "type": [
               "string",
               "null"
@@ -61639,7 +61963,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-13"
+    "x-api-version-date": "2026-12-13-1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -68685,7 +69009,7 @@
                     ]
                   },
                   "three_ds_level": {
-                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` uses the standard checkout flow.",
+                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` uses the standard checkout flow.",
                     "enum": [
                       "mandate_challenge",
                       "mandate_if_required",
@@ -81456,9 +81780,10 @@
                       "2026-12-09-1",
                       "2026-12-09-2",
                       "2026-12-09-3",
-                      "2026-12-13"
+                      "2026-12-13",
+                      "2026-12-13-1"
                     ],
-                    "example": "2026-12-13",
+                    "example": "2026-12-13-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -81962,9 +82287,10 @@
                       "2026-12-09-1",
                       "2026-12-09-2",
                       "2026-12-09-3",
-                      "2026-12-13"
+                      "2026-12-13",
+                      "2026-12-13-1"
                     ],
-                    "example": "2026-12-13",
+                    "example": "2026-12-13-1",
                     "type": "string"
                   },
                   "expires_at": {
@@ -89270,7 +89596,7 @@
         }
       ],
       "post": {
-        "description": "Enrolls members into an active automation at the first step of its published version: the members you name, or every member `GET /members` lists with the filters you pass, as they match now. Members already in the automation are skipped. Enrolling runs in the background, so this returns the automation right away and `active_enrollments_count` grows as members enroll.",
+        "description": "Enrolls members into an active automation at the first step of its published version. These are the members you name, or every member `GET /members` lists with the filters you pass, as they match now. A member already in the automation enrolls again. Enrolling runs in the background, so this returns the automation right away and `active_enrollments_count` grows as members enroll.",
         "operationId": "triggerAutomation",
         "parameters": [
           {
@@ -95867,7 +96193,7 @@
                             "type": "string"
                           },
                           "currency": {
-                            "description": "Currency used for setup-mode payment method availability; defaults to `usd` when omitted.",
+                            "description": "Currency used for setup-mode payment method availability. Defaults to `usd` when omitted.",
                             "example": "usd",
                             "type": [
                               "string",
@@ -95875,7 +96201,7 @@
                             ]
                           },
                           "effective_payment_method_configuration": {
-                            "description": "The configuration governing a checkout mounted from this configuration, resolved through every layer (its own overrides, the variant's, and the account's) — the shape a session's `payment_method_configuration` carries. Apply it over the payment method types catalogue for the offerable set. `null` means platform defaults; `payment_method_configuration` stays this configuration's own editable override.",
+                            "description": "The configuration governing a checkout mounted from this configuration, resolved through every layer: its own overrides, the variant's and the account's. It has the shape a session's `payment_method_configuration` carries. Apply it over the payment method types catalogue for the offerable set. `null` means platform defaults. `payment_method_configuration` stays this configuration's own editable override.",
                             "properties": {
                               "disabled": {
                                 "description": "Payment methods explicitly disabled.",
@@ -95975,7 +96301,7 @@
                             ]
                           },
                           "three_ds_level": {
-                            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode; `null` uses frictionless 3DS. Payment mode uses the variant policy.",
+                            "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode. In setup mode, `null` uses frictionless 3DS. Payment mode uses the variant policy.",
                             "enum": [
                               "mandate_challenge",
                               "mandate_if_required",
@@ -96065,7 +96391,7 @@
                                 "type": "number"
                               },
                               "three_ds_level": {
-                                "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+                                "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
                                 "enum": [
                                   "mandate_challenge",
                                   "mandate_if_required",
@@ -96343,7 +96669,7 @@
                     ]
                   },
                   "three_ds_level": {
-                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode; `null` uses frictionless 3DS. Payment mode uses the variant policy.",
+                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode. In setup mode, `null` uses frictionless 3DS. Payment mode uses the variant policy.",
                     "enum": [
                       "mandate_challenge",
                       "mandate_if_required",
@@ -96539,7 +96865,7 @@
                         ]
                       },
                       "three_ds_level": {
-                        "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+                        "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
                         "enum": [
                           "mandate_challenge",
                           "mandate_if_required",
@@ -96638,7 +96964,7 @@
                       "type": "string"
                     },
                     "currency": {
-                      "description": "Currency used for setup-mode payment method availability; defaults to `usd` when omitted.",
+                      "description": "Currency used for setup-mode payment method availability. Defaults to `usd` when omitted.",
                       "example": "usd",
                       "type": [
                         "string",
@@ -96646,7 +96972,7 @@
                       ]
                     },
                     "effective_payment_method_configuration": {
-                      "description": "The configuration governing a checkout mounted from this configuration, resolved through every layer (its own overrides, the variant's, and the account's) — the shape a session's `payment_method_configuration` carries. Apply it over the payment method types catalogue for the offerable set. `null` means platform defaults; `payment_method_configuration` stays this configuration's own editable override.",
+                      "description": "The configuration governing a checkout mounted from this configuration, resolved through every layer: its own overrides, the variant's and the account's. It has the shape a session's `payment_method_configuration` carries. Apply it over the payment method types catalogue for the offerable set. `null` means platform defaults. `payment_method_configuration` stays this configuration's own editable override.",
                       "properties": {
                         "disabled": {
                           "description": "Payment methods explicitly disabled.",
@@ -96744,7 +97070,7 @@
                       ]
                     },
                     "three_ds_level": {
-                      "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode; `null` uses frictionless 3DS. Payment mode uses the variant policy.",
+                      "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode. In setup mode, `null` uses frictionless 3DS. Payment mode uses the variant policy.",
                       "enum": [
                         "mandate_challenge",
                         "mandate_if_required",
@@ -96834,7 +97160,7 @@
                           "type": "number"
                         },
                         "three_ds_level": {
-                          "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+                          "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
                           "enum": [
                             "mandate_challenge",
                             "mandate_if_required",
@@ -97003,7 +97329,7 @@
                       "type": "string"
                     },
                     "currency": {
-                      "description": "Currency used for setup-mode payment method availability; defaults to `usd` when omitted.",
+                      "description": "Currency used for setup-mode payment method availability. Defaults to `usd` when omitted.",
                       "example": "usd",
                       "type": [
                         "string",
@@ -97011,7 +97337,7 @@
                       ]
                     },
                     "effective_payment_method_configuration": {
-                      "description": "The configuration governing a checkout mounted from this configuration, resolved through every layer (its own overrides, the variant's, and the account's) — the shape a session's `payment_method_configuration` carries. Apply it over the payment method types catalogue for the offerable set. `null` means platform defaults; `payment_method_configuration` stays this configuration's own editable override.",
+                      "description": "The configuration governing a checkout mounted from this configuration, resolved through every layer: its own overrides, the variant's and the account's. It has the shape a session's `payment_method_configuration` carries. Apply it over the payment method types catalogue for the offerable set. `null` means platform defaults. `payment_method_configuration` stays this configuration's own editable override.",
                       "properties": {
                         "disabled": {
                           "description": "Payment methods explicitly disabled.",
@@ -97111,7 +97437,7 @@
                       ]
                     },
                     "three_ds_level": {
-                      "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode; `null` uses frictionless 3DS. Payment mode uses the variant policy.",
+                      "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies in setup mode. In setup mode, `null` uses frictionless 3DS. Payment mode uses the variant policy.",
                       "enum": [
                         "mandate_challenge",
                         "mandate_if_required",
@@ -97201,7 +97527,7 @@
                           "type": "number"
                         },
                         "three_ds_level": {
-                          "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
+                          "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. `null` inherits the account default.",
                           "enum": [
                             "mandate_challenge",
                             "mandate_if_required",
@@ -170314,7 +170640,7 @@
                     ]
                   },
                   "three_ds_level": {
-                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies to this setup only, and only while the buyer is present: ignored with `payment_method_id`, which re-verifies off session. Not available with `purpose: ads_billing`. Defaults to `frictionless_if_required`.",
+                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Applies to this setup only, and only while the buyer is present: ignored with `payment_method_id`, which re-verifies off session. Not available with `purpose: ads_billing`. Defaults to `frictionless_if_required`.",
                     "enum": [
                       "mandate_challenge",
                       "mandate_if_required",
@@ -171108,7 +171434,7 @@
         }
       ],
       "post": {
-        "description": "Ships one box with a carrier tracking number and starts tracking it. The box carries the named lines, such as part of an order, or a checkout and its add-ons. All lines must be on paid payments of one order: one membership, or one payment without a membership. The shipment lists each payment it carries in `payment_ids`. When the account already has a box with this tracking number on the same order, the lines join that shipment. For a line that shipment already carries, a request without `quantity` adds the units left to ship. A request with `quantity` leaves that line as it is, so a repeated request changes nothing. To change a line's units, update the shipment. Otherwise each call creates a new shipment and never replaces tracking. One tracking number can cover up to 50 orders. A line item whose `id` is `null` can't be shipped.",
+        "description": "Creates a shipment with an external tracking number or a Whop label. For a Whop label, pass `label.rate_id` and the same lines you quoted. Use `label.variant_id` and `label.seller_account_id` for the payment element. Create the checkout session with `label.checkout_configuration_id` to link the payment to this shipment. An unpaid shipment expires after an hour. The box carries the named lines, such as part of an order, or a checkout and its add-ons. All lines must be on paid payments of one order: one membership, or one payment without a membership. The shipment lists each payment it carries in `payment_ids`. When the account already has a box with this tracking number on the same order, the lines join that shipment. For a line that shipment already carries, a request without `quantity` adds the units left to ship. A request with `quantity` leaves that line as it is, so a repeated request changes nothing. To change a line's units, update the shipment. Otherwise each call creates a new shipment and never replaces tracking. One tracking number can cover up to 50 orders. A line item whose `id` is `null` can't be shipped.",
         "operationId": "createShipment",
         "parameters": [
           {
@@ -171124,6 +171450,24 @@
                     "description": "The unique identifier of the account, prefixed `biz_`.",
                     "example": "biz_xxxxxxxxxxxxxx",
                     "type": "string"
+                  },
+                  "label": {
+                    "additionalProperties": false,
+                    "description": "Pass exactly one of `tracking_number` or `rate_id`.",
+                    "maxProperties": 1,
+                    "minProperties": 1,
+                    "properties": {
+                      "rate_id": {
+                        "description": "Rate ID from Create Shipment Quote, prefixed `rate_`. The rate expires after 30 minutes.",
+                        "type": "string"
+                      },
+                      "tracking_number": {
+                        "description": "Carrier tracking number for an external label.",
+                        "example": "1Z999AA10123456784",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
                   },
                   "line_items": {
                     "description": "The payment lines this box carries. The payments come from these lines.",
@@ -171153,15 +171497,10 @@
                     "maxItems": 100,
                     "minItems": 1,
                     "type": "array"
-                  },
-                  "tracking_number": {
-                    "description": "The carrier-assigned tracking number.",
-                    "example": "1Z999AA10123456784",
-                    "type": "string"
                   }
                 },
                 "required": [
-                  "tracking_number",
+                  "label",
                   "line_items"
                 ],
                 "type": "object"
@@ -171297,6 +171636,223 @@
       },
       "x-whop-surface": "native"
     },
+    "/shipments/quotes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Quotes rates to the shipping address without reserving items or charging for a label. Pass either `line_items` or `shipment_id`. Pass the selected `id` as `label.rate_id` to create or update the shipment within 30 minutes.",
+        "operationId": "createShipmentQuote",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account that owns the payments, prefixed `biz_`.",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "line_items": {
+                    "description": "The payment lines the parcel carries. Their shipping address is where the parcel goes.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "line_item_id": {
+                          "description": "The payment line item to ship, prefixed `li_`.",
+                          "example": "li_xxxxxxxxxxxxxx",
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "description": "How many units of the line to ship. Defaults to the line's units that are not yet in a shipment or refunded.",
+                          "example": 1,
+                          "multipleOf": 0.01,
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "line_item_id"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "parcel": {
+                    "properties": {
+                      "dimension_unit": {
+                        "enum": [
+                          "in",
+                          "cm"
+                        ],
+                        "example": "in",
+                        "type": "string"
+                      },
+                      "height": {
+                        "example": 4,
+                        "type": "number"
+                      },
+                      "length": {
+                        "example": 6,
+                        "type": "number"
+                      },
+                      "weight": {
+                        "example": 16,
+                        "type": "number"
+                      },
+                      "weight_unit": {
+                        "enum": [
+                          "oz",
+                          "lb",
+                          "g",
+                          "kg"
+                        ],
+                        "example": "oz",
+                        "type": "string"
+                      },
+                      "width": {
+                        "example": 6,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "weight",
+                      "weight_unit",
+                      "length",
+                      "width",
+                      "height",
+                      "dimension_unit"
+                    ],
+                    "type": "object"
+                  },
+                  "ship_from": {
+                    "properties": {
+                      "city": {
+                        "example": "San Francisco",
+                        "type": "string"
+                      },
+                      "country": {
+                        "enum": [
+                          "US"
+                        ],
+                        "example": "US",
+                        "type": "string"
+                      },
+                      "line1": {
+                        "example": "1 Market St",
+                        "type": "string"
+                      },
+                      "line2": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "example": "Shop",
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "postal_code": {
+                        "example": "94105",
+                        "type": "string"
+                      },
+                      "state": {
+                        "example": "CA",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "line1",
+                      "city",
+                      "state",
+                      "postal_code",
+                      "country"
+                    ],
+                    "type": "object"
+                  },
+                  "shipment_id": {
+                    "description": "Existing shipment ID, prefixed `ship_`. Omit `line_items` for an existing shipment.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "parcel",
+                  "ship_from"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/ShipmentRate"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "quotes listed"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "the parcel or address is invalid, or no carrier has a rate"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "insufficient permissions, or labels are not available for this account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "unknown account"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "shipment:create"
+            ]
+          }
+        ],
+        "summary": "Create Shipment Quote",
+        "tags": [
+          "Shipments"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
     "/shipments/{id}": {
       "get": {
         "description": "Retrieves a shipment by its ID, or by the ID of the payment it fulfills.",
@@ -171355,7 +171911,7 @@
         }
       ],
       "patch": {
-        "description": "Updates a shipment's tracking number or contents. A new tracking number re-tracks the shipment with the carrier. It is refused when another shipment of the same order already has that number. One tracking number can cover up to 50 orders. Pass `line_items` to replace what the box carries.",
+        "description": "Updates a shipment's label or contents. Pass `label.rate_id` from a quote for this shipment to request a Whop label. A new rate replaces any unpaid checkout. If the checkout expires, the previous external label returns. Update the contents separately before requesting a quote. A new tracking number re-tracks the shipment with the carrier. It is refused when another shipment of the same order already has that number. One tracking number can cover up to 50 orders. Pass `line_items` to replace what the box carries.",
         "operationId": "updateShipment",
         "parameters": [],
         "requestBody": {
@@ -171363,6 +171919,24 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "label": {
+                    "additionalProperties": false,
+                    "description": "Pass exactly one of `tracking_number` or `rate_id`.",
+                    "maxProperties": 1,
+                    "minProperties": 1,
+                    "properties": {
+                      "rate_id": {
+                        "description": "Rate ID from Create Shipment Quote, prefixed `rate_`. The rate expires after 30 minutes.",
+                        "type": "string"
+                      },
+                      "tracking_number": {
+                        "description": "Carrier tracking number for an external label.",
+                        "example": "1Z999AA10123456784",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
                   "line_items": {
                     "description": "The lines this box carries, replaced as a whole. Each line must be on a paid payment of the shipment's order.",
                     "items": {
@@ -171391,11 +171965,6 @@
                     "maxItems": 100,
                     "minItems": 1,
                     "type": "array"
-                  },
-                  "tracking_number": {
-                    "description": "The new carrier-assigned tracking number.",
-                    "example": "9400111899223456789012",
-                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -171444,6 +172013,74 @@
           }
         ],
         "summary": "Update Shipment",
+        "tags": [
+          "Shipments"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/shipments/{id}/void_label": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "The shipment id (`ship_`).",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Voids a purchased label that the carrier has not scanned yet. The label's payment is refunded and the shipment is cancelled and removed. Needs the same permission as buying the label.",
+        "operationId": "voidShipmentLabel",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            },
+            "description": "label voided"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "the label cannot be voided"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "insufficient permissions"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "shipment not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "shipment:create"
+            ]
+          }
+        ],
+        "summary": "Void Shipment Label",
         "tags": [
           "Shipments"
         ]
@@ -184386,7 +185023,7 @@
                     ]
                   },
                   "three_ds_level": {
-                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Send `null` to inherit the account default.",
+                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Send `null` to inherit the account default.",
                     "enum": [
                       "mandate_challenge",
                       "mandate_if_required",
@@ -184909,7 +185546,7 @@
                     ]
                   },
                   "three_ds_level": {
-                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing; `mandate_if_required` mandates a challenge only when the payment processor requires it; `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Send `null` to inherit the account default.",
+                    "description": "3D Secure behavior for supported on-session card payments. `mandate_challenge` requires a 3DS challenge before payment processing. `mandate_if_required` mandates a challenge only when the payment processor requires it. `frictionless_if_required` uses the regular frictionless 3DS flow. Payments of $1,000 or more use `mandate_if_required` unless `mandate_challenge` is selected. Risk and authentication recovery requirements can override the preference. Send `null` to inherit the account default.",
                     "enum": [
                       "mandate_challenge",
                       "mandate_if_required",
@@ -191550,7 +192187,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-13-1",
                     "type": [
                       "string",
                       "null"
@@ -191898,7 +192535,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-01-01",
+                    "example": "2026-12-13-1",
                     "type": [
                       "string",
                       "null"
@@ -192985,7 +193622,7 @@
       "x-whop-summary": "A customer's purchase of a variant, from checkout through cancellation."
     },
     {
-      "description": "A Shipment is one parcel with a carrier tracking number. It carries line items from the payments of one order. It follows the package from label creation to delivery, with the delivery status and a tracking URL for the customer.\n\nUse the Shipments API to list an account's shipments and retrieve one by its ID or by a payment it carries. You can also ship line items with a tracking number, and change a shipment's tracking number or contents.\n",
+      "description": "A Shipment is one parcel with an external tracking number or a Whop label. It carries line items from the payments of one order. It follows the package from label creation to delivery, with the delivery status and a tracking URL for the customer.\n\nUse the Shipments API to list an account's shipments and retrieve one by its ID or by a payment it carries. You can also quote rates, buy a label and change a shipment's tracking number or contents.\n",
       "name": "Shipments",
       "x-whop-summary": "Track the delivery of an order by its carrier tracking number."
     },
@@ -193262,7 +193899,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193608,7 +194245,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193954,7 +194591,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -194300,7 +194937,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -194433,7 +195070,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -194785,7 +195422,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -195169,7 +195806,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -195578,7 +196215,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -195993,7 +196630,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -196426,7 +197063,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -196573,7 +197210,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -196720,7 +197357,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197143,7 +197780,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197566,7 +198203,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197989,7 +198626,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -198412,7 +199049,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198581,7 +199218,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198750,7 +199387,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198919,7 +199556,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -199088,7 +199725,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199229,7 +199866,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199370,7 +200007,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199511,7 +200148,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199652,7 +200289,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199793,7 +200430,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -200058,7 +200695,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -200337,7 +200974,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "completed": true,
                   "course": {
@@ -200481,7 +201118,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -200622,7 +201259,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200818,7 +201455,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -201014,7 +201651,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -201155,7 +201792,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201300,7 +201937,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201445,7 +202082,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201590,7 +202227,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201735,7 +202372,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201880,7 +202517,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -202025,7 +202662,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -202170,7 +202807,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "events": [
                     {
@@ -202630,7 +203267,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -202760,7 +203397,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -202890,7 +203527,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -203030,7 +203667,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -203163,7 +203800,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203347,7 +203984,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203531,7 +204168,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203715,7 +204352,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203899,7 +204536,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -204083,7 +204720,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "balances": [
                     {
@@ -204227,7 +204864,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -204394,7 +205031,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -204561,7 +205198,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204743,7 +205380,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204925,7 +205562,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -205107,7 +205744,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205428,7 +206065,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205749,7 +206386,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206070,7 +206707,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206391,7 +207028,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206704,7 +207341,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -207025,7 +207662,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -207346,7 +207983,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -207901,7 +208538,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -208454,7 +209091,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -209001,7 +209638,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -209143,7 +209780,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -209750,7 +210387,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210070,7 +210707,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210390,7 +211027,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210710,7 +211347,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210887,7 +211524,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211064,7 +211701,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211241,7 +211878,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211418,7 +212055,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211595,7 +212232,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -211765,7 +212402,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -211935,7 +212572,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212114,7 +212751,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212289,7 +212926,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212464,7 +213101,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212615,7 +213252,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212763,7 +213400,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212955,15 +213592,32 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
-                  "carrier": "ups",
                   "checkpoints": [],
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "id": "ship_xxxxxxxxxxxxxx",
+                  "label": {
+                    "amount": null,
+                    "carrier": "ups",
+                    "checkout_configuration_id": null,
+                    "label_format": null,
+                    "label_url": null,
+                    "payment_id": null,
+                    "purchased_at": null,
+                    "seller_account_id": null,
+                    "service": null,
+                    "ship_from": null,
+                    "source": "external",
+                    "status": "purchased",
+                    "tracking_number": "1Z999AA10123456784",
+                    "tracking_url": "https://track.aftership.com/trk_xxxxxxxxxxxxxxxxxxxxxxxx",
+                    "variant_id": null
+                  },
                   "line_items": [],
                   "membership_id": "mem_xxxxxxxxxxxxxx",
+                  "parcel": null,
                   "payment_ids": [
                     "pay_xxxxxxxxxxxxxx"
                   ],
@@ -212973,8 +213627,6 @@
                     "title": "Ceramic Coating Package"
                   },
                   "status": "pre_transit",
-                  "tracking_number": "1Z999AA10123456784",
-                  "tracking_url": "https://track.aftership.com/trk_xxxxxxxxxxxxxxxxxxxxxxxx",
                   "updated_at": "2026-01-01T12:00:00.000Z"
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
@@ -213097,15 +213749,32 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
-                  "carrier": "ups",
                   "checkpoints": [],
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "id": "ship_xxxxxxxxxxxxxx",
+                  "label": {
+                    "amount": null,
+                    "carrier": "ups",
+                    "checkout_configuration_id": null,
+                    "label_format": null,
+                    "label_url": null,
+                    "payment_id": null,
+                    "purchased_at": null,
+                    "seller_account_id": null,
+                    "service": null,
+                    "ship_from": null,
+                    "source": "external",
+                    "status": "purchased",
+                    "tracking_number": "1Z999AA10123456784",
+                    "tracking_url": "https://track.aftership.com/trk_xxxxxxxxxxxxxxxxxxxxxxxx",
+                    "variant_id": null
+                  },
                   "line_items": [],
                   "membership_id": "mem_xxxxxxxxxxxxxx",
+                  "parcel": null,
                   "payment_ids": [
                     "pay_xxxxxxxxxxxxxx"
                   ],
@@ -213115,8 +213784,6 @@
                     "title": "Ceramic Coating Package"
                   },
                   "status": "delivered",
-                  "tracking_number": "1Z999AA10123456784",
-                  "tracking_url": "https://track.aftership.com/trk_xxxxxxxxxxxxxxxxxxxxxxxx",
                   "updated_at": "2026-01-01T12:00:00.000Z"
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
@@ -213239,7 +213906,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -213425,7 +214092,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -213678,7 +214345,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -214068,7 +214735,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -214458,7 +215125,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -214836,7 +215503,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-13",
+                "api_version_date": "2026-12-13-1",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,

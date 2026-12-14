@@ -1,5 +1,9 @@
 import type { JsonSchema, ToolAnnotations } from "../registry/types.ts";
-import { CREATE_SHIPMENT_FOR_PAYMENT, type PinnedServer } from "./pins.ts";
+import {
+	CREATE_SHIPMENT_FOR_PAYMENT,
+	type PinnedServer,
+	RETRACK_SHIPMENT,
+} from "./pins.ts";
 import geminiV1 from "./gemini-v1.json" with { type: "json" };
 
 export interface GeminiFrozenTool {
@@ -39,6 +43,7 @@ export const GEMINI_V1_SERVER: PinnedServer = {
 			verbName: "list_time_series_metrics",
 		},
 		"POST /shipments": CREATE_SHIPMENT_FOR_PAYMENT,
+		"PATCH /shipments/{id}": RETRACK_SHIPMENT,
 	},
 };
 

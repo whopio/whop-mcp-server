@@ -142,6 +142,17 @@ rules:
       idempotency: required
       confirmation: true
 
+  # Refunds the label payment and removes the tracking number from the payment.
+  - name: shipment-label-void
+    match:
+      operations:
+        - POST /shipments/{id}/void_label
+    set:
+      classification: mutating
+      financial: true
+      idempotency: supported
+      confirmation: true
+
   # A PDF of an invoice the credential can already read; nothing is issued or charged.
   - name: invoice-pdf
     match:

@@ -747,6 +747,7 @@ describe("claude_directory surface", () => {
 				"POST /payments/{payment_id}/resume",
 				"POST /resolution_center_cases/{id}/accept",
 				"POST /setup_intents",
+				"POST /shipments/{id}/void_label",
 				"POST /waitlist_entries/approve_all",
 				"POST /waitlist_entries/{id}/approve",
 			].sort(),
