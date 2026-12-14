@@ -9396,6 +9396,14 @@
               }
             ]
           },
+          "app_script_url": {
+            "description": "The `https` address of the script Whop adds to the websites of each business that lets this app add its script, such as `https://cdn.example.com/pixel.js`. `null` if the app adds no script.",
+            "example": "https://cdn.shinetime.example/pixel.js",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "app_store_description": {
             "description": "Detailed description shown on the app store's in-depth app page, or `null` when none has been set.",
             "example": "Shine Time Booking turns a whop into a booking calendar. Members pick a package, choose a slot that fits the day's route, and pay up front. A reminder goes out the night before and the receipt lands as soon as the job is signed off.",
@@ -9833,14 +9841,6 @@
             "description": "Whether the app has been verified by Whop and is eligible for the featured apps section.",
             "example": false,
             "type": "boolean"
-          },
-          "website_script_url": {
-            "description": "The `https` address of the script Whop adds to the websites of each business that lets this app add its script, such as `https://cdn.example.com/pixel.js`. `null` if the app adds no script.",
-            "example": "https://cdn.shinetime.example/pixel.js",
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
@@ -9896,7 +9896,7 @@
           "elements_used",
           "preview_token",
           "imported_from_url",
-          "website_script_url"
+          "app_script_url"
         ],
         "type": "object"
       },
@@ -10310,6 +10310,17 @@
             "$ref": "#/components/schemas/AppSummary",
             "description": "App that is installed."
           },
+          "app_script": {
+            "description": "The account's website apps this app's script is allowed to load on. `null` when the app adds no script.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppInstallationAppScript"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "description": "When the app was first installed on the account, as an ISO 8601 timestamp. Installing the app again later keeps the original time.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -10351,17 +10362,6 @@
             "description": "When the installation last changed, such as a `metadata` update or the account changing the app's permissions, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
             "type": "string"
-          },
-          "website_script": {
-            "description": "The websites of the account this app adds its script to. `null` when the app adds no script.",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AppInstallationWebsiteScript"
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
         "required": [
@@ -10371,29 +10371,24 @@
           "external_id",
           "metadata",
           "requesting_reauthorization",
-          "website_script",
+          "app_script",
           "created_at",
           "updated_at"
         ],
         "type": "object"
       },
-      "AppInstallationWebsiteScript": {
+      "AppInstallationAppScript": {
         "properties": {
-          "all_websites": {
-            "description": "Whether the app adds its script to every website of the account, including ones made later.",
-            "type": "boolean"
-          },
-          "website_ids": {
+          "allowed_app_ids": {
             "items": {
-              "description": "When `all_websites` is `false`, the websites the app adds its script to, prefixed `app_`. Empty when it adds it to none.",
+              "description": "The account's website apps the app's script is allowed to load on, prefixed `app_`. These are website apps, not the installed app. Empty when none.",
               "type": "string"
             },
             "type": "array"
           }
         },
         "required": [
-          "all_websites",
-          "website_ids"
+          "allowed_app_ids"
         ],
         "type": "object"
       },
@@ -24570,6 +24565,7 @@
               "stripe",
               "shopify",
               "square",
+              "paypal",
               "slack"
             ],
             "example": "tiktok",
@@ -24668,6 +24664,7 @@
               "stripe",
               "shopify",
               "square",
+              "paypal",
               "slack"
             ],
             "example": "facebook",
@@ -46524,6 +46521,7 @@
           "custom_emoji:update",
           "developer:app_installation:read",
           "developer:app_installation:update",
+          "developer:app_script:create",
           "developer:basic:read",
           "developer:create_app",
           "developer:logs:read",
@@ -46534,7 +46532,6 @@
           "developer:manage_webhook",
           "developer:update_app",
           "developer:update_app_authorization",
-          "developer:website_script:create",
           "dms:channel:manage",
           "dms:message:manage",
           "dms:read",
@@ -46842,6 +46839,7 @@
           "CustomEmojiUpdate",
           "DeveloperAppInstallationRead",
           "DeveloperAppInstallationUpdate",
+          "DeveloperAppScriptCreate",
           "DeveloperBasicRead",
           "DeveloperCreateApp",
           "DeveloperLogsRead",
@@ -46852,7 +46850,6 @@
           "DeveloperManageWebhook",
           "DeveloperUpdateApp",
           "DeveloperUpdateAppAuthorization",
-          "DeveloperWebsiteScriptCreate",
           "DmsChannelManage",
           "DmsMessageManage",
           "DmsRead",
@@ -55960,6 +55957,7 @@
               "stripe",
               "shopify",
               "square",
+              "paypal",
               "slack"
             ],
             "example": "instagram",
@@ -56059,6 +56057,7 @@
               "stripe",
               "shopify",
               "square",
+              "paypal",
               "slack"
             ],
             "example": "facebook",
@@ -83578,6 +83577,23 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "app_script": {
+                    "additionalProperties": false,
+                    "description": "The account's choice of website apps the app's script is allowed to load on. Only a signed-in team member of the account can change it, not the app.",
+                    "properties": {
+                      "allowed_app_ids": {
+                        "description": "The account's website apps the app's script is allowed to load on, prefixed `app_`. These are website apps, not the installed app. Empty when none.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "allowed_app_ids"
+                    ],
+                    "type": "object"
+                  },
                   "external_id": {
                     "description": "Your app's own identifier for this installation, such as the ID of the linked account in another system, or `null` when none is set. At most 255 characters and unique across your app's installations, so you can find an installation with `GET /app_installations?external_id=`; setting one another installation already has returns a `409`. Only the app and its developer see it; for the account the app is installed on it is always `null`.",
                     "example": "shine-time-austin",
@@ -83597,27 +83613,6 @@
                     "example": {
                       "last_synced_at": "2026-10-16T21:00:00Z"
                     },
-                    "type": "object"
-                  },
-                  "website_script": {
-                    "additionalProperties": false,
-                    "description": "The account's choice of websites the app adds its script to. Only a signed-in team member of the account can change it, not the app.",
-                    "properties": {
-                      "all_websites": {
-                        "description": "Add the app's script to every website of the account, including ones made later.",
-                        "type": "boolean"
-                      },
-                      "website_ids": {
-                        "description": "When `all_websites` is `false`, the websites to add the script to, prefixed `app_`. An empty list removes it from all of them.",
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      }
-                    },
-                    "required": [
-                      "all_websites"
-                    ],
                     "type": "object"
                   }
                 },
@@ -84367,6 +84362,14 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "app_script_url": {
+                    "description": "The `https` address of the script Whop adds to the websites of each business that lets this app add its script, such as `https://cdn.example.com/pixel.js`. Set to `null` to stop adding it.",
+                    "example": "https://cdn.shinetime.example/pixel.js",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "app_store_description": {
                     "description": "The detailed description shown on the app store's in-depth app view page.",
                     "example": "Shine Time Booking turns a whop into a booking calendar. Members pick a package, choose a slot that fits the day's route, and pay up front.",
@@ -84561,14 +84564,6 @@
                     ],
                     "example": "unlisted",
                     "type": "string"
-                  },
-                  "website_script_url": {
-                    "description": "The `https` address of the script Whop adds to the websites of each business that lets this app add its script, such as `https://cdn.example.com/pixel.js`. Set to `null` to stop adding it.",
-                    "example": "https://cdn.shinetime.example/pixel.js",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
                   }
                 },
                 "type": "object"
@@ -120282,7 +120277,7 @@
             }
           },
           {
-            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe` or `shopify` account is also returned only with this filter, which requires the `payout:account:update` scope.",
+            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe`, `shopify` or `paypal` account is also returned only with this filter, which requires the `payout:account:update` scope.",
             "in": "query",
             "name": "platform",
             "required": false,
@@ -120303,6 +120298,7 @@
                 "stripe",
                 "shopify",
                 "square",
+                "paypal",
                 "slack"
               ],
               "type": "string"
@@ -120605,7 +120601,7 @@
                     "type": "string"
                   },
                   "platform": {
-                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. Use `square` to let Whop read the past payments of the account’s Square account: pass `account_id`, and the user approves Whop’s app in Square. `stripe` and `square` require the `payout:account:update` scope instead of `social_account:create`. Use `slack` to connect the authenticated user's Slack account to the account: pass `account_id`.",
+                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. Use `square` to let Whop read the past payments of the account’s Square account: pass `account_id`, and the user approves Whop’s app in Square. Use `paypal` to let Whop read the history of the account’s PayPal business account: pass `account_id`, and the user approves Whop in PayPal. A `paypal` connection needs a user credential. `stripe`, `square` and `paypal` require the `payout:account:update` scope instead of `social_account:create`. Use `slack` to connect the authenticated user's Slack account to the account: pass `account_id`.",
                     "enum": [
                       "tiktok",
                       "linkedin",
@@ -120614,6 +120610,7 @@
                       "quickbooks",
                       "stripe",
                       "square",
+                      "paypal",
                       "slack"
                     ],
                     "example": "stripe",
@@ -172113,7 +172110,7 @@
             }
           },
           {
-            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe` or `shopify` account is also returned only with this filter, which requires the `payout:account:update` scope.",
+            "description": "Only return external accounts for the platform that is specified. An `aimerce` account is returned only with this filter, which requires the `company:manage_checkout` scope instead of `social_account:read`. A `stripe`, `shopify` or `paypal` account is also returned only with this filter, which requires the `payout:account:update` scope.",
             "in": "query",
             "name": "platform",
             "required": false,
@@ -172134,6 +172131,7 @@
                 "stripe",
                 "shopify",
                 "square",
+                "paypal",
                 "slack"
               ],
               "type": "string"
@@ -172422,7 +172420,7 @@
                     "type": "string"
                   },
                   "platform": {
-                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. Use `square` to let Whop read the past payments of the account’s Square account: pass `account_id`, and the user approves Whop’s app in Square. `stripe` and `square` require the `payout:account:update` scope instead of `social_account:create`. Use `slack` to connect the authenticated user's Slack account to the account: pass `account_id`.",
+                    "description": "The platform to connect the external account on. Use `tiktok` to connect the authenticated user’s TikTok profile, `linkedin` for their LinkedIn profile, `youtube` for their YouTube channel, or `x` for their X profile. Use `stripe` to let Whop read the past payments of the account’s Stripe account: pass `account_id`, and the user installs Whop’s app in Stripe. Use `square` to let Whop read the past payments of the account’s Square account: pass `account_id`, and the user approves Whop’s app in Square. Use `paypal` to let Whop read the history of the account’s PayPal business account: pass `account_id`, and the user approves Whop in PayPal. A `paypal` connection needs a user credential. `stripe`, `square` and `paypal` require the `payout:account:update` scope instead of `social_account:create`. Use `slack` to connect the authenticated user's Slack account to the account: pass `account_id`.",
                     "enum": [
                       "tiktok",
                       "linkedin",
@@ -172431,6 +172429,7 @@
                       "quickbooks",
                       "stripe",
                       "square",
+                      "paypal",
                       "slack"
                     ],
                     "example": "stripe",
@@ -197081,6 +197080,7 @@
                     "id": "app_xxxxxxxxxxxxxx",
                     "name": "Marcus Webb"
                   },
+                  "app_script": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "external_id": "shinetime",
                   "id": "aag_xxxxxxxxxxxxxx",
@@ -197089,8 +197089,7 @@
                     "store_handle": "shinetime"
                   },
                   "requesting_reauthorization": false,
-                  "updated_at": "2026-01-01T12:00:00.000Z",
-                  "website_script": null
+                  "updated_at": "2026-01-01T12:00:00.000Z"
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
@@ -197228,6 +197227,7 @@
                     "id": "app_xxxxxxxxxxxxxx",
                     "name": "Marcus Webb"
                   },
+                  "app_script": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "external_id": "shinetime",
                   "id": "aag_xxxxxxxxxxxxxx",
@@ -197236,8 +197236,7 @@
                     "store_handle": "shinetime"
                   },
                   "requesting_reauthorization": false,
-                  "updated_at": "2026-01-01T12:00:00.000Z",
-                  "website_script": null
+                  "updated_at": "2026-01-01T12:00:00.000Z"
                 },
                 "id": "msg_xxxxxxxxxxxxxxxxxxxxxxxx",
                 "timestamp": "2025-01-01T00:00:00.000Z",
