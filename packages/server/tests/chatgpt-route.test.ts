@@ -1,6 +1,6 @@
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/client";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
 	CHATGPT_ADDITIVE_WRITES,
 	CHATGPT_FLAGGED_KEEP,
@@ -751,4 +751,287 @@ describe("ChatGPT instructions, errors and built-ins", () => {
 			).toEqual([]);
 		},
 	);
+});
+
+describe("ChatGPT file transfer", () => {
+	const file = {
+		file_id: "file_abc",
+		download_url: "https://files.oaiusercontent.com/doc?sig=secret",
+		file_name: "website.zip",
+	};
+	const destination = "https://storage.example.test/upload?signature=private";
+	it("declares a ChatGPT file input and uploads bytes to the signed destination without credentials", async () => {
+		const api = fakeFetch(() => ({
+			body: {
+				id: "file_whop",
+				upload_url: destination,
+				upload_headers: { "Content-Type": "application/zip" },
+			},
+		}));
+		const { client } = await connect({ fetch: api.fetch });
+		const { tools } = await client.listTools();
+		expect(tools.map((tool) => tool.name)).toEqual(
+			expect.arrayContaining([
+				"create_file",
+				"get_file",
+				"list_files",
+				"complete_file",
+				"upload_file",
+			]),
+		);
+		const upload = tools.find((tool) => tool.name === "upload_file");
+		expect(upload?._meta?.["openai/fileParams"]).toEqual(["file"]);
+		expect(upload?.inputSchema.properties?.file).toMatchObject({
+			required: ["download_url", "file_id"],
+			properties: {
+				download_url: { type: "string" },
+				file_id: { type: "string" },
+				file_name: { type: "string" },
+				mime_type: { type: "string" },
+			},
+		});
+		const transfer = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(new Response("abc"))
+			.mockResolvedValueOnce(new Response(null));
+		try {
+			const result = await client.callTool({
+				name: "upload_file",
+				arguments: { file },
+			});
+			expect(parse(result)).toMatchObject({
+				id: "file_whop",
+				filename: "website.zip",
+				byte_size: 3,
+				checksum:
+					"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+			});
+			expect(text(result)).not.toContain("https:");
+			expect(api.requests).toHaveLength(1);
+			expect(api.requests[0]).toMatchObject({
+				url: "https://api.whop.test/api/v1/files",
+				method: "POST",
+				body: { filename: "website.zip", visibility: "private" },
+			});
+			expect(transfer).toHaveBeenCalledTimes(2);
+			expect(String(transfer.mock.calls[0]![0])).toBe(file.download_url);
+			expect(transfer.mock.calls[0]![1]?.headers).toBeUndefined();
+			expect(transfer.mock.calls[1]![0]).toBe(destination);
+			expect(transfer.mock.calls[1]![1]?.headers).toEqual({
+				"Content-Type": "application/zip",
+			});
+			expect(transfer.mock.calls[1]![1]?.method).toBe("PUT");
+			expect(transfer.mock.calls[1]![1]?.body).toEqual(
+				new TextEncoder().encode("abc"),
+			);
+			for (const [, init] of transfer.mock.calls)
+				expect(init?.redirect).toBe("manual");
+		} finally {
+			transfer.mockRestore();
+			await client.close();
+		}
+	});
+	const partSize = 5 * 1024 * 1024;
+	it.each(["full", "overflow", "missing etag", "short final part"])(
+		"streams multipart files with %s",
+		async (scenario) => {
+			const urls = Array.from({ length: 10 }, (_, i) => ({
+				part_number: i + 1,
+				url: destination + "&part=" + (i + 1),
+			}));
+			const api = fakeFetch(() => ({
+				body: {
+					id: "file_whop",
+					multipart_upload_id: "upload_1",
+					multipart_chunk_size: partSize,
+					multipart_upload_urls: [...urls].reverse(),
+				},
+			}));
+			const { client } = await connect({ fetch: api.fetch });
+			let remaining =
+				scenario === "short final part"
+					? partSize + 7
+					: partSize * 10 + Number(scenario === "overflow");
+			const source = new Response(
+				new ReadableStream({
+					pull(controller) {
+						if (!remaining) return controller.close();
+						const chunk = new Uint8Array(Math.min(remaining, 1024 * 1024 + 1));
+						remaining -= chunk.length;
+						controller.enqueue(chunk);
+					},
+				}),
+				scenario === "full"
+					? { headers: { "content-length": String(remaining) } }
+					: {},
+			);
+			const transfer = vi
+				.spyOn(globalThis, "fetch")
+				.mockResolvedValueOnce(source)
+				.mockImplementation(
+					async () =>
+						new Response(null, {
+							headers: scenario === "missing etag" ? {} : { ETag: '"tag"' },
+						}),
+				);
+			try {
+				const result = await client.callTool({
+					name: "upload_file",
+					arguments: { file },
+				});
+				expect(api.requests[0]?.body).toMatchObject({
+					multipart: true,
+					byte_size: partSize * 10,
+				});
+				expect(text(result)).not.toContain("https:");
+				if (scenario === "overflow" || scenario === "missing etag") {
+					expect(result.isError).toBe(true);
+					expect(api.requests).toHaveLength(1);
+					expect(transfer).toHaveBeenCalledTimes(
+						scenario === "overflow" ? 10 : 2,
+					);
+					return;
+				}
+				const count = scenario === "full" ? 10 : 2;
+				expect(parse(result)).toMatchObject({
+					id: "file_whop",
+					byte_size: count === 10 ? partSize * 10 : partSize + 7,
+				});
+				if (count === 10)
+					expect(parse(result)).toMatchObject({
+						checksum:
+							"8565a714dca840f8652c5bae9249ab05f5fb5a4f9f13fbe23304b10f68252da2",
+					});
+				expect(transfer).toHaveBeenCalledTimes(count + 1);
+				for (let i = 1; i <= count; i++) {
+					const [url, init] = transfer.mock.calls[i]!;
+					expect(url).toBe(urls[i - 1]!.url);
+					expect(init?.body).toHaveLength(
+						count === 2 && i === 2 ? 7 : partSize,
+					);
+				}
+				expect(api.requests[1]).toMatchObject({
+					url: "https://api.whop.test/api/v1/files/file_whop/complete",
+					body: {
+						multipart_upload_id: "upload_1",
+						multipart_parts: urls
+							.slice(0, count)
+							.map(({ part_number }) => ({ part_number, etag: '"tag"' })),
+					},
+				});
+			} finally {
+				transfer.mockRestore();
+				await client.close();
+			}
+		},
+	);
+	it("rejects inline bytes and missing filenames before making any request", async () => {
+		const api = fakeFetch();
+		const { client } = await connect({ fetch: api.fetch });
+		const transfer = vi
+			.spyOn(globalThis, "fetch")
+			.mockRejectedValue(new Error("unexpected transfer"));
+		try {
+			for (const args of [
+				{ filename: "site.zip", content: "YWJj", encoding: "base64" },
+				{ file: { file_id: file.file_id, download_url: file.download_url } },
+				{ file, filename: "../site.zip" },
+			]) {
+				const result = await client.callTool({
+					name: "upload_file",
+					arguments: args,
+				});
+				expect(result.isError).toBe(true);
+			}
+			expect(transfer).not.toHaveBeenCalled();
+			expect(api.requests).toHaveLength(0);
+		} finally {
+			transfer.mockRestore();
+			await client.close();
+		}
+	});
+	it("rejects arbitrary downloads and oversized files before creating any Whop file", async () => {
+		const api = fakeFetch();
+		const { client } = await connect({ fetch: api.fetch });
+		const transfer = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+			new Response("x", {
+				headers: { "Content-Length": String(50 * 1024 * 1024 + 1) },
+			}),
+		);
+		try {
+			for (const download_url of [
+				"https://files.oaiusercontent.com.example.com/x",
+				"http://files.oaiusercontent.com/x",
+				"https://localhost/x",
+				"https://a@files.oaiusercontent.com/x",
+				file.download_url,
+			]) {
+				const result = await client.callTool({
+					name: "upload_file",
+					arguments: { file: { ...file, download_url } },
+				});
+				expect(result.isError).toBe(true);
+				expect(text(result)).not.toContain(download_url);
+			}
+			expect(transfer).toHaveBeenCalledTimes(1);
+			expect(api.requests).toHaveLength(0);
+		} finally {
+			transfer.mockRestore();
+			await client.close();
+		}
+	});
+	it.each(["network errors", "redirects"])(
+		"rejects %s on download and PUT without exposing signed URLs",
+		async (failure) => {
+			const api = fakeFetch(() => ({
+				body: { id: "file_whop", upload_url: destination },
+			}));
+			const { client } = await connect({ fetch: api.fetch });
+			const transfer = vi.spyOn(globalThis, "fetch");
+			if (failure === "redirects") {
+				const redirect = Response.redirect(
+					"https://other.example.test/secret",
+					307,
+				);
+				transfer
+					.mockResolvedValueOnce(redirect)
+					.mockResolvedValueOnce(new Response("abc"))
+					.mockResolvedValueOnce(redirect);
+			} else {
+				transfer
+					.mockRejectedValueOnce(new Error(file.download_url))
+					.mockResolvedValueOnce(new Response("abc"))
+					.mockRejectedValueOnce(new Error(destination));
+			}
+			try {
+				for (const message of ["Could not download", "storage rejected"]) {
+					const result = await client.callTool({
+						name: "upload_file",
+						arguments: { file },
+					});
+					expect(result.isError).toBe(true);
+					expect(text(result)).toContain(message);
+					expect(text(result)).not.toContain("https:");
+				}
+				expect(api.requests).toHaveLength(1);
+				expect(transfer).toHaveBeenCalledTimes(3);
+			} finally {
+				transfer.mockRestore();
+				await client.close();
+			}
+		},
+	);
+	it("requires file creation access even when called by name", async () => {
+		const { client } = await connect({
+			principal: { ...signedInUser, permissionProfile: "read_only" },
+		});
+		const { tools } = await client.listTools();
+		expect(tools.some((t) => t.name === "upload_file")).toBe(false);
+		expect(
+			parse(
+				await client.callTool({ name: "upload_file", arguments: { file } }),
+			),
+		).toMatchObject({ error: { code: "tool_not_found" } });
+		await client.close();
+	});
 });

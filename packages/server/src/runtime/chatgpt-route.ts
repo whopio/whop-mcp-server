@@ -17,6 +17,7 @@ import {
 	type ToolDefinition,
 	validateToolArgs,
 } from "./builtin-tool.ts";
+import { chatgptUploadTools } from "./chatgpt-upload.ts";
 import { fetchTool, searchTool } from "./search-fetch.ts";
 import type { Dispatcher } from "./dispatcher.ts";
 import { type DocsOptions, docsSearchTool } from "./docs.ts";
@@ -63,6 +64,11 @@ export const CHATGPT_BUILTINS = {
 		name: "search_docs",
 		description:
 			"Searches the Whop documentation at docs.whop.com, including guides, reference pages and product help, and returns matching excerpts with links. Use this when someone asks how something on Whop works or how to do it.",
+	},
+	upload: {
+		name: "upload_file",
+		description:
+			"Copies a ChatGPT file to private Whop storage. Use this when the user wants to upload an attachment or a generated file, including a build ZIP. Returns a Whop file ID and SHA-256 checksum. Check the file is ready before using its ID. Maximum 50 MiB.",
 	},
 	company_formation: {
 		name: "get_company_formation_link",
@@ -327,6 +333,11 @@ export function chatgptBuiltins({
 			]
 		: [];
 	const builtins: BuiltinTool[] = [
+		...chatgptUploadTools(
+			operations,
+			executeOperation,
+			CHATGPT_BUILTINS.upload,
+		),
 		...searchFetch,
 		connectionStatusTool(
 			principal,

@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "sourceRepository": "whopio/whop-monorepo",
-  "sourceCommit": "4e5dffbe1a6f51ee4cbd2e6b9389e70da9de8558",
-  "openapiSha256": "0e64d5664064b5f1099132bd1e72d261099b3ff7b25acfdafb84db7f29226dcb",
+  "sourceCommit": "708bdb9979f861267cf1c4cb252f53e696eda5d2",
+  "openapiSha256": "2f250e0144cdf6bb4f0ddd40ca54e1ed5b68e245ce840039f305bf8003b467f6",
   "scopeDefinitionsSha256": "56f2cec41c9ae8d3cbf02f50f5a66bae7dea4064dcbf1a71de398b415a93fee1",
-  "managedTreeSha256": "1677d6dd75ba37d9dafa30863aad3372fcef7b0f3f8c0b53fe367ae64e9fdc48",
+  "managedTreeSha256": "50313cd66cef966e123090c6d98e64a5a55c46265f7148ae8773ef9846b8ea81",
   "lockfileSha256": "5420f348bf590e7af4192762a5d1e65f776d670bd4ebad0aade90d556353646c",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
@@ -82,6 +82,7 @@
     "packages/server/src/registry/types.ts",
     "packages/server/src/runtime/builtin-tool.ts",
     "packages/server/src/runtime/chatgpt-route.ts",
+    "packages/server/src/runtime/chatgpt-upload.ts",
     "packages/server/src/runtime/dispatcher.ts",
     "packages/server/src/runtime/docs.ts",
     "packages/server/src/runtime/errors.ts",

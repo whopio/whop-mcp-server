@@ -108,6 +108,8 @@ export const CHATGPT_ADDITIVE_WRITES: ReadonlySet<string> = new Set([
 	"POST /checkout_configurations",
 	"POST /domains/{id}/check",
 	"POST /exports",
+	"POST /files",
+	"POST /files/{id}/complete",
 	"POST /invoices/{id}/generate_pdf",
 	"POST /members/{member_id}/notes",
 	"POST /products",

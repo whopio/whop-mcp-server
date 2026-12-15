@@ -36944,6 +36944,14 @@
               "null"
             ]
           },
+          "checkout_session_id": {
+            "description": "The checkout session the buyer paid through, prefixed `chs_`. The `checkout_started` event for that session ends its `id` with this ID. Null when the payment did not come from a checkout session, such as a renewal.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "checkout_surface": {
             "description": "The checkout experience that produced this payment, such as `embedded_checkout` for a checkout on the account's own website or `off_session` for a subscription renewal. Null when the checkout was not recorded.",
             "enum": [
@@ -37489,6 +37497,7 @@
           "line_items",
           "promo_code_id",
           "checkout_configuration_id",
+          "checkout_session_id",
           "shipment_id",
           "currency",
           "total",
@@ -205785,6 +205794,7 @@
                   "capture_expires_at": "2026-01-06T12:00:00.000Z",
                   "checkout_configuration_id": null,
                   "checkout_origin": null,
+                  "checkout_session_id": null,
                   "checkout_surface": null,
                   "client_secret": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -206106,6 +206116,7 @@
                   "capture_expires_at": "2026-01-06T12:00:00.000Z",
                   "checkout_configuration_id": null,
                   "checkout_origin": null,
+                  "checkout_session_id": null,
                   "checkout_surface": null,
                   "client_secret": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -206427,6 +206438,7 @@
                   "capture_expires_at": null,
                   "checkout_configuration_id": null,
                   "checkout_origin": null,
+                  "checkout_session_id": null,
                   "checkout_surface": null,
                   "client_secret": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -206748,6 +206760,7 @@
                   "capture_expires_at": null,
                   "checkout_configuration_id": null,
                   "checkout_origin": null,
+                  "checkout_session_id": null,
                   "checkout_surface": null,
                   "client_secret": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -207069,6 +207082,7 @@
                   "capture_expires_at": null,
                   "checkout_configuration_id": null,
                   "checkout_origin": null,
+                  "checkout_session_id": null,
                   "checkout_surface": null,
                   "client_secret": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -207382,6 +207396,7 @@
                   "capture_expires_at": null,
                   "checkout_configuration_id": null,
                   "checkout_origin": null,
+                  "checkout_session_id": null,
                   "checkout_surface": "off_session",
                   "client_secret": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -207703,6 +207718,7 @@
                   "capture_expires_at": null,
                   "checkout_configuration_id": null,
                   "checkout_origin": null,
+                  "checkout_session_id": null,
                   "checkout_surface": null,
                   "client_secret": null,
                   "created_at": "2026-01-01T12:00:00.000Z",

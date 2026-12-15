@@ -64,7 +64,8 @@ stdio adapter lists every operation.
 The `/chatgpt/mcp` route lists only the operations in
 `packages/server/src/policy/chatgpt-tools.json` (each under its verb name with
 the description given there), plus `search`, `fetch`, `get_connection_status`,
-`search_docs`, and `get_company_formation_link`. It has none of the four
+`search_docs`, `get_company_formation_link`, and `upload_file` when file creation
+is permitted. It has none of the four
 operation tools above and no `docs_query` or feedback tools, and registry tool
 names are not callable on it. It does not accept or return tax identifiers,
 dates of birth, or card expiry dates. It does not charge a saved card for a
@@ -72,6 +73,27 @@ domain, move a domain in or out, or change automatic refund settings, and it
 leaves API key tokens, client secrets, app secrets, domain transfer codes,
 payout security answers, and company formation documents and signing links out
 of results.
+
+### File uploads
+
+On `/mcp`, clients with HTTP access can call `create_file` and PUT the bytes
+to the signed URL using the returned headers. For multipart uploads, call
+`complete_file` with the part numbers and ETags. Use `describe_operation` for
+the full schema if an operation is missing from the compact listing.
+
+On `/chatgpt/mcp`, use `upload_file` for a file ChatGPT can share with the app.
+ChatGPT supplies the [file parameter](https://developers.openai.com/plugins/reference#file-apis).
+Whop accepts up to 50 MiB per file through this tool when ChatGPT supplies
+a download URL. The server streams larger uploads in 5 MiB parts and computes
+the checksum as it goes.
+
+Provide `filename` with an extension if ChatGPT omits the name. The result
+includes the Whop file ID and the SHA-256 checksum of the original bytes.
+
+Check `get_file` with that ID until the upload is ready before attaching it.
+For a website, upload the compiled ZIP and optional source ZIP separately.
+Use the compiled ZIP's checksum when registering the build. Uploading a ZIP
+doesn't compile, register or publish it.
 
 ### Tool names
 
