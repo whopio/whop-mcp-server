@@ -51063,6 +51063,14 @@
             "example": "app_xxxxxxxxxxxxxx",
             "type": "string"
           },
+          "arm": {
+            "description": "Name of the arm the drafted build shows its change under. `null` when the change shows to every visitor.",
+            "example": "ei_change",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "base_build_id": {
             "description": "App build ID of the live build the draft was made from, prefixed `apbu_`. `null` when the website has no live build.",
             "example": "apbu_xxxxxxxxxxxxxx",
@@ -51082,6 +51090,14 @@
             "description": "App build ID of the drafted build, prefixed `apbu_`.",
             "example": "apbu_xxxxxxxxxxxxxx",
             "type": "string"
+          },
+          "flag_key": {
+            "description": "Flag key of the experiment the drafted build gates its change on. `null` when the change shows to every visitor.",
+            "example": "ei_reca_xxxxxxxxxxxxxx",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "page_paths": {
             "items": {
@@ -51104,6 +51120,8 @@
           "app_id",
           "base_build_id",
           "draft_build_id",
+          "flag_key",
+          "arm",
           "page_paths",
           "traffic_percent",
           "changed_resources"
@@ -166456,6 +166474,7 @@
                           "id": "reca_8kQ2mZtV4nLp",
                           "preview": {
                             "app_id": "app_Wq81LmZr0aXk",
+                            "arm": "ei_change",
                             "base_build_id": "apbu_Base7Kp2Vn",
                             "changed_resources": [
                               {
@@ -166464,6 +166483,7 @@
                               }
                             ],
                             "draft_build_id": "apbu_Draft9Qe4Ls",
+                            "flag_key": "ei_reca_8kq2mztv4nlp",
                             "page_paths": [
                               "/"
                             ],
@@ -166514,14 +166534,17 @@
                               },
                               {
                                 "arguments": {
+                                  "id": "apbu_Draft9Qe4Ls"
+                                },
+                                "error": null,
+                                "operation": "promoteAppBuild",
+                                "status": "pending",
+                                "title": "Lead your home page with before and after detailing photos"
+                              },
+                              {
+                                "arguments": {
                                   "account_id": "biz_3xV9cT7rQwLm",
                                   "bucket_by": "anonymous",
-                                  "control": {
-                                    "related_resource": {
-                                      "id": "apbu_Base7Kp2Vn",
-                                      "object": "app_build"
-                                    }
-                                  },
                                   "flag_key": "ei_reca_8kq2mztv4nlp",
                                   "hypothesis": "If we make this change to the website for visitors, then more of them will buy, because 62% leave the home page before they scroll to the pricing section. Created by Economic Intelligence.",
                                   "kind": "experiment",
@@ -166548,10 +166571,6 @@
                                   "variants": [
                                     {
                                       "name": "ei_change",
-                                      "related_resource": {
-                                        "id": "apbu_Draft9Qe4Ls",
-                                        "object": "app_build"
-                                      },
                                       "weight": 50
                                     }
                                   ]
@@ -166564,7 +166583,7 @@
                               {
                                 "arguments": {
                                   "duration_days": 7,
-                                  "id": "{{steps[2].id}}"
+                                  "id": "{{steps[3].id}}"
                                 },
                                 "error": null,
                                 "operation": "activateExperiment",
@@ -166758,6 +166777,7 @@
                       "id": "reca_8kQ2mZtV4nLp",
                       "preview": {
                         "app_id": "app_Wq81LmZr0aXk",
+                        "arm": "ei_change",
                         "base_build_id": "apbu_Base7Kp2Vn",
                         "changed_resources": [
                           {
@@ -166766,6 +166786,7 @@
                           }
                         ],
                         "draft_build_id": "apbu_Draft9Qe4Ls",
+                        "flag_key": "ei_reca_8kq2mztv4nlp",
                         "page_paths": [
                           "/"
                         ],
@@ -166816,14 +166837,17 @@
                           },
                           {
                             "arguments": {
+                              "id": "apbu_Draft9Qe4Ls"
+                            },
+                            "error": null,
+                            "operation": "promoteAppBuild",
+                            "status": "pending",
+                            "title": "Lead your home page with before and after detailing photos"
+                          },
+                          {
+                            "arguments": {
                               "account_id": "biz_3xV9cT7rQwLm",
                               "bucket_by": "anonymous",
-                              "control": {
-                                "related_resource": {
-                                  "id": "apbu_Base7Kp2Vn",
-                                  "object": "app_build"
-                                }
-                              },
                               "flag_key": "ei_reca_8kq2mztv4nlp",
                               "hypothesis": "If we make this change to the website for visitors, then more of them will buy, because 62% leave the home page before they scroll to the pricing section. Created by Economic Intelligence.",
                               "kind": "experiment",
@@ -166850,10 +166874,6 @@
                               "variants": [
                                 {
                                   "name": "ei_change",
-                                  "related_resource": {
-                                    "id": "apbu_Draft9Qe4Ls",
-                                    "object": "app_build"
-                                  },
                                   "weight": 50
                                 }
                               ]
@@ -166866,7 +166886,7 @@
                           {
                             "arguments": {
                               "duration_days": 7,
-                              "id": "{{steps[2].id}}"
+                              "id": "{{steps[3].id}}"
                             },
                             "error": null,
                             "operation": "activateExperiment",
@@ -167083,6 +167103,7 @@
                       "id": "reca_8kQ2mZtV4nLp",
                       "preview": {
                         "app_id": "app_Wq81LmZr0aXk",
+                        "arm": "ei_change",
                         "base_build_id": "apbu_Base7Kp2Vn",
                         "changed_resources": [
                           {
@@ -167091,6 +167112,7 @@
                           }
                         ],
                         "draft_build_id": "apbu_Draft9Qe4Ls",
+                        "flag_key": "ei_reca_8kq2mztv4nlp",
                         "page_paths": [
                           "/"
                         ],
@@ -167141,14 +167163,17 @@
                           },
                           {
                             "arguments": {
+                              "id": "apbu_Draft9Qe4Ls"
+                            },
+                            "error": null,
+                            "operation": "promoteAppBuild",
+                            "status": "pending",
+                            "title": "Lead your home page with before and after detailing photos"
+                          },
+                          {
+                            "arguments": {
                               "account_id": "biz_3xV9cT7rQwLm",
                               "bucket_by": "anonymous",
-                              "control": {
-                                "related_resource": {
-                                  "id": "apbu_Base7Kp2Vn",
-                                  "object": "app_build"
-                                }
-                              },
                               "flag_key": "ei_reca_8kq2mztv4nlp",
                               "hypothesis": "If we make this change to the website for visitors, then more of them will buy, because 62% leave the home page before they scroll to the pricing section. Created by Economic Intelligence.",
                               "kind": "experiment",
@@ -167175,10 +167200,6 @@
                               "variants": [
                                 {
                                   "name": "ei_change",
-                                  "related_resource": {
-                                    "id": "apbu_Draft9Qe4Ls",
-                                    "object": "app_build"
-                                  },
                                   "weight": 50
                                 }
                               ]
@@ -167191,7 +167212,7 @@
                           {
                             "arguments": {
                               "duration_days": 7,
-                              "id": "{{steps[2].id}}"
+                              "id": "{{steps[3].id}}"
                             },
                             "error": null,
                             "operation": "activateExperiment",
@@ -167278,6 +167299,7 @@
                       "id": "reca_8kQ2mZtV4nLp",
                       "preview": {
                         "app_id": "app_Wq81LmZr0aXk",
+                        "arm": "ei_change",
                         "base_build_id": "apbu_Base7Kp2Vn",
                         "changed_resources": [
                           {
@@ -167286,6 +167308,7 @@
                           }
                         ],
                         "draft_build_id": "apbu_Draft9Qe4Ls",
+                        "flag_key": "ei_reca_8kq2mztv4nlp",
                         "page_paths": [
                           "/"
                         ],
@@ -167336,14 +167359,17 @@
                           },
                           {
                             "arguments": {
+                              "id": "apbu_Draft9Qe4Ls"
+                            },
+                            "error": null,
+                            "operation": "promoteAppBuild",
+                            "status": "pending",
+                            "title": "Lead your home page with before and after detailing photos"
+                          },
+                          {
+                            "arguments": {
                               "account_id": "biz_3xV9cT7rQwLm",
                               "bucket_by": "anonymous",
-                              "control": {
-                                "related_resource": {
-                                  "id": "apbu_Base7Kp2Vn",
-                                  "object": "app_build"
-                                }
-                              },
                               "flag_key": "ei_reca_8kq2mztv4nlp",
                               "hypothesis": "If we make this change to the website for visitors, then more of them will buy, because 62% leave the home page before they scroll to the pricing section. Created by Economic Intelligence.",
                               "kind": "experiment",
@@ -167370,10 +167396,6 @@
                               "variants": [
                                 {
                                   "name": "ei_change",
-                                  "related_resource": {
-                                    "id": "apbu_Draft9Qe4Ls",
-                                    "object": "app_build"
-                                  },
                                   "weight": 50
                                 }
                               ]
@@ -167386,7 +167408,7 @@
                           {
                             "arguments": {
                               "duration_days": 7,
-                              "id": "{{steps[2].id}}"
+                              "id": "{{steps[3].id}}"
                             },
                             "error": null,
                             "operation": "activateExperiment",
