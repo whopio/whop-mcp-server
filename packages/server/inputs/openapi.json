@@ -561,6 +561,19 @@
             },
             "type": "object"
           },
+          "negative_balance_liability": {
+            "description": "Who is responsible for payment-related negative balances on this subaccount. `platform`: the platform is liable when this subaccount can't pay back negative balances resulting from payments, and holds them as a reserve. `whop`: Whop is liable when this subaccount can't pay back negative balances resulting from payments. The platform sets it when it creates the subaccount, and after that only Whop can change it. Null for an account that isn't a subaccount.",
+            "enum": [
+              "whop",
+              "platform",
+              null
+            ],
+            "example": "whop",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "onboarding_type": {
             "description": "Type of onboarding the account has completed.",
             "enum": [
@@ -1035,6 +1048,7 @@
           "status_reason",
           "deleted_at",
           "funds_release_at",
+          "negative_balance_liability",
           "volume_usd",
           "volume_l30d_usd",
           "customers_l30d",
@@ -63209,6 +63223,15 @@
                       "seller_tier": "gold"
                     },
                     "type": "object"
+                  },
+                  "negative_balance_liability": {
+                    "description": "Who is liable when this subaccount can't pay back a negative balance: `platform` or `whop`. Defaults to your platform's `covers_subaccount_negative_balances`.",
+                    "enum": [
+                      "whop",
+                      "platform"
+                    ],
+                    "example": "whop",
+                    "type": "string"
                   },
                   "orchestration_enabled": {
                     "description": "Whether payment orchestration is enabled for this account. Requires payout:account:update. Omit to preserve the existing setting or creation default.",
@@ -193921,6 +193944,7 @@
                     "external_id": "shop_4417",
                     "region": "austin"
                   },
+                  "negative_balance_liability": null,
                   "onboarding_type": "seller",
                   "opengraph_image_url": null,
                   "opengraph_image_variant": null,
@@ -194268,6 +194292,7 @@
                     "external_id": "shop_4417",
                     "region": "austin"
                   },
+                  "negative_balance_liability": null,
                   "onboarding_type": "seller",
                   "opengraph_image_url": null,
                   "opengraph_image_variant": null,
@@ -194615,6 +194640,7 @@
                     "external_id": "shop_4417",
                     "region": "austin"
                   },
+                  "negative_balance_liability": null,
                   "onboarding_type": "seller",
                   "opengraph_image_url": null,
                   "opengraph_image_variant": null,
@@ -195095,6 +195121,7 @@
                     "external_id": "shop_4417",
                     "region": "austin"
                   },
+                  "negative_balance_liability": null,
                   "onboarding_type": "seller",
                   "opengraph_image_url": null,
                   "opengraph_image_variant": null,
