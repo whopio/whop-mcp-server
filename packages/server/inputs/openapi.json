@@ -4944,6 +4944,17 @@
       },
       "AccountReserveControl": {
         "properties": {
+          "amount": {
+            "description": "The total the platform asked this subaccount to hold in reserve, in USD. `null` unless `set_by` is `platform` and the platform set an amount. The amount held now is on `GET /accounts/{id}/reserves`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "hold_period_days": {
             "description": "Number of days reserved funds are held before release.",
             "example": 14,
@@ -4970,7 +4981,8 @@
         "required": [
           "set_by",
           "percentage",
-          "hold_period_days"
+          "hold_period_days",
+          "amount"
         ],
         "type": "object"
       },
@@ -9371,12 +9383,8 @@
         "type": "object"
       },
       "ApiVersion": {
+        "const": "v1",
         "description": "The different API versions",
-        "enum": [
-          "v1",
-          "v2",
-          "v5"
-        ],
         "type": "string"
       },
       "App": {
@@ -60927,15 +60935,13 @@
           "api_version": {
             "description": "The API version used to format payloads sent to this webhook endpoint.",
             "enum": [
-              "v1",
-              "v2",
-              "v5"
+              "v1"
             ],
             "example": "v1",
             "type": "string"
           },
           "api_version_date": {
-            "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
+            "description": "The API version date for this endpoint, or `null` if unpinned. Event payloads match REST responses for that version.",
             "example": "2026-12-13-1",
             "type": [
               "string",
@@ -61096,22 +61102,6 @@
                 "refund.updated",
                 "dispute_alert.created",
                 "membership.cancel_at_period_end_changed",
-                "membership.went_valid",
-                "membership.went_invalid",
-                "membership.metadata_updated",
-                "resolution.created",
-                "resolution.updated",
-                "resolution.decided",
-                "payment.affiliate_reward_created",
-                "membership.experience_claimed",
-                "app_membership.went_valid",
-                "app_membership.went_invalid",
-                "app_payment.created",
-                "app_payment.succeeded",
-                "app_payment.failed",
-                "app_payment.pending",
-                "app_payment.requires_action",
-                "app_membership.cancel_at_period_end_changed",
                 "shipping_address.changed"
               ],
               "example": "payment.succeeded",
@@ -61258,22 +61248,6 @@
                 "refund.updated",
                 "dispute_alert.created",
                 "membership.cancel_at_period_end_changed",
-                "membership.went_valid",
-                "membership.went_invalid",
-                "membership.metadata_updated",
-                "resolution.created",
-                "resolution.updated",
-                "resolution.decided",
-                "payment.affiliate_reward_created",
-                "membership.experience_claimed",
-                "app_membership.went_valid",
-                "app_membership.went_invalid",
-                "app_payment.created",
-                "app_payment.succeeded",
-                "app_payment.failed",
-                "app_payment.pending",
-                "app_payment.requires_action",
-                "app_membership.cancel_at_period_end_changed",
                 "shipping_address.changed"
               ],
               "example": "account.updated",
@@ -61539,15 +61513,13 @@
           "api_version": {
             "description": "The API version used to format payloads sent to this webhook endpoint.",
             "enum": [
-              "v1",
-              "v2",
-              "v5"
+              "v1"
             ],
             "example": "v1",
             "type": "string"
           },
           "api_version_date": {
-            "description": "The dated API version (Api-Version-Date) that v1 payloads for this endpoint are pinned to: events serialize exactly like a REST read at this version (the native serializer where the resource has one). Null when unpinned — legacy (v2/v5) webhooks, and v1 webhooks on the legacy payload shape.",
+            "description": "The API version date for this endpoint, or `null` if unpinned. Event payloads match REST responses for that version.",
             "example": "2026-12-13-1",
             "type": [
               "string",
@@ -61708,22 +61680,6 @@
                 "refund.updated",
                 "dispute_alert.created",
                 "membership.cancel_at_period_end_changed",
-                "membership.went_valid",
-                "membership.went_invalid",
-                "membership.metadata_updated",
-                "resolution.created",
-                "resolution.updated",
-                "resolution.decided",
-                "payment.affiliate_reward_created",
-                "membership.experience_claimed",
-                "app_membership.went_valid",
-                "app_membership.went_invalid",
-                "app_payment.created",
-                "app_payment.succeeded",
-                "app_payment.failed",
-                "app_payment.pending",
-                "app_payment.requires_action",
-                "app_membership.cancel_at_period_end_changed",
                 "shipping_address.changed"
               ],
               "example": "payment.succeeded",
@@ -68510,6 +68466,31 @@
                       "reserve": {
                         "description": "Who sets the subaccount's reserve, and the reserve itself. Send `set_by` `platform` with `percentage` to take the reserve, or `set_by` `whop` to hand it back to Whop. Only the platform that covers this subaccount's negative balances can change it, with its API key. Sending back the object from `GET` unchanged, or without `set_by`, changes nothing. A reserve applies to payments from now on and doesn't release funds already in reserve.",
                         "properties": {
+                          "amount": {
+                            "description": "The total to hold in reserve now, in USD. Whop reserves or releases funds to reach it when it differs from the amount you set before. It doesn't change later: new payments still add the `percentage`. Takes the money object `GET` returns, and Whop ignores `decimals` and `display_decimals`.",
+                            "properties": {
+                              "amount": {
+                                "description": "The amount as a decimal string, such as `300.00`.",
+                                "type": "string"
+                              },
+                              "currency": {
+                                "description": "Only `usd`.",
+                                "enum": [
+                                  "usd"
+                                ],
+                                "example": "usd",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "amount"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
                           "hold_period_days": {
                             "description": "How many days each reserved amount is held before it is released, from `1` to `365`. Required when `percentage` is above `0`. Left out, the current hold period stays.",
                             "type": [
@@ -192482,7 +192463,7 @@
                 }
               }
             },
-            "description": "legacy webhook testable events use dot-form names"
+            "description": "webhook Whop disabled after three days of failed deliveries"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized",
@@ -192904,22 +192885,6 @@
                   "refund.updated",
                   "dispute_alert.created",
                   "membership.cancel_at_period_end_changed",
-                  "membership.went_valid",
-                  "membership.went_invalid",
-                  "membership.metadata_updated",
-                  "resolution.created",
-                  "resolution.updated",
-                  "resolution.decided",
-                  "payment.affiliate_reward_created",
-                  "membership.experience_claimed",
-                  "app_membership.went_valid",
-                  "app_membership.went_invalid",
-                  "app_payment.created",
-                  "app_payment.succeeded",
-                  "app_payment.failed",
-                  "app_payment.pending",
-                  "app_payment.requires_action",
-                  "app_membership.cancel_at_period_end_changed",
                   "shipping_address.changed"
                 ],
                 "example": "payment.succeeded",
@@ -193144,10 +193109,6 @@
               }
             },
             "description": "delivery replayed"
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidParameters",
-            "description": "webhook is not on API version v1"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized",
@@ -193996,6 +193957,7 @@
                     "pending_auto_topup_fee_percentage": 2.0,
                     "pending_balance_delay_days": 0,
                     "reserve": {
+                      "amount": null,
                       "hold_period_days": 90,
                       "percentage": null,
                       "set_by": "whop"
@@ -194342,6 +194304,7 @@
                     "pending_auto_topup_fee_percentage": 2.0,
                     "pending_balance_delay_days": 0,
                     "reserve": {
+                      "amount": null,
                       "hold_period_days": 90,
                       "percentage": null,
                       "set_by": "whop"
@@ -194688,6 +194651,7 @@
                     "pending_auto_topup_fee_percentage": 2.0,
                     "pending_balance_delay_days": 0,
                     "reserve": {
+                      "amount": null,
                       "hold_period_days": 90,
                       "percentage": null,
                       "set_by": "whop"
@@ -195167,6 +195131,7 @@
                     "pending_auto_topup_fee_percentage": 2.0,
                     "pending_balance_delay_days": 0,
                     "reserve": {
+                      "amount": null,
                       "hold_period_days": 90,
                       "percentage": null,
                       "set_by": "whop"
