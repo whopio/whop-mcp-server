@@ -4856,7 +4856,8 @@
               "accept_payout_terms",
               "enable_two_factor_authentication",
               "respond_to_abuse_report",
-              "update_external_account"
+              "update_external_account",
+              "negative_balance_repayment"
             ],
             "example": "verify_identity",
             "type": "string"
