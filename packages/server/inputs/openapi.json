@@ -37120,7 +37120,7 @@
             ]
           },
           "metadata": {
-            "description": "Your own key-value data attached when the payment was created. Null when you read the payment as its buyer.",
+            "description": "Your own key-value data on the payment, as it is now. You set it when you create the payment and change it with Update Payment. Null when you read the payment as its buyer.",
             "example": {
               "order_ref": "SHINE-4417"
             },
@@ -151405,7 +151405,7 @@
         }
       ],
       "patch": {
-        "description": "Updates a payment's `shipping_address`, `return_url` or `line_items`. On a paid payment with a shipping address, a line can move to another variant of the same product at the same price. The charge doesn't change. The shipping address and lines can change only in the 30 minutes after the membership's first paid payment.",
+        "description": "Updates a payment's `shipping_address`, `return_url`, `line_items` or `metadata`. On a paid payment with a shipping address, a line can move to another variant of the same product at the same price. The charge doesn't change. The shipping address and lines can change only in the 30 minutes after the membership's first paid payment.",
         "operationId": "updatePayment",
         "parameters": [],
         "requestBody": {
@@ -151496,6 +151496,21 @@
                     },
                     "maxItems": 55,
                     "type": "array"
+                  },
+                  "metadata": {
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "description": "Changes to the payment's own key-value data, merged key by key: a value sets the key and null removes it. Keys left out are unchanged. At most 50 keys, with keys up to 100 characters and text values up to 500. Keys Whop manages are refused.",
+                    "example": {
+                      "order_ref": "A-1042"
+                    },
+                    "type": "object"
                   },
                   "return_url": {
                     "description": "Where the buyer continues after completing an off-site step. An absolute https URL without credentials, at most 2,048 characters. Only for payments created with a `confirmation_token`, and only until the buyer has returned. Omit it to leave it unchanged.",
