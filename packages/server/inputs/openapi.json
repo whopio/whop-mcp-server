@@ -3445,10 +3445,10 @@
         "properties": {
           "default": {
             "$ref": "#/components/schemas/AccountFeeRate",
-            "description": "The platform rate for this region before custom or inherited pricing is applied."
+            "description": "The platform rate for this region before custom or inherited pricing applies. Components that depend on the payout destination are `null`."
           },
           "fixed": {
-            "description": "The amount charged per event in effect. `null` when the fee has no fixed component.",
+            "description": "The amount charged per event in effect. `null` when unavailable or when the payout destination sets the amount.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Money"
@@ -3481,7 +3481,7 @@
             ]
           },
           "percentage": {
-            "description": "The percentage of the transaction in effect, where `2` means 2%. `null` when the fee has no percentage component.",
+            "description": "The percentage of the transaction in effect, where `2` means 2%. `null` when unavailable or when the payout destination sets the rate.",
             "type": [
               "number",
               "null"
@@ -3489,7 +3489,7 @@
           },
           "reset": {
             "$ref": "#/components/schemas/AccountFeeRate",
-            "description": "The regional rate that takes effect when this account's custom rate is cleared, including inherited pricing."
+            "description": "The regional rate that takes effect after you clear the custom rate. Components that depend on the payout destination are `null`."
           },
           "source": {
             "description": "Where the regional rate in effect comes from: `default` is the platform rate, `custom` a rate negotiated for this account, and `inherited` a rate negotiated by the platform this account is connected to.",
@@ -11816,8 +11816,8 @@
             ]
           },
           "source_code": {
-            "description": "An `email` or `message` step's code: a TSX module whose default export gets the member and returns `message.send()` or `message.skip()` from `whop:message`. `message.exit()` is deprecated. To take members out of the automation, use a `logic_branch` step with a branch that has no steps. An `email` step sends its `subject`, its `react` element as the body and its `text` as the plain-text part. A `message` step sends its `text`. The code can import `react` and `@react-email/components`. It reads the account through the `whop` client from `whop:message`, which can only read. That client holds every account-level `:read` permission that both the admin role and Whop AI hold, except `payout:account:read`, as listed for previewing a step. Setting it, or previewing the step, needs every one of those permissions. A `logic_branch` step's code returns one of `config.branches`. Up to 64,000 characters. `null` on a `wait`, and until it is written.",
-            "example": "export default () => message.skip();",
+            "description": "The TSX module for an `email`, `message` or `logic_branch` step. You can save incomplete drafts. To publish, export `example`, `load` and a default function. `example` is a preview object or a function that returns one. `load(input)` reads member data and returns an object with the same fields. For a sending step, `load` can also return `message.skip()` from `whop:message`. The default function receives the object and returns `message.send()` from `whop:message` or a branch name from `config.branches`. `message.exit()` is deprecated. To take members out of the automation, use a `logic_branch` step with a branch that has no steps. An `email` step sends its `subject`, its `react` element as the body and its `text` as the plain-text part. A `message` step sends its `text`. The code can import `react` and `@react-email/components`. It reads the account through the `whop` client from `whop:message`, which can only read. That client holds every account-level `:read` permission that both the admin role and Whop AI hold, except `payout:account:read`, as listed for previewing a step. Setting it, or previewing the step, needs every one of those permissions. Up to 64,000 characters. `null` on a `wait`, and until it is written.",
+            "example": "import { message } from \"whop:message\";\nexport const example = {};\nexport const load = () => example;\nexport default () => message.send({ subject: \"Hi\", text: \"Hello\" });\n",
             "type": [
               "string",
               "null"
@@ -49076,9 +49076,9 @@
           "arguments": {
             "description": "The input of the operation under `api_version`. It holds the path, query and body parameters in one map. A value of the form `{{steps[<index>].<field>}}` reads a field from the response of an earlier step. `<index>` is that step's position in `steps`, counting from 0. The value is replaced before the step is sent.",
             "example": {
-              "action_type": "message",
+              "action_type": "email",
               "automation_id": "{{steps[0].id}}",
-              "source_code": "import { message } from \"whop:message\";\nexport const example = {};\nexport const load = () => example;\nexport default () => message.send({\"subject\":\"Your renewal is coming up\",\"text\":\"Check your payment method.\"});"
+              "source_code": "import { message } from \"whop:message\";\nexport const example = {};\nexport const load = () => example;\nexport default () => message.send({\"subject\":\"Your renewal is coming up\",\"text\":\"Check your payment method.\",\"html\":\"\\u003cp\\u003eCheck your payment method.\\u003c/p\\u003e\",\"preheader\":\"Check your payment method.\"});"
             },
             "type": "object"
           },
@@ -49109,7 +49109,7 @@
           },
           "title": {
             "description": "One sentence for the account owner about what the step changes, such as `Add a one-time wash button in the hero`.",
-            "example": "Message · Renewal reminder",
+            "example": "Email · Renewal reminder",
             "type": "string"
           }
         },
@@ -57145,31 +57145,16 @@
                 "regions": {
                   "co": {
                     "default": {
-                      "fixed": {
-                        "amount": "0.00",
-                        "currency": "usd",
-                        "decimals": 2,
-                        "display_decimals": 2
-                      },
-                      "percentage": 0.0
+                      "fixed": null,
+                      "percentage": null
                     },
-                    "fixed": {
-                      "amount": "0.00",
-                      "currency": "usd",
-                      "decimals": 2,
-                      "display_decimals": 2
-                    },
+                    "fixed": null,
                     "maximum": null,
                     "minimum": null,
-                    "percentage": 0.0,
+                    "percentage": null,
                     "reset": {
-                      "fixed": {
-                        "amount": "0.00",
-                        "currency": "usd",
-                        "decimals": 2,
-                        "display_decimals": 2
-                      },
-                      "percentage": 0.0
+                      "fixed": null,
+                      "percentage": null
                     },
                     "source": "default"
                   }
@@ -57212,31 +57197,16 @@
                 "regions": {
                   "co": {
                     "default": {
-                      "fixed": {
-                        "amount": "0.00",
-                        "currency": "usd",
-                        "decimals": 2,
-                        "display_decimals": 2
-                      },
-                      "percentage": 0.0
+                      "fixed": null,
+                      "percentage": null
                     },
-                    "fixed": {
-                      "amount": "0.00",
-                      "currency": "usd",
-                      "decimals": 2,
-                      "display_decimals": 2
-                    },
+                    "fixed": null,
                     "maximum": null,
                     "minimum": null,
-                    "percentage": 0.0,
+                    "percentage": null,
                     "reset": {
-                      "fixed": {
-                        "amount": "0.00",
-                        "currency": "usd",
-                        "decimals": 2,
-                        "display_decimals": 2
-                      },
-                      "percentage": 0.0
+                      "fixed": null,
+                      "percentage": null
                     },
                     "source": "default"
                   }
@@ -86612,8 +86582,8 @@
                     ]
                   },
                   "source_code": {
-                    "description": "An `email` or `message` step's code: a TSX module whose default export gets the member and returns `message.send()` or `message.skip()` from `whop:message`. `message.exit()` is deprecated. To take members out of the automation, use a `logic_branch` step with a branch that has no steps. An `email` step sends its `subject`, its `react` element as the body and its `text` as the plain-text part. A `message` step sends its `text`. The code can import `react` and `@react-email/components`. It reads the account through the `whop` client from `whop:message`, which can only read. That client holds every account-level `:read` permission that both the admin role and Whop AI hold, except `payout:account:read`, as listed for previewing a step. Setting it, or previewing the step, needs every one of those permissions. A `logic_branch` step's code returns one of `config.branches`. Up to 64,000 characters. `null` on a `wait`, and until it is written.",
-                    "example": "export default () => message.send({ subject: \"Thanks!\", text: \"Thanks for your order!\" });",
+                    "description": "The TSX module for an `email`, `message` or `logic_branch` step. You can save incomplete drafts. To publish, export `example`, `load` and a default function. `example` is a preview object or a function that returns one. `load(input)` reads member data and returns an object with the same fields. For a sending step, `load` can also return `message.skip()` from `whop:message`. The default function receives the object and returns `message.send()` from `whop:message` or a branch name from `config.branches`. `message.exit()` is deprecated. To take members out of the automation, use a `logic_branch` step with a branch that has no steps. An `email` step sends its `subject`, its `react` element as the body and its `text` as the plain-text part. A `message` step sends its `text`. The code can import `react` and `@react-email/components`. It reads the account through the `whop` client from `whop:message`, which can only read. That client holds every account-level `:read` permission that both the admin role and Whop AI hold, except `payout:account:read`, as listed for previewing a step. Setting it, or previewing the step, needs every one of those permissions. Up to 64,000 characters. `null` on a `wait`, and until it is written.",
+                    "example": "import { message } from \"whop:message\";\nexport const example = {};\nexport const load = () => example;\nexport default () => message.send({ subject: \"Thanks!\", text: \"Thanks for your order!\" });\n",
                     "type": [
                       "string",
                       "null"
@@ -86768,8 +86738,8 @@
                     "$ref": "#/components/schemas/AutomationStepConfig"
                   },
                   "source_code": {
-                    "description": "An `email` or `message` step's code: a TSX module whose default export gets the member and returns `message.send()` or `message.skip()` from `whop:message`. `message.exit()` is deprecated. To take members out of the automation, use a `logic_branch` step with a branch that has no steps. An `email` step sends its `subject`, its `react` element as the body and its `text` as the plain-text part. A `message` step sends its `text`. The code can import `react` and `@react-email/components`. It reads the account through the `whop` client from `whop:message`, which can only read. That client holds every account-level `:read` permission that both the admin role and Whop AI hold, except `payout:account:read`, as listed for previewing a step. Setting it, or previewing the step, needs every one of those permissions. A `logic_branch` step's code returns one of `config.branches`. Up to 64,000 characters. `null` on a `wait`, and until it is written.",
-                    "example": "export default () => message.send({ subject: \"Thanks!\", text: \"Thanks for your order!\" });",
+                    "description": "The TSX module for an `email`, `message` or `logic_branch` step. You can save incomplete drafts. To publish, export `example`, `load` and a default function. `example` is a preview object or a function that returns one. `load(input)` reads member data and returns an object with the same fields. For a sending step, `load` can also return `message.skip()` from `whop:message`. The default function receives the object and returns `message.send()` from `whop:message` or a branch name from `config.branches`. `message.exit()` is deprecated. To take members out of the automation, use a `logic_branch` step with a branch that has no steps. An `email` step sends its `subject`, its `react` element as the body and its `text` as the plain-text part. A `message` step sends its `text`. The code can import `react` and `@react-email/components`. It reads the account through the `whop` client from `whop:message`, which can only read. That client holds every account-level `:read` permission that both the admin role and Whop AI hold, except `payout:account:read`, as listed for previewing a step. Setting it, or previewing the step, needs every one of those permissions. Up to 64,000 characters. `null` on a `wait`, and until it is written.",
+                    "example": "import { message } from \"whop:message\";\nexport const example = {};\nexport const load = () => example;\nexport default () => message.send({ subject: \"Thanks!\", text: \"Thanks for your order!\" });\n",
                     "type": [
                       "string",
                       "null"
@@ -143586,6 +143556,20 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "description": "Only cards whose saved billing address meets this level. Pass the `billing_address_collection` of the checkout session. `minimal` needs a country, and a postal code if the country uses postal codes. `full` also needs the complete address for that country. In a country where cards need no full billing address, `full` is the same as `minimal`. `none` keeps every card. Payment methods that are not cards are not filtered.",
+            "in": "query",
+            "name": "billing_address_level",
+            "required": false,
+            "schema": {
+              "enum": [
+                "full",
+                "minimal",
+                "none"
+              ],
+              "type": "string"
             }
           },
           {
