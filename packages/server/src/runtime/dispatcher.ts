@@ -25,7 +25,7 @@ export interface DispatcherOptions {
 	/** Extra headers stamped on every upstream request (attribution). */
 	extraHeaders?: Record<string, string>;
 	/** Applied to each successful dispatch body before it is returned; postUnlisted skips it. */
-	filterResponse?: (body: unknown) => unknown;
+	filterResponse?: (body: unknown, operation: OperationDef) => unknown;
 }
 
 export interface DispatchOverrides {
@@ -254,7 +254,7 @@ export class Dispatcher {
 			status,
 			requestId,
 			body: this.options.filterResponse
-				? this.options.filterResponse(parsed)
+				? this.options.filterResponse(parsed, operationSnapshot)
 				: parsed,
 		};
 	}

@@ -91,7 +91,7 @@ function dropEmpty(value: unknown): unknown {
 
 // Arrays are transparent: "line_items.sku" reaches every line item's sku.
 // "*" matches any one key. Returns true when something was removed.
-function omitPath(value: unknown, path: string[]): boolean {
+export function omitPath(value: unknown, path: string[]): boolean {
 	if (Array.isArray(value)) {
 		return value.map((entry) => omitPath(entry, path)).some(Boolean);
 	}

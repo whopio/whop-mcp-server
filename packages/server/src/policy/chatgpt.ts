@@ -144,6 +144,6 @@ export const CHATGPT_OPEN_WORLD_TAGS: ReadonlySet<string> = new Set([
  */
 export const CHATGPT_OPEN_WORLD_OPERATIONS: ReadonlySet<string> = new Set([
 	"POST /app_builds/{id}/promote",
+	"POST /files/{id}/complete",
 	"POST /memberships/{id}/transfer",
-	"POST /recommended_actions/{id}/execute",
 ]);

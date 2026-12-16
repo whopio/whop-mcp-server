@@ -473,6 +473,26 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 			...formationAccount,
 		},
 		{
+			opKey: "GET /recommended_actions",
+			args: { account_id: "biz_1" },
+			body: {
+				data: [
+					{
+						id: "reca_1",
+						preview: { plan_id: "plan_1" },
+						workflow: { steps: [{ operation: "createExperiment" }] },
+					},
+					{ id: "reca_2", workflow: null },
+				],
+			},
+			shown: {
+				data: [
+					{ id: "reca_1", preview: { plan_id: "plan_1" } },
+					{ id: "reca_2" },
+				],
+			},
+		},
+		{
 			opKey: "GET /financial_activity",
 			args: { account_id: "biz_1" },
 			body: {
@@ -492,7 +512,7 @@ describe("ChatGPT restricted fields and secret stripping", () => {
 			},
 		},
 	])(
-		"strips the secret $opKey returns on ChatGPT and keeps /mcp unchanged",
+		"hides restricted fields from $opKey on ChatGPT and keeps /mcp unchanged",
 		async ({ opKey, args, body, shown, onFull }) => {
 			const op = byKey.get(opKey)!;
 			const respond = () => fakeFetch(() => ({ body })).fetch;

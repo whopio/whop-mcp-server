@@ -369,6 +369,7 @@ describe("ChatGPT route listing, annotations and dispatch", () => {
 			"products_create",
 			"refund_payment",
 			"payments_refund",
+			"execute_recommended_action",
 			"form_company",
 			...OTHER_ROUTES_BUILT_IN,
 		];
@@ -458,17 +459,9 @@ describe("ChatGPT route listing, annotations and dispatch", () => {
 		}
 
 		expect(
-			[...byName.keys()]
-				.filter((name) => name.includes("recommended_action"))
-				.sort(),
-		).toEqual(["execute_recommended_action", "list_recommended_actions"]);
-		const execute = byName.get("execute_recommended_action");
-		expect(execute?.description).toContain(CONFIRMATION);
-		expect(execute?.annotations).toMatchObject({
-			readOnlyHint: false,
-			destructiveHint: true,
-			openWorldHint: true,
-		});
+			byName.get("list_recommended_actions")?.annotations?.readOnlyHint,
+		).toBe(true);
+		expect(byName.get("complete_file")?.annotations?.openWorldHint).toBe(true);
 
 		// Explicit OpenAI scan regressions + sibling consistency.
 		expect(byName.get("create_account")?.annotations?.destructiveHint).toBe(

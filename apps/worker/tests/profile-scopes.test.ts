@@ -46,7 +46,7 @@ describe("muse scopes", () => {
 });
 
 describe("chatgpt scopes", () => {
-	it("requests only listed scopes and the extra scopes for recommendation workflows", () => {
+	it("requests only scopes that operations in chatgpt-tools.json declare, and none of these money-moving ones", () => {
 		const scopes = expandChatgptToWhopScopes(operations);
 		const declared = new Set(
 			operations
@@ -61,7 +61,7 @@ describe("chatgpt scopes", () => {
 				(scope) =>
 					!declared.has(scope) && !["openid", "profile"].includes(scope),
 			),
-		).toEqual(["automation:manage", "automation:write", "experiment:manage"]);
+		).toEqual([]);
 		for (const excluded of [
 			"payment:charge",
 			"invoice:create",

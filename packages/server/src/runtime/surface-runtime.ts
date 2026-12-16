@@ -23,6 +23,7 @@ import {
 	geminiValidateCall,
 } from "./gemini-route.ts";
 import { type OperationExecutor, operationTools } from "./operation-tools.ts";
+import { omitPath } from "./response-shape.ts";
 import { withoutHiddenFields } from "./redaction.ts";
 import type { ToolNaming } from "./tool-names.ts";
 
@@ -62,7 +63,7 @@ export interface SurfaceRuntime {
 	readonly offersResponseShape: boolean;
 	readonly annotateAccountRequirement: boolean;
 	readonly stripErrorRequestId: boolean;
-	readonly redactResponse?: (body: unknown) => unknown;
+	readonly redactResponse?: (body: unknown, operation: OperationDef) => unknown;
 	transformOperations?(operations: OperationDef[]): OperationDef[];
 	validateCall?(operation: OperationDef, args: Record<string, unknown>): void;
 	fixedBody?(operation: OperationDef): Record<string, unknown> | undefined;
@@ -197,7 +198,16 @@ const CHATGPT_SURFACE: SurfaceRuntime = {
 	offersResponseShape: true,
 	annotateAccountRequirement: true,
 	stripErrorRequestId: true,
-	redactResponse: withoutHiddenFields,
+	redactResponse(body, operation) {
+		const result = withoutHiddenFields(body);
+		if (
+			operation.method === "get" &&
+			operation.path === "/recommended_actions"
+		) {
+			omitPath(result, ["data", "workflow"]);
+		}
+		return result;
+	},
 	transformOperations: chatgptOperations,
 	validateCall: rejectRemovedInputs,
 	pinned: CHATGPT_SERVER,
