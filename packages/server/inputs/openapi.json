@@ -28014,8 +28014,19 @@
               "null"
             ]
           },
+          "scheduled_send_error": {
+            "description": "Why a scheduled draft could not be sent. Null without invoice read permission, before failure, after issuance, or after scheduling it again.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceScheduledSendError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sends_on_due_date": {
-            "description": "Whether this draft is issued automatically when its `due_at` arrives. Issuing it charges its `payment_method_id`, or emails its payment link to its `recipient_emails`. `false` for an invoice that is not a draft, for a draft with a scheduled send, and for a draft sent as a quote. `false` while sending the draft would fail for missing recipients or an unavailable payment link. `false` for a draft that had no future `due_at` when it was last saved. `false` for a draft created before 2026-11-12T22:00:00Z.",
+            "description": "Whether this draft is issued automatically when its `due_at` arrives. Issuing it charges its `payment_method_id`, or emails its payment link to its `recipient_emails`. `false` for an invoice that is not a draft, for a draft with a scheduled send, and for a draft sent as a quote. `false` while sending the draft would fail for missing recipients or an unavailable payment link. `false` after a scheduled send fails, until you send the draft or schedule it again. `false` for a draft that had no future `due_at` when it was last saved. `false` for a draft created before 2026-11-12T22:00:00Z.",
             "example": false,
             "type": "boolean"
           },
@@ -28092,6 +28103,7 @@
           "due_at",
           "subscription_starts_at",
           "charge_at_subscription_start",
+          "scheduled_send_error",
           "scheduled_send_at",
           "scheduled_charge_at",
           "scheduled_collection_method",
@@ -28817,6 +28829,23 @@
           "payment_url",
           "deposit_percentage",
           "deposit_amount"
+        ],
+        "type": "object"
+      },
+      "InvoiceScheduledSendError": {
+        "properties": {
+          "code": {
+            "description": "Code for the failed send.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Why the send failed, in the language of the request.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
         ],
         "type": "object"
       },
