@@ -11983,6 +11983,13 @@
             "example": "email",
             "type": "string"
           },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/File",
+              "description": "Files the step sends with the message or email, in order. Empty when the step sends nothing."
+            },
+            "type": "array"
+          },
           "branch": {
             "description": "The branch the member takes. `null` unless a `logic_branch` step branched.",
             "example": null,
@@ -12050,6 +12057,7 @@
           "preheader",
           "html",
           "text",
+          "attachments",
           "reason",
           "branch"
         ],
