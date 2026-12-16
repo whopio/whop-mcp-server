@@ -30958,6 +30958,10 @@
                   "null"
                 ]
               },
+              "has_more_payment_ids": {
+                "description": "Whether the settlement moved more payments than `payment_ids` lists. Present only on settlement sources in `financial_activity.funds_available`.",
+                "type": "boolean"
+              },
               "id": {
                 "example": "airdrp_xxxxxxxxxxxxxx",
                 "type": "string"
@@ -30992,6 +30996,13 @@
                     "type": "null"
                   }
                 ]
+              },
+              "payment_ids": {
+                "description": "IDs of the payments whose funds this settlement moved to the available balance, prefixed `pay_`, up to 1,000. Present only on settlement sources in `financial_activity.funds_available`.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               },
               "payment_method_type": {
                 "description": "Payment method used by the payment source. On bank_deposit sources, the transfer rail: `wire`, `ach`, or `rtp`.",
@@ -200393,7 +200404,7 @@
     },
     "financial_activity.funds_available": {
       "post": {
-        "description": "Sent when a settlement moves one release date's pending funds into the account's available balance. Each release date that cleared sends one event, carrying that settlement's ledger line. Its posted_at is the release date at midnight UTC, the same value as settlement_time_at on every payment it clears\n\nRequired permissions:\n - `webhook_receive:financial_activity`",
+        "description": "Sent when a settlement moves one release date's pending funds into the account's available balance. Each release date that cleared sends one event, carrying that settlement's ledger line. Its posted_at is the release date at midnight UTC, the same value as settlement_time_at on every payment it clears. Its source lists the IDs of the payments it cleared in payment_ids\n\nRequired permissions:\n - `webhook_receive:financial_activity`",
         "parameters": [
           {
             "in": "header",
@@ -200446,8 +200457,12 @@
                   "posted_at": "2026-01-02T12:00:00.000Z",
                   "resource": null,
                   "source": {
+                    "has_more_payment_ids": false,
                     "id": "wallet_release_date_settlement|ldgr_xxxxxxxxxxxxxx|2026-01-01|usd",
                     "object": "settlement",
+                    "payment_ids": [
+                      "pay_xxxxxxxxxxxxxx"
+                    ],
                     "release_date": "2026-01-01",
                     "settled_at": "2026-01-01T12:00:00.000Z"
                   },
@@ -211102,6 +211117,7 @@
                     "fee_type": "exclusive",
                     "from_amount": "502.51",
                     "from_currency": "usdt",
+                    "has_more_payment_ids": true,
                     "id": "airdrp_xxxxxxxxxxxxxx",
                     "notes": null,
                     "object": "airdrop_link",
@@ -211112,6 +211128,10 @@
                       "decimals": 2,
                       "display_decimals": 2
                     },
+                    "payment_ids": [
+                      "some_string",
+                      "some_string"
+                    ],
                     "payment_method_type": "some_string",
                     "payment_processor": "some_string",
                     "payout_amount": {
