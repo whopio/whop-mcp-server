@@ -56607,6 +56607,40 @@
               "null"
             ]
           },
+          "suspended": {
+            "description": "Whether Whop suspended the user's account. The API refuses most writes from a suspended user. Populated only on the self view (retrieved with the reserved id `me`) for callers with the `user:email:read` scope. `null` otherwise.",
+            "example": false,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "suspension_code": {
+            "description": "Why Whop suspended the user's account. Populated only on the self view (retrieved with the reserved id `me`) for callers with the `user:email:read` scope. `null` otherwise, when the account is not suspended, or when the suspension has no current code.",
+            "enum": [
+              "fraudulent_activity",
+              "unauthorized_payments",
+              "previous_fraud_suspension",
+              "prohibited_business_category",
+              "unverifiable_business",
+              "unverifiable_fulfillment",
+              "sanctions",
+              "unsupported_jurisdiction",
+              "prohibited_content",
+              "intellectual_property_infringement",
+              "scamming_or_deceptive_practices",
+              "excessive_dispute_rate",
+              "tax_authority_order",
+              "platform_request",
+              "former_employee",
+              null
+            ],
+            "example": "fraudulent_activity",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "total_usd": {
             "description": "Total USD value of the user's personal holdings in `balances`, across those with known exchange rates. Computed only on the self view (retrieved with the reserved id `me`) for callers with balance-read scope; `null` otherwise, when `include_balance=false`, or when the balance source is unavailable.",
             "example": "6320.75",
@@ -56700,7 +56734,9 @@
           "social_links",
           "city",
           "state",
-          "country"
+          "country",
+          "suspended",
+          "suspension_code"
         ],
         "type": "object"
       },
