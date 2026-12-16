@@ -392,16 +392,25 @@ export function expandGeminiToWhopScopes(): string[] {
 
 const CHATGPT_DENIED_WHOP_SCOPES = new Set(["member:email:read"]);
 
-/** ChatGPT grants hold only what that route's operations declare. */
+// Execute checks each workflow step's scopes in addition to its own.
+const CHATGPT_RECOMMENDATION_SCOPES = [
+	"automation:manage",
+	"automation:write",
+	"experiment:manage",
+] satisfies (typeof WHOP_SCOPES)[number][];
+
 export function expandChatgptToWhopScopes(
 	operations: OperationDef[],
 ): string[] {
-	return expandProfileToWhopScopes(
+	const scopes = expandProfileToWhopScopes(
 		"admin",
 		pinnedOperations(operations, CHATGPT_SERVER).filter((operation) =>
 			operationInSurface(operation, "chatgpt"),
 		),
-	).filter((scope) => !CHATGPT_DENIED_WHOP_SCOPES.has(scope));
+	);
+	return [...new Set([...scopes, ...CHATGPT_RECOMMENDATION_SCOPES])]
+		.filter((scope) => !CHATGPT_DENIED_WHOP_SCOPES.has(scope))
+		.sort();
 }
 
 export { isProfileName, PROFILE_NAMES } from "@whop/mcp-server";

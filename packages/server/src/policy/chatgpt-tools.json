@@ -142,6 +142,8 @@
 	"DELETE /promo_codes/{id}": "Archives a promo code so it cannot be used in future checkouts. Use this when someone wants to retire a discount code.",
 	"GET /promo_codes/{id}": "Gets one promo code. Use this when someone asks about a specific discount code.",
 	"GET /promo_codes": "Lists a business's promo codes and discounts. Use this when someone asks which discount codes exist or needs a code's ID.",
+	"GET /recommended_actions": "Lists Whop's recommendations for a business, including IDs, reasons, workflow steps and available previews. Use this when someone asks what to improve. Show the proposed changes and their effects before asking for approval.",
+	"POST /recommended_actions/{id}/execute": "Runs a ready recommendation by ID. It can publish website changes, change a live checkout or start automations that message customers. Use this when the person has reviewed the steps and explicitly approved that specific recommendation from the list.",
 	"GET /refunds/{id}": "Gets one refund. Use this when someone asks about a specific refund.",
 	"GET /refunds": "Lists refunds that have been issued, filtered by exactly one of payment, business or user, and optionally by date. Use this when someone asks which refunds were given.",
 	"POST /resolution_center_cases/{id}/appeal": "Appeals a decision, as the customer, on a case that closed in the merchant's favor, which escalates it to Whop for review. Use this when a customer disagrees with a decision. A case can be appealed once, within 7 days of the decision.",
