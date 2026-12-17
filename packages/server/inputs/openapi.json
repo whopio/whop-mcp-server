@@ -170973,6 +170973,9 @@
                                   "money",
                                   "count",
                                   "rate",
+                                  "seconds",
+                                  "days",
+                                  "weeks",
                                   "months",
                                   "years"
                                 ],
@@ -171684,6 +171687,9 @@
                                           "money",
                                           "count",
                                           "rate",
+                                          "seconds",
+                                          "days",
+                                          "weeks",
                                           "months",
                                           "years"
                                         ],
