@@ -8207,7 +8207,7 @@
           },
           "message": {
             "description": "What the account running the campaign reads for the issue.",
-            "example": "Your ad was rejected in ad review for misleading claims. Edit the ad's text or creative to follow advertising policies, then resubmit.",
+            "example": "Some claims in this ad may be misleading.",
             "type": "string"
           },
           "policy": {
@@ -8405,7 +8405,7 @@
           },
           "title": {
             "description": "A short, creator-facing title for the issue: the rule a content-review rejection names, or a generic label.",
-            "example": "Ad issue",
+            "example": "Content review",
             "type": "string"
           }
         },
