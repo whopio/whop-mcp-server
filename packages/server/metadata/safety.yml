@@ -477,6 +477,15 @@ rules:
       classification: mutating
       confirmation: true
 
+  # ── Moderation: a ban removes a member ────────────────────────────────────
+  - name: moderation-consequential
+    match:
+      operations:
+        - POST /members/{id}/ban
+    set:
+      classification: mutating
+      confirmation: true
+
   - name: membership-restorative
     match:
       operations:

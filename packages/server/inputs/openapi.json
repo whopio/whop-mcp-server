@@ -32558,6 +32558,38 @@
             "example": "biz_xxxxxxxxxxxxxx",
             "type": "string"
           },
+          "ban_reason": {
+            "description": "Why the account banned this member. `null` when `banned_at` is `null`.",
+            "enum": [
+              "spamming",
+              "harassment",
+              "botting_content_rewards",
+              "botting_negative_reviews",
+              "other",
+              "control_center_blocked_country",
+              null
+            ],
+            "example": "spamming",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "banned_at": {
+            "description": "When the account banned this member, as an ISO 8601 timestamp. `null` when the member is not banned from the whole account. A ban from one product does not set it.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "banned_product_ids": {
+            "items": {
+              "description": "The products this member is banned from, prefixed `prod_`. Empty when the member has no product bans. A ban from the whole account is shown by `banned_at`, not here.",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "buyer_account_id": {
             "description": "The business that bought, prefixed `biz_`. `null` when the buyer is a person.",
             "example": "biz_xxxxxxxxxxxxxx",
@@ -32760,6 +32792,9 @@
           "last_activity_at",
           "last_activity",
           "unsubscribe_status",
+          "banned_at",
+          "ban_reason",
+          "banned_product_ids",
           "metadata",
           "created_at",
           "external_resources",
@@ -132994,6 +133029,15 @@
             }
           },
           {
+            "description": "`true` returns only members banned from the whole account. `false` returns only members without such a ban. A ban from one product does not count.",
+            "in": "query",
+            "name": "banned",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "description": "Search members by name or username. An exact email address also matches when the credential holds the member:email:read scope.",
             "in": "query",
             "name": "query",
@@ -133469,6 +133513,133 @@
       },
       "x-whop-surface": "native"
     },
+    "/members/{id}/ban": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Member ID, prefixed `mber_`.",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Bans a member from the account or from one product. A ban from the account stops the member from buying again and ends their memberships. Their memberships end in the background, so the response can still show `status: joined`. Retrieve the member to see `status` change to `left` once every membership has ended. A ban from one product stops them from buying that product. Team members cannot be banned. Banning a member who is already banned from the account, or from the product named, changes nothing.",
+        "operationId": "banMember",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "ban": {
+                  "summary": "Ban a member from the account",
+                  "value": {
+                    "custom_reason": "Posted the same link in every channel.",
+                    "reason": "spamming"
+                  }
+                },
+                "ban_from_product": {
+                  "summary": "Ban a member from one product",
+                  "value": {
+                    "product_id": "prod_xxxxxxxxxxxxx"
+                  }
+                }
+              },
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "custom_reason": {
+                    "description": "A note about the ban, in your own words.",
+                    "example": "Posted the same link in every channel.",
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "delete_posts": {
+                    "default": false,
+                    "description": "Whether to delete the member's posts on the account.",
+                    "example": true,
+                    "type": "boolean"
+                  },
+                  "product_id": {
+                    "description": "Ban the member from this product only, prefixed `prod_`. The member keeps their other memberships. Leave it out to ban the member from the whole account.",
+                    "example": "prod_xxxxxxxxxxxxxx",
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "default": "other",
+                    "description": "Why the member is banned.",
+                    "enum": [
+                      "spamming",
+                      "harassment",
+                      "botting_content_rewards",
+                      "botting_negative_reviews",
+                      "other"
+                    ],
+                    "example": "spamming",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            },
+            "description": "member banned"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "invalid reason"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "credential lacks member:moderate on the member's account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "unknown member"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:moderate"
+            ]
+          }
+        ],
+        "summary": "Ban Member",
+        "tags": [
+          "Members"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
     "/members/{id}/logs": {
       "get": {
         "description": "Lists activity for a member and all of their memberships that are not `drafted`, most recent first.",
@@ -133653,6 +133824,93 @@
           }
         }
       ],
+      "x-whop-surface": "native"
+    },
+    "/members/{id}/unban": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Member ID, prefixed `mber_`.",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Removes a member's bans on the account. The member can buy again. Memberships that the ban ended stay ended.",
+        "operationId": "unbanMember",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "product_id": {
+                    "description": "Remove only the ban from this product, prefixed `prod_`. Leave it out to remove every ban the member has on the account.",
+                    "example": "prod_xxxxxxxxxxxxxx",
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            },
+            "description": "member unbanned"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "member bought by a business"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "credential lacks member:moderate on the member's account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "unknown member"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:moderate"
+            ]
+          }
+        ],
+        "summary": "Unban Member",
+        "tags": [
+          "Members"
+        ]
+      },
       "x-whop-surface": "native"
     },
     "/members/{id}/unsubscribe": {
@@ -190795,7 +191053,7 @@
       "x-whop-summary": "A person on Whop: profile and connected identities."
     },
     {
-      "description": "A Member is one buyer's relationship with an account: one record per customer, however many memberships they hold. It tracks whether they have joined or left, their access level, and when they last opened the account's content.\n\nUse the Members API to list and search an account's members, retrieve a single member, and read a member's activity log. Member rows are created and maintained by the membership lifecycle; to grant or revoke access, work with memberships instead.\n",
+      "description": "A Member is one buyer's relationship with an account: one record per customer, however many memberships they hold. It tracks whether they have joined or left, their access level, and when they last opened the account's content.\n\nUse the Members API to list, search and retrieve an account's members, read a member's activity log, and ban or unban a member. The membership lifecycle creates and maintains member rows. To grant or revoke access, work with memberships instead.\n",
       "name": "Members",
       "x-whop-summary": "One buyer's relationship with an account, across all their purchases."
     },
@@ -202126,6 +202384,9 @@
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
+                  "ban_reason": null,
+                  "banned_at": null,
+                  "banned_product_ids": [],
                   "buyer_account_id": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "display_name": "Marcus Webb",
@@ -202293,6 +202554,9 @@
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
+                  "ban_reason": null,
+                  "banned_at": null,
+                  "banned_product_ids": [],
                   "buyer_account_id": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "display_name": "Marcus Webb",

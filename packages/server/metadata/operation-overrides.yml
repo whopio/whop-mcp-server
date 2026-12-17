@@ -200,7 +200,7 @@ overrides:
       See your customers: everyone who has bought from an account. A
       member is one buyer's relationship with the account, however many
       memberships they hold.
-    listedSchemaOmit: [affiliate_id, buyer_account_ids]
+    listedSchemaOmit: [affiliate_id, buyer_account_ids, banned]
 
   "GET /channels":
     description: >-
