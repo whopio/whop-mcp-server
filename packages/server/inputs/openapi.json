@@ -37470,6 +37470,10 @@
               }
             ]
           },
+          "payment_method_details": {
+            "$ref": "#/components/schemas/PaymentPaymentMethodDetails",
+            "description": "Card facts for the payment method and the charge's 3D Secure result. Included when you retrieve the payment. Omitted when you read the payment as its buyer. Omitted from list responses."
+          },
           "payment_method_id": {
             "description": "The stored payment method that was charged, prefixed `payt_`. Null when the method was not saved.",
             "example": "payt_xxxxxxxxxxxxxx",
@@ -37608,6 +37612,10 @@
             "description": "True when the payment can be retried by hand with `POST /payments/{id}/retry`. The payment must be `open` and not paid through an invoice payment link. Its membership must be `active`, `trialing`, or `past_due`, or the payment must be a failed first payment on a `drafted` membership. Its one manual retry must not be used up. A retry can still be refused when the account cannot currently accept payments.",
             "example": true,
             "type": "boolean"
+          },
+          "risk_analysis": {
+            "$ref": "#/components/schemas/PaymentRiskAnalysis",
+            "description": "This payment's customer and location risk facts for the account. Included when you retrieve the payment. Omitted when you read the payment as its buyer. Omitted from list responses."
           },
           "risk_score": {
             "description": "Whop's published risk index from 0 (lowest) to 100 (highest), including enforced decision floors. This is not a fraud probability. Null when no score is available or you read the payment as its buyer.",
@@ -42693,6 +42701,94 @@
         ],
         "type": "object"
       },
+      "PaymentPaymentMethodDetails": {
+        "properties": {
+          "card_issuer_currency": {
+            "description": "The issuing bank's currency, as an ISO 4217 code. Null when it is not known.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "card_prepaid": {
+            "description": "Whether the card is prepaid. Null when it is not known.",
+            "example": null,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "card_regulated": {
+            "description": "Whether the card's interchange fees are regulated. Null when it is not known.",
+            "example": null,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "card_sca_required": {
+            "description": "Whether the issuer requires Strong Customer Authentication. Null when it is not known.",
+            "example": null,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "card_segment": {
+            "description": "The card product segment, such as consumer or commercial. Null when it is not known.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "liability_shifted": {
+            "description": "Whether 3D Secure shifted fraud liability to the issuer, based on the PARes status and then the electronic commerce indicator for the card network. Null when the result is unknown, such as an unfinished challenge (PARes `C`).",
+            "example": null,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "three_ds_electronic_commerce_indicator": {
+            "description": "The 3D Secure electronic commerce indicator, such as `05` or `06`. Null when the processor did not return one.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "three_ds_pares_status": {
+            "description": "The 3D Secure PARes status of the charge, such as `Y` or `N`. Null when the processor did not return one.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "three_ds_version": {
+            "description": "The 3D Secure version of the charge. Null when the processor did not return one.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "card_segment",
+          "card_prepaid",
+          "card_issuer_currency",
+          "card_regulated",
+          "card_sca_required",
+          "three_ds_version",
+          "three_ds_pares_status",
+          "three_ds_electronic_commerce_indicator",
+          "liability_shifted"
+        ],
+        "type": "object"
+      },
       "PaymentPdf": {
         "properties": {
           "expires_at": {
@@ -43128,6 +43224,121 @@
           "percentage"
         ],
         "title": "PaymentRegisterDiscountPercentage",
+        "type": "object"
+      },
+      "PaymentRiskAnalysis": {
+        "properties": {
+          "authorization_rate": {
+            "description": "Share of this buyer's charge attempts at this account that succeeded, from 0 to 100. An attempt is a payment at this account whose status is succeeded or failed. Null when this buyer has no such attempt here. Payments at other accounts are not included.",
+            "example": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "billing_country_matches_ip": {
+            "description": "True when the billing address country and the checkout IP country are the same. Null when either country is unknown.",
+            "example": null,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ip_address": {
+            "description": "IP address Whop captured from the buyer's browser at checkout. Null when the buyer was not present, or when the merchant's server supplied the address.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ip_city": {
+            "description": "City derived from the checkout IP. Null when it was not resolved.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ip_country": {
+            "description": "Country derived from the checkout IP, as an ISO 3166-1 alpha-2 code. Null when it was not resolved.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ip_latitude": {
+            "description": "Latitude of the checkout IP. Taken from the edge capture when it has one, otherwise from the local IP geolocation file for this browser IP. Null when neither has coordinates.",
+            "example": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ip_longitude": {
+            "description": "Longitude of the checkout IP. Taken from the edge capture when it has one, otherwise from the local IP geolocation file for this browser IP. Null when neither has coordinates.",
+            "example": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ip_region": {
+            "description": "Region or state derived from the checkout IP. Null when it was not resolved.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name_email_similarity": {
+            "description": "How closely this buyer's name matches the local part of their email, from 0 to 1. 1 means the letters and digits are the same string, using edit distance. Computed only from this payment. Null when the payment has no name or no email.",
+            "example": 0.31,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "related_customers_count": {
+            "description": "How many other buyers at this account paid with the same card as this payment. Capped at 100, which means 100 or more. Buyers at other accounts are not included.",
+            "example": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "related_payments_count": {
+            "description": "How many other payments at this account share this customer account or card. Capped at 100, which means 100 or more. Payments at other accounts are not included.",
+            "example": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "shipping_country_matches_ip": {
+            "description": "True when the shipping address country and the checkout IP country are the same. Null when the payment has no shipping address, or when either country is unknown.",
+            "example": null,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ip_address",
+          "ip_city",
+          "ip_region",
+          "ip_country",
+          "ip_latitude",
+          "ip_longitude",
+          "billing_country_matches_ip",
+          "shipping_country_matches_ip",
+          "name_email_similarity",
+          "authorization_rate",
+          "related_payments_count",
+          "related_customers_count"
+        ],
         "type": "object"
       },
       "PaymentRule": {
