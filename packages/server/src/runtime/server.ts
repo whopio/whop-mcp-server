@@ -39,7 +39,11 @@ import {
 import { getPrompt, listedPrompts } from "./prompts.ts";
 import { listedResources, readResource } from "./resources.ts";
 import { pinnedRegistry } from "../policy/pins.ts";
-import { type SurfaceRuntime, surfaceRuntimeFor } from "./surface-runtime.ts";
+import {
+	type FileReference,
+	type SurfaceRuntime,
+	surfaceRuntimeFor,
+} from "./surface-runtime.ts";
 import {
 	calledAs,
 	operationsByName,
@@ -301,15 +305,22 @@ function toolDescription(operation: OperationDef): string {
 	return operation.description || operation.summary || "";
 }
 
-function jsonContent(value: unknown): {
-	content: { type: "text"; text: string }[];
-	isError?: boolean;
-} {
+function operationContent(
+	content: { type: "text"; text: string }[],
+	file?: FileReference,
+) {
+	if (!file) return { content };
 	return {
-		content: renderBlocks(value).map((text) => ({
-			type: "text" as const,
-			text,
-		})),
+		content: [
+			...content,
+			{
+				type: "resource_link" as const,
+				uri: file.download_url,
+				name: file.file_name,
+				mimeType: file.mime_type,
+			},
+		],
+		structuredContent: { file_uri: file },
 	};
 }
 
@@ -511,22 +522,19 @@ export function createWhopMcpServer(
 				const text = typeof result === "string" ? result : result.text;
 				const content = [{ type: "text" as const, text }];
 				if (typeof result === "string") return { content };
-				return {
+				return operationContent(
 					content,
-					structuredContent: surface.structuredContent?.(
-						result.operation,
-						result.body,
-					),
-				};
+					surface.fileReference?.(result.operation, result.body),
+				);
 			}
 			if (operation) {
 				const body = await executeOperation(operation, args, context, {
 					calledAs: calledAs(operation, name),
 				});
-				return {
-					...jsonContent(body),
-					structuredContent: surface.structuredContent?.(operation, body),
-				};
+				return operationContent(
+					renderBlocks(body).map((text) => ({ type: "text", text })),
+					surface.fileReference?.(operation, body),
+				);
 			}
 		} catch (error) {
 			return errorContent(

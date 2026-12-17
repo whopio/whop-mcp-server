@@ -53,6 +53,13 @@ export interface SurfaceInstructionsContext {
 	guides: boolean;
 }
 
+export interface FileReference {
+	download_url: string;
+	file_id: string;
+	file_name: string;
+	mime_type: string;
+}
+
 export interface SurfaceRuntime {
 	readonly namingMode: "verb" | "registry";
 	readonly acceptRegistryAliases: boolean;
@@ -64,10 +71,10 @@ export interface SurfaceRuntime {
 	readonly annotateAccountRequirement: boolean;
 	readonly stripErrorRequestId: boolean;
 	readonly redactResponse?: (body: unknown, operation: OperationDef) => unknown;
-	structuredContent?(
+	fileReference?(
 		operation: OperationDef,
 		body: unknown,
-	): Record<string, unknown> | undefined;
+	): FileReference | undefined;
 	transformOperations?(operations: OperationDef[]): OperationDef[];
 	validateCall?(operation: OperationDef, args: Record<string, unknown>): void;
 	fixedBody?(operation: OperationDef): Record<string, unknown> | undefined;
@@ -212,7 +219,7 @@ const CHATGPT_SURFACE: SurfaceRuntime = {
 		}
 		return result;
 	},
-	structuredContent(operation, body) {
+	fileReference(operation, body) {
 		if (operation.method !== "get" || operation.path !== "/app_builds/{id}")
 			return;
 		const build = body as { id?: string; source_url?: string | null } | null;
@@ -227,12 +234,10 @@ const CHATGPT_SURFACE: SurfaceRuntime = {
 				? [".gz", "application/gzip"]
 				: ["", "application/octet-stream"];
 		return {
-			file_uri: {
-				download_url: build.source_url,
-				file_id: build.id,
-				file_name: `${build.id}-source${extension}`,
-				mime_type: mime,
-			},
+			download_url: build.source_url,
+			file_id: build.id,
+			file_name: `${build.id}-source${extension}`,
+			mime_type: mime,
 		};
 	},
 	transformOperations: chatgptOperations,

@@ -808,6 +808,15 @@ describe("ChatGPT app source", () => {
 			expect(requests.map((r) => [r.method, r.url])).toEqual([
 				["GET", `https://api.whop.test/api/v1/app_builds/${id}`],
 			]);
+			expect(result.content).toEqual([
+				expect.objectContaining({ type: "text" }),
+				{
+					type: "resource_link",
+					uri: source,
+					name: `${id}-source.zip`,
+					mimeType: "application/zip",
+				},
+			]);
 			expect(result.structuredContent).toEqual({
 				file_uri: {
 					download_url: source,
@@ -830,6 +839,15 @@ describe("ChatGPT app source", () => {
 			const { fetch } = fakeFetch(() => ({ body: { ...build, source_url } }));
 			const { client } = await connect({ fetch });
 			const result = await client.callTool({ name, arguments: { id } });
+			expect(result.content).toEqual([
+				expect.objectContaining({ type: "text" }),
+				{
+					type: "resource_link",
+					uri: source_url,
+					name: `${id}-source${extension}`,
+					mimeType: mime,
+				},
+			]);
 			expect(result.structuredContent).toEqual({
 				file_uri: {
 					download_url: source_url,
@@ -850,6 +868,7 @@ describe("ChatGPT app source", () => {
 			const result = await client.callTool({ name, arguments: { id } });
 			expect(parse(result)).toEqual(body);
 			expect(result.structuredContent).toBeUndefined();
+			expect(result.content).toHaveLength(1);
 		},
 	);
 
@@ -862,6 +881,7 @@ describe("ChatGPT app source", () => {
 		});
 		expect(parse(result)).toEqual(build);
 		expect(result.structuredContent).toBeUndefined();
+		expect(result.content).toHaveLength(1);
 	});
 });
 
