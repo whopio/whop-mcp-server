@@ -134309,6 +134309,94 @@
           "$ref": "#/components/parameters/ApiVersionDate"
         }
       ],
+      "post": {
+        "description": "Adds a member of the account to a free variant without checkout, and returns the new membership. The user must already be a member of the variant's account. Users banned from the account or the product cannot be added.",
+        "operationId": "createMembership",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "create": {
+                  "summary": "Add a member to a free variant",
+                  "value": {
+                    "user_id": "user_xxxxxxxxxxxxxx",
+                    "variant_id": "plan_xxxxxxxxxxxxxx"
+                  }
+                }
+              },
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "user_id": {
+                    "description": "The ID of the user to add, prefixed `user_`. The user must already be a member of the variant's account.",
+                    "example": "user_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "variant_id": {
+                    "description": "The ID of the free variant to grant, prefixed `plan_`. Its initial and renewal prices must both be zero.",
+                    "example": "plan_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "variant_id",
+                  "user_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            },
+            "description": "membership created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "variant is not free"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing credentials"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "credential lacks the manage scope"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "unknown variant"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "user already has an active membership"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:manage"
+            ]
+          }
+        ],
+        "summary": "Create Membership",
+        "tags": [
+          "Memberships"
+        ]
+      },
       "x-whop-surface": "native"
     },
     "/memberships/invite": {
@@ -134999,6 +135087,12 @@
                     "description": "Free-form note recording why the membership was canceled.",
                     "example": "chargeback risk",
                     "type": "string"
+                  },
+                  "send_email": {
+                    "default": true,
+                    "description": "Whether to email the customer about the cancellation. Defaults to `true`. `false` skips the email only for a free membership and a caller with `member:manage`. In other cases the customer gets the email.",
+                    "example": false,
+                    "type": "boolean"
                   }
                 },
                 "type": "object"

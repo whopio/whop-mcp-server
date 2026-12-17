@@ -469,6 +469,7 @@ overrides:
       Cancel a customer's membership, now or at the end of the billing
       period. Buy-now-pay-later (`splitit`, `sezzle`) and non-trial
       split-pay memberships cannot be cancelled by the buyer.
+    listedSchemaOmit: [send_email]
 
   "POST /promo_codes/{id}/deactivate":
     description: >-

@@ -469,6 +469,7 @@ rules:
   - name: membership-consequential
     match:
       operations:
+        - POST /memberships
         - POST /memberships/{id}/cancel
         - POST /memberships/{id}/pause
         - POST /memberships/{id}/transfer
