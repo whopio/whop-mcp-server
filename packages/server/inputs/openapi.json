@@ -4873,7 +4873,8 @@
               "enable_two_factor_authentication",
               "respond_to_abuse_report",
               "update_external_account",
-              "negative_balance_repayment"
+              "negative_balance_repayment",
+              "review_sales_tax_thresholds"
             ],
             "example": "verify_identity",
             "type": "string"
@@ -36571,6 +36572,14 @@
               "null"
             ]
           },
+          "message": {
+            "description": "Message from the partner to the business owner, sent with an attribution request. `null` when the partner sent no message.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "description": "Name of the referral link, up to 255 characters. `null` when the link has no name or the request is not a link.",
             "example": "Prerit's Link 1",
@@ -36666,6 +36675,7 @@
           "code",
           "name",
           "max_redemptions",
+          "message",
           "authorized_user_id",
           "member_id",
           "expires_at",
@@ -138973,6 +138983,12 @@
                       "member_id": {
                         "description": "Your member record on the business this referral is made for, prefixed `mber_`, when your role there is held on your member record. Send this or `authorized_user_id`, not both.",
                         "type": "string"
+                      },
+                      "message": {
+                        "description": "Message to the business owner, up to 500 characters. The API removes surrounding spaces and saves a blank message as `null`.",
+                        "example": "I set up your checkout and ran your launch.",
+                        "maxLength": 500,
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -138993,6 +139009,12 @@
                       },
                       "member_id": {
                         "description": "Your member record on the business this referral is made for, prefixed `mber_`, when your role there is held on your member record. Send this or `authorized_user_id`, not both.",
+                        "type": "string"
+                      },
+                      "message": {
+                        "description": "Message to the business owner, up to 500 characters. The API removes surrounding spaces and saves a blank message as `null`.",
+                        "example": "I set up your checkout and ran your launch.",
+                        "maxLength": 500,
                         "type": "string"
                       }
                     },
