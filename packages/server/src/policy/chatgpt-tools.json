@@ -1,5 +1,5 @@
 {
-	"POST /accounts": "Creates a new business on Whop that the signed-in person owns. Use this when someone wants to start a new business on Whop.",
+	"POST /accounts": "Creates a new Whop business for the signed-in user. Use this when starting a business or cloning a Whop Blueprint. Before cloning, confirm the user wants a new business and the selected blueprint. Pass its app_ ID as blueprint_id to queue website publication and copy eligible sample products.",
 	"GET /accounts/{account_id}/customer_tracking": "Gets the branding and support contacts shown on a business's customer tracking page. Use this when someone needs to see how a business presents order tracking to its buyers. It returns nothing unless the business has turned customer tracking on.",
 	"GET /accounts/{account_id}/fees": "Gets a business's fees as one document, including any markups its platform adds. Use this when someone asks what fees a business pays or which fees can be changed.",
 	"GET /accounts/{id}": "Gets one business by its ID or its public URL name, including its crypto wallet. Use this when someone asks for the details of a specific business.",
@@ -43,7 +43,7 @@
 	"DELETE /apps/{id}": "Deletes an app. Use this when a developer wants to remove an app. The app stops resolving within seconds, a site it serves stops, and a claimed subdomain is held for a month before it can be claimed again.",
 	"POST /apps/{id}/deploy": "Builds an app's current source and ships it, returning the deployment it started. Use this when a developer wants to publish their latest changes. Only one deployment runs per app at a time.",
 	"GET /apps/{id}": "Gets an app by its ID, its claimed URL name, its custom hostname or its proxy domain. Use this when someone asks about a specific app.",
-	"GET /apps": "Lists published apps approved for the App Store, and also unpublished apps a business owns when its account is given and the caller has developer access. Use this when someone wants to browse apps or find an app's ID.",
+	"GET /apps": "Use this when browsing Whop Blueprints, App Store apps, or a business's own apps with developer access. For the Blueprint gallery, set app_type to website and omit account_id. For a new business, filter by verified=true or recommended=true and pass the selected app_ ID as blueprint_id.",
 	"POST /audiences/{id}/add_people": "Adds people from a new CSV file to an existing uploaded custom audience, using the audience's saved column mapping. Use this when someone wants to grow an audience from a customer list. Processing runs in the background and existing members stay unchanged.",
 	"POST /audiences": "Creates a custom audience from a customer list or a business's Whop People data, or a lookalike audience that reaches people similar to an existing one. Use this when someone wants a new audience for ad targeting. Processing runs in the background.",
 	"DELETE /audiences/{id}": "Deletes an audience so it can no longer be used for targeting. Use this when someone wants to remove an audience.",

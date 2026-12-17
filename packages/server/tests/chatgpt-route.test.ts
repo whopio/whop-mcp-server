@@ -401,6 +401,30 @@ describe("ChatGPT route listing, annotations and dispatch", () => {
 		).toEqual([{ toolName: "payments_list", calledAs: "verb_name" }]);
 	});
 
+	it("lists and forwards the blueprint ID when creating a business", async () => {
+		const { fetch, requests } = fakeFetch();
+		const { client } = await connect({ fetch });
+		const { tools } = await client.listTools();
+		const byName = new Map(tools.map((tool) => [tool.name, tool]));
+		const list = byName.get("list_apps");
+		expect(list?.description).toContain("blueprint_id");
+		for (const field of ["app_type", "verified", "recommended"]) {
+			expect(list?.inputSchema.properties).toHaveProperty(field);
+		}
+		const create = byName.get("create_account");
+		expect(create?.description).toContain("blueprint_id");
+		expect(create?.inputSchema.properties).toHaveProperty("blueprint_id");
+
+		const body = { title: "My Store", blueprint_id: "app_xxxxxxxxxxxxxx" };
+		const result = await client.callTool({
+			name: "create_account",
+			arguments: body,
+		});
+		expect(result.isError).toBeFalsy();
+		expect(requests[0]?.url).toBe("https://api.whop.test/api/v1/accounts");
+		expect(requests[0]?.body).toEqual(body);
+	});
+
 	it("passes the stats platform sentinel through under the route's tool name", async () => {
 		const { fetch, requests } = fakeFetch();
 		const { client } = await connect({ fetch, principal: principalFixture() });
