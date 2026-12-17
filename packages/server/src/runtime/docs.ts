@@ -97,7 +97,7 @@ export interface DocsSearchToolOptions extends DocsOptions {
 
 export function docsSearchTool(
 	options: DocsSearchToolOptions = {},
-): BuiltinTool {
+): BuiltinTool<string> {
 	const withDocsQuery = options.withDocsQuery ?? true;
 	const definition: ToolDefinition = {
 		...SEARCH_TOOL,
@@ -130,7 +130,7 @@ export function docsSearchTool(
  * `tools/call` per request. The upstream accepts calls without an
  * `initialize` handshake, so this skips the SDK client's extra round trip.
  */
-export function docsTools(options: DocsOptions = {}): BuiltinTool[] {
+export function docsTools(options: DocsOptions = {}): BuiltinTool<string>[] {
 	return [
 		docsSearchTool(options),
 		{

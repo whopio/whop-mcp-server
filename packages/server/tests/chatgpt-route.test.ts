@@ -783,6 +783,88 @@ describe("ChatGPT instructions, errors and built-ins", () => {
 	);
 });
 
+describe("ChatGPT app source", () => {
+	const name = "get_app_build";
+	const id = "abld_xxxxxxxxxxxxxx";
+	const source = "https://cdn.example.test/source.zip?signature=private";
+	const build = {
+		id,
+		source_url: source,
+		file_url: "https://cdn.example.test/build.zip",
+	};
+
+	it.each([name, "fetch"])(
+		"includes source alongside the %s response in one request",
+		async (tool) => {
+			const { fetch, requests } = fakeFetch(() => ({ body: build }));
+			const { client } = await connect({ fetch });
+			const result = await client.callTool({ name: tool, arguments: { id } });
+			expect(result.isError).toBeFalsy();
+			expect(
+				tool === "fetch"
+					? JSON.parse(parse(result).text as string)
+					: parse(result),
+			).toEqual(build);
+			expect(requests.map((r) => [r.method, r.url])).toEqual([
+				["GET", `https://api.whop.test/api/v1/app_builds/${id}`],
+			]);
+			expect(result.structuredContent).toEqual({
+				file_uri: {
+					download_url: source,
+					file_id: id,
+					file_name: `${id}-source.zip`,
+					mime_type: "application/zip",
+				},
+			});
+		},
+	);
+
+	it.each([
+		["source.tar.gz", ".gz", "application/gzip"],
+		["source.TGZ", ".gz", "application/gzip"],
+		["opaque", "", "application/octet-stream"],
+	])(
+		"handles source path %s without guessing ZIP",
+		async (path, extension, mime) => {
+			const source_url = `https://cdn.example.test/${path}?signature=abc.zip`;
+			const { fetch } = fakeFetch(() => ({ body: { ...build, source_url } }));
+			const { client } = await connect({ fetch });
+			const result = await client.callTool({ name, arguments: { id } });
+			expect(result.structuredContent).toEqual({
+				file_uri: {
+					download_url: source_url,
+					file_id: id,
+					file_name: `${id}-source${extension}`,
+					mime_type: mime,
+				},
+			});
+		},
+	);
+
+	it.each([null, "http://invalid.example/source.zip"])(
+		"keeps the build details without substituting the compiled bundle for source (%s)",
+		async (source_url) => {
+			const body = { ...build, source_url };
+			const { fetch } = fakeFetch(() => ({ body }));
+			const { client } = await connect({ fetch });
+			const result = await client.callTool({ name, arguments: { id } });
+			expect(parse(result)).toEqual(body);
+			expect(result.structuredContent).toBeUndefined();
+		},
+	);
+
+	it("leaves the full MCP route unchanged", async () => {
+		const { fetch } = fakeFetch(() => ({ body: build }));
+		const { client } = await connect({ surface: "full", fetch });
+		const result = await client.callTool({
+			name,
+			arguments: { ...INTENT, id },
+		});
+		expect(parse(result)).toEqual(build);
+		expect(result.structuredContent).toBeUndefined();
+	});
+});
+
 describe("ChatGPT file transfer", () => {
 	const file = {
 		file_id: "file_abc",

@@ -507,21 +507,26 @@ export function createWhopMcpServer(
 				builtin ? builtin.asksForIntent === true : operation !== undefined,
 			);
 			if (builtin) {
+				const result = await builtin.call(args, ctx.mcpReq.signal, context);
+				const text = typeof result === "string" ? result : result.text;
+				const content = [{ type: "text" as const, text }];
+				if (typeof result === "string") return { content };
 				return {
-					content: [
-						{
-							type: "text" as const,
-							text: await builtin.call(args, ctx.mcpReq.signal, context),
-						},
-					],
+					content,
+					structuredContent: surface.structuredContent?.(
+						result.operation,
+						result.body,
+					),
 				};
 			}
 			if (operation) {
-				return jsonContent(
-					await executeOperation(operation, args, context, {
-						calledAs: calledAs(operation, name),
-					}),
-				);
+				const body = await executeOperation(operation, args, context, {
+					calledAs: calledAs(operation, name),
+				});
+				return {
+					...jsonContent(body),
+					structuredContent: surface.structuredContent?.(operation, body),
+				};
 			}
 		} catch (error) {
 			return errorContent(

@@ -262,7 +262,7 @@ export function fetchTool(
 				{ via: "fetch" },
 				{ verbose: true },
 			);
-			return JSON.stringify(
+			const text = JSON.stringify(
 				{
 					id,
 					title: id,
@@ -272,6 +272,7 @@ export function fetchTool(
 				null,
 				2,
 			);
+			return { text, operation, body };
 		},
 	};
 }

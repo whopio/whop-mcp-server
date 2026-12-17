@@ -64,6 +64,10 @@ export interface SurfaceRuntime {
 	readonly annotateAccountRequirement: boolean;
 	readonly stripErrorRequestId: boolean;
 	readonly redactResponse?: (body: unknown, operation: OperationDef) => unknown;
+	structuredContent?(
+		operation: OperationDef,
+		body: unknown,
+	): Record<string, unknown> | undefined;
 	transformOperations?(operations: OperationDef[]): OperationDef[];
 	validateCall?(operation: OperationDef, args: Record<string, unknown>): void;
 	fixedBody?(operation: OperationDef): Record<string, unknown> | undefined;
@@ -207,6 +211,29 @@ const CHATGPT_SURFACE: SurfaceRuntime = {
 			omitPath(result, ["data", "workflow"]);
 		}
 		return result;
+	},
+	structuredContent(operation, body) {
+		if (operation.method !== "get" || operation.path !== "/app_builds/{id}")
+			return;
+		const build = body as { id?: string; source_url?: string | null } | null;
+		if (!build?.id || !build.source_url || !URL.canParse(build.source_url))
+			return;
+		const url = new URL(build.source_url);
+		if (url.protocol !== "https:") return;
+		const path = url.pathname.toLowerCase();
+		const [extension, mime] = path.endsWith(".zip")
+			? [".zip", "application/zip"]
+			: /\.(gz|gzip|tgz)$/.test(path)
+				? [".gz", "application/gzip"]
+				: ["", "application/octet-stream"];
+		return {
+			file_uri: {
+				download_url: build.source_url,
+				file_id: build.id,
+				file_name: `${build.id}-source${extension}`,
+				mime_type: mime,
+			},
+		};
 	},
 	transformOperations: chatgptOperations,
 	validateCall: rejectRemovedInputs,
