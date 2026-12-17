@@ -27842,6 +27842,10 @@
             "example": false,
             "type": "boolean"
           },
+          "discount_amount": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The invoice's own discount, as written with `discount_amount`, before it is shared across the line items. Each line item's `item_discount_amount` is taken off on top of it. On a renewal invoice, what the subscription's promo code takes off. `0` when there is none."
+          },
           "due_at": {
             "example": null,
             "type": [
@@ -28123,6 +28127,7 @@
           "totals_status",
           "buyer_fee_percentage",
           "subtotal",
+          "discount_amount",
           "buyer_fee_amount",
           "tax_amount",
           "total",
@@ -28606,7 +28611,7 @@
             ]
           },
           "discount_amount": {
-            "description": "The promo discount applied to this item, in the payment's `currency`. Null when no discount was recorded.",
+            "description": "Everything taken off this item, in the payment's `currency`: its `item_discount_amount` plus its share of the invoice's own discount. Null when no discount was recorded.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Money"
@@ -28634,6 +28639,10 @@
                 "type": "null"
               }
             ]
+          },
+          "item_discount_amount": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The amount taken off this item by itself, set with the item's `discount_amount` when the invoice was written, in the payment's `currency`. `0` when the item has none."
           },
           "label": {
             "description": "The item's name as shown at checkout (the product title, else the variant title).",
@@ -28717,6 +28726,7 @@
           "initial_price",
           "subtotal",
           "discount_amount",
+          "item_discount_amount",
           "tax_amount",
           "trial_period_days"
         ],
@@ -129365,6 +129375,15 @@
                       "null"
                     ]
                   },
+                  "discount_amount": {
+                    "description": "An amount taken off the invoice's items, in their currency. The items share it by what each has left after its own `discount_amount`, and the buyer fee is charged on what is left. It can't be more than the items come to after their own discounts. What is left must be 0, or at least $1.00 in the invoice's currency. It applies to this invoice only, never to renewals. `null` or `0` removes it. Can be updated on drafts. Above 0, requires plan:create. So does keeping it while items are added, removed or come to less, or while the first charge moves, unless the request removes it.",
+                    "example": 25.0,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "due_at": {
                     "description": "When payment is due, as an ISO 8601 timestamp.",
                     "format": "date-time",
@@ -129410,6 +129429,15 @@
                           "maxLength": 1000,
                           "type": [
                             "string",
+                            "null"
+                          ]
+                        },
+                        "discount_amount": {
+                          "description": "An amount taken off this item, in its currency. It can't be more than the item comes to. The invoice's own `discount_amount` is then shared over what the items have left. It applies to this invoice only, never to renewals. Omitted, `null` or `0` means none. Sending `items` again replaces every item's discount. Setting or raising one requires plan:create. So does keeping one while items are added or removed, on an item that now comes to less, or while the first charge moves.",
+                          "example": 10.0,
+                          "minimum": 0,
+                          "type": [
+                            "number",
                             "null"
                           ]
                         },
@@ -130168,6 +130196,15 @@
                     "example": true,
                     "type": "boolean"
                   },
+                  "discount_amount": {
+                    "description": "An amount taken off the invoice's items, in their currency. The items share it by what each has left after its own `discount_amount`, and the buyer fee is charged on what is left. It can't be more than the items come to after their own discounts. What is left must be 0, or at least $1.00 in the invoice's currency. It applies to this invoice only, never to renewals. `null` or `0` removes it. Can be updated on drafts. Above 0, requires plan:create. So does keeping it while items are added, removed or come to less, or while the first charge moves, unless the request removes it.",
+                    "example": 25.0,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "due_at": {
                     "description": "When payment is due, as an ISO 8601 timestamp.",
                     "format": "date-time",
@@ -130205,6 +130242,15 @@
                           "maxLength": 1000,
                           "type": [
                             "string",
+                            "null"
+                          ]
+                        },
+                        "discount_amount": {
+                          "description": "An amount taken off this item, in its currency. It can't be more than the item comes to. The invoice's own `discount_amount` is then shared over what the items have left. It applies to this invoice only, never to renewals. Omitted, `null` or `0` means none. Sending `items` again replaces every item's discount. Setting or raising one requires plan:create. So does keeping one while items are added or removed, on an item that now comes to less, or while the first charge moves.",
+                          "example": 10.0,
+                          "minimum": 0,
+                          "type": [
+                            "number",
                             "null"
                           ]
                         },
