@@ -43304,7 +43304,7 @@
           },
           "name_email_similarity": {
             "description": "How closely this buyer's name matches the local part of their email, from 0 to 1. 1 means the letters and digits are the same string, using edit distance. Computed only from this payment. Null when the payment has no name or no email.",
-            "example": 0.31,
+            "example": 1.0,
             "type": [
               "number",
               "null"
