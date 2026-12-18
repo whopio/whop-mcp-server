@@ -49117,7 +49117,7 @@
           },
           "label": {
             "description": "The selected audience's display name.",
-            "example": "All members",
+            "example": "Customers with access",
             "type": "string"
           }
         },
