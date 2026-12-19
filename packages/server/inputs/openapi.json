@@ -25539,6 +25539,18 @@
             "example": "biz_xxxxxxxxxxxxxx",
             "type": "string"
           },
+          "also_applied_for": {
+            "items": {
+              "description": "Other features this application also applies for. They are reviewed with it. `paypal` is PayPal payments through Whop. `checkout_limit` is a higher maximum price per checkout. Present on individual application responses.",
+              "enum": [
+                "paypal",
+                "checkout_limit"
+              ],
+              "example": "paypal",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "created_at": {
             "description": "When the application was created, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -25573,7 +25585,7 @@
               "approved",
               "denied"
             ],
-            "example": "requires_collection",
+            "example": "awaiting_review",
             "type": "string"
           },
           "terms": {
@@ -124209,7 +124221,7 @@
                         },
                         "money": {
                           "additionalProperties": false,
-                          "description": "Price answer, such as `max_product_price`. `null` clears the price.",
+                          "description": "Price answer, such as `max_product_price`. At least 2,500 USD, or the same in another currency. `null` clears the price.",
                           "properties": {
                             "amount": {
                               "description": "Positive exact decimal amount in major units, such as 1234.56. At most 12 whole digits and the currency's fractional precision.",
