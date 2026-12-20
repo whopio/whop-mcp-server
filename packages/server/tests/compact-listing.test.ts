@@ -25,7 +25,7 @@ import {
 const registry = buildRealRegistry();
 const TOOL_LIST_BUDGET_BYTES = 270_500;
 // Admin profiles also carry the WhopX membership admin `send_email` note on cancel_membership.
-const ADMIN_TOOL_LIST_BUDGET_BYTES = 271_000;
+const ADMIN_TOOL_LIST_BUDGET_BYTES = 271_500;
 const MAX_LISTED_OPERATIONS = 100;
 const OPERATION_TOOLS = [
 	"search_operations",

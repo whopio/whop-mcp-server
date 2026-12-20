@@ -46888,6 +46888,11 @@
             "example": "Interior Deep Clean",
             "type": "string"
           },
+          "transferable": {
+            "description": "Whether customers can transfer their memberships to another user. When `false`, buyers cannot create transfer links. Sellers can still transfer on their behalf.",
+            "example": true,
+            "type": "boolean"
+          },
           "updated_at": {
             "description": "When the product was last updated, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -46960,6 +46965,7 @@
           "average_review_rating",
           "external_identifier",
           "collect_shipping_address",
+          "transferable",
           "weight",
           "dimensions",
           "metadata",
@@ -47650,6 +47656,11 @@
             "example": "Wash Club Tee",
             "type": "string"
           },
+          "transferable": {
+            "description": "Whether customers can transfer their memberships to another user. When `false`, buyers cannot create transfer links. Sellers can still transfer on their behalf.",
+            "example": true,
+            "type": "boolean"
+          },
           "updated_at": {
             "description": "When the product was last updated, as an ISO 8601 timestamp.",
             "example": "2026-01-01T12:00:00.000Z",
@@ -47712,6 +47723,7 @@
           "average_review_rating",
           "external_identifier",
           "collect_shipping_address",
+          "transferable",
           "weight",
           "dimensions",
           "metadata",
@@ -161967,6 +161979,10 @@
                     "maxLength": 80,
                     "type": "string"
                   },
+                  "transferable": {
+                    "description": "Whether customers can transfer their memberships to another user from their billing portal. Defaults to `true`. When `false`, buyers cannot create transfer links. You can still transfer memberships on their behalf.",
+                    "type": "boolean"
+                  },
                   "visibility": {
                     "description": "Whether the product is visible to customers.",
                     "example": "visible",
@@ -162341,6 +162357,10 @@
                     "example": "Interior Deep Clean",
                     "maxLength": 80,
                     "type": "string"
+                  },
+                  "transferable": {
+                    "description": "Whether customers can transfer their memberships to another user from their billing portal. Defaults to `true`. When `false`, buyers cannot create transfer links. You can still transfer memberships on their behalf.",
+                    "type": "boolean"
                   },
                   "visibility": {
                     "description": "Whether the product is visible to customers.",
@@ -209996,6 +210016,7 @@
                   "tax_category": null,
                   "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
+                  "transferable": true,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
                   "variants": null,
@@ -210173,6 +210194,7 @@
                   "tax_category": null,
                   "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
+                  "transferable": true,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
                   "variants": null,
@@ -210350,6 +210372,7 @@
                   "tax_category": null,
                   "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
+                  "transferable": true,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
                   "variants": null,
@@ -210527,6 +210550,7 @@
                   "tax_category": null,
                   "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
+                  "transferable": true,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
                   "variants": null,
@@ -210704,6 +210728,7 @@
                   "tax_category": null,
                   "tax_category_set_by": null,
                   "title": "Ceramic Coating Package",
+                  "transferable": true,
                   "updated_at": "2026-01-01T12:00:00.000Z",
                   "variant_attributes": null,
                   "variants": null,
