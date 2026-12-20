@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-16-2",
+          "example": "2026-12-18",
           "type": "string"
         }
       },
@@ -376,11 +376,6 @@
               }
             ]
           },
-          "collect_vat_id": {
-            "description": "The account's saved preference for offering optional buyer VAT/tax ID entry. Checkouts where Whop collects and remits tax offer entry automatically, regardless of this preference. Does not require a VAT ID to purchase.",
-            "example": false,
-            "type": "boolean"
-          },
           "company_formation": {
             "$ref": "#/components/schemas/AccountCompanyFormation",
             "description": "Company formation state for the account, managed through [Form Company](/api-reference/accounts/form-company). A `draft` `status` until the formation checkout is paid, then filing progress with downloadable documents and signatures awaiting action. Empty when the formation state is temporarily unavailable."
@@ -696,18 +691,6 @@
               }
             ]
           },
-          "product_tax_code": {
-            "description": "Default tax code for the account's products. `null` when the account has no default tax code.",
-            "example": {
-              "id": "ptc_xxxxxxxxxxxxxx",
-              "name": "Services",
-              "product_type": "services"
-            },
-            "type": [
-              "object",
-              "null"
-            ]
-          },
           "published_reviews_count": {
             "description": "Published customer reviews across this account's products.",
             "example": 0,
@@ -842,47 +825,9 @@
               "null"
             ]
           },
-          "tax_collection_enabled_states": {
-            "items": {
-              "description": "US state codes (of the 50 states plus `DC`) where the account collects tax: the full set when Whop remits (`tax_remitted_by` `whop`), the configured subset when the account self-remits (`self`), and empty when neither. On update, send the complete list to replace it (only allowed when `self`).",
-              "example": "AL",
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "tax_identifiers": {
-            "items": {
-              "$ref": "#/components/schemas/AccountTaxIdentifier",
-              "description": "Account tax/VAT registrations. Empty when none are set."
-            },
-            "type": "array"
-          },
-          "tax_remitted_by": {
-            "description": "Who calculates and remits tax for the account. `whop` means Whop calculates and remits. `self` means Whop calculates, and the account collects and remits. `none` means neither, and the account is responsible. New businesses start on `whop`, and new connected accounts start on `none`. `null` means the account has no setting yet.",
-            "enum": [
-              "whop",
-              "self",
-              "none",
-              null
-            ],
-            "example": "whop",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "tax_type": {
-            "description": "How tax is applied to the account's prices: `inclusive` (tax included in the listed price) or `exclusive` (tax added on top). Defaults to `exclusive` when unset; `null` only when the account has no payment connection.",
-            "enum": [
-              "inclusive",
-              "exclusive",
-              null
-            ],
-            "example": "exclusive",
-            "type": [
-              "string",
-              "null"
-            ]
+          "tax": {
+            "$ref": "#/components/schemas/AccountTax",
+            "description": "Tax settings and registrations for this account."
           },
           "terms_of_service": {
             "description": "The account's terms of service document, or `null` if they have not published one.",
@@ -1027,7 +972,6 @@
           "three_ds_level",
           "statement_descriptor",
           "merchant_of_record",
-          "collect_vat_id",
           "target_audience",
           "dispute_fighter_enabled",
           "orchestration_enabled",
@@ -1062,13 +1006,9 @@
           "financing",
           "required_actions",
           "recommended_actions",
-          "tax_remitted_by",
-          "tax_type",
-          "product_tax_code",
+          "tax",
           "business_address",
           "business_name",
-          "tax_identifiers",
-          "tax_collection_enabled_states",
           "total_usd",
           "balances",
           "platform_credits",
@@ -1770,6 +1710,36 @@
           "button_text_color",
           "support_email",
           "support_url"
+        ],
+        "type": "object"
+      },
+      "AccountDefaultProductTaxCode": {
+        "properties": {
+          "id": {
+            "description": "Product tax code ID, prefixed `ptc_`.",
+            "example": "ptc_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the tax code.",
+            "example": "Services",
+            "type": "string"
+          },
+          "product_type": {
+            "description": "Kind of product the tax code applies to.",
+            "enum": [
+              "physical",
+              "digital",
+              "services"
+            ],
+            "example": "services",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "product_type"
         ],
         "type": "object"
       },
@@ -5412,14 +5382,113 @@
         ],
         "type": "object"
       },
-      "AccountTaxIdentifier": {
+      "AccountTax": {
         "properties": {
+          "collect_buyer_tax_id": {
+            "description": "The account's saved preference for offering optional buyer VAT/tax ID entry. Checkouts where Whop collects and remits tax offer entry automatically, regardless of this preference. Does not require a VAT ID to purchase. Set it with `collect_vat_id` on update.",
+            "example": true,
+            "type": "boolean"
+          },
+          "collection_enabled_states": {
+            "items": {
+              "description": "US state codes (of the 50 states plus `DC`) where the account collects tax. The full set when Whop remits (`remitted_by` `whop`), the configured subset when the account self-remits (`self`), and empty when neither. To replace it, send the complete list as `tax_collection_enabled_states` on update (only allowed when `self`).",
+              "example": "TX",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default_product_tax_code": {
+            "description": "Default tax code for the account's products. Set it with `product_tax_code_id` on update. `null` when the account has no default tax code.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccountDefaultProductTaxCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identifiers": {
+            "items": {
+              "$ref": "#/components/schemas/AccountTaxRegistration",
+              "description": "Account tax/VAT registrations. Change them with `tax_identifiers` on update. Empty when none are set."
+            },
+            "type": "array"
+          },
+          "price_behavior": {
+            "description": "How tax is applied to the account's prices: `inclusive` (tax included in the listed price) or `exclusive` (tax added on top). Defaults to `exclusive` when unset. Set it with `tax_type` on update. `null` when the account has no payment connection that supports a tax setting.",
+            "enum": [
+              "inclusive",
+              "exclusive",
+              null
+            ],
+            "example": "inclusive",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remitted_by": {
+            "description": "Who calculates and remits tax for the account. `whop` means Whop calculates and remits. `self` means Whop calculates, and the account collects and remits. `none` means neither, and the account is responsible. New businesses start on `whop`, and new connected accounts start on `none`. Set it with `tax_remitted_by` on update. `null` means the account has no setting yet.",
+            "enum": [
+              "whop",
+              "self",
+              "none",
+              null
+            ],
+            "example": "self",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vat_registration_status": {
+            "description": "Whether the business confirmed it is registered for VAT, GST or a similar tax. `unanswered` until someone confirms, and again after a tax ID change contradicts the answer. `null` when the account has no payments setup.",
+            "enum": [
+              "registered",
+              "not_registered",
+              "unanswered",
+              null
+            ],
+            "example": "unanswered",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "remitted_by",
+          "price_behavior",
+          "default_product_tax_code",
+          "collection_enabled_states",
+          "identifiers",
+          "collect_buyer_tax_id",
+          "vat_registration_status"
+        ],
+        "type": "object"
+      },
+      "AccountTaxRegistration": {
+        "properties": {
+          "country": {
+            "description": "Code of the country that issued the registration, in ISO 3166-1 alpha-2 format. `XI` for a Northern Ireland registration. `null` for an EU OSS registration, or an EU VAT number without a recognized country prefix.",
+            "example": "DE",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
-            "description": "Tax identifier ID.",
+            "description": "Tax identifier ID, prefixed `txid_`.",
             "example": "txid_xxxxxxxxxxxxxx",
             "type": "string"
           },
-          "tax_id_type": {
+          "last4": {
+            "description": "Last four letters or digits of the registration number.",
+            "example": "6789",
+            "type": "string"
+          },
+          "type": {
             "description": "Tax ID type.",
             "enum": [
               "ad_nrt",
@@ -5539,20 +5608,25 @@
             "example": "eu_vat",
             "type": "string"
           },
-          "tax_id_value": {
-            "description": "Tax ID value, for example `DE123456789`. See the [tax IDs guide](/developer/guides/tax-ids).",
-            "example": "DE123456789",
-            "type": "string"
-          },
           "validation": {
             "$ref": "#/components/schemas/AccountTaxValidation"
+          },
+          "value": {
+            "description": "Full registration number for public registration types only, for example `DE123456789`. See the [tax IDs guide](/developer/guides/tax-ids). `null` for other types, which show only `last4`.",
+            "example": "DE123456789",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
-          "tax_id_type",
-          "validation",
-          "tax_id_value"
+          "type",
+          "country",
+          "value",
+          "last4",
+          "validation"
         ],
         "type": "object"
       },
@@ -9319,9 +9393,10 @@
               "2026-12-14",
               "2026-12-15",
               "2026-12-16-1",
-              "2026-12-16-2"
+              "2026-12-16-2",
+              "2026-12-18"
             ],
-            "example": "2026-12-16-2",
+            "example": "2026-12-18",
             "type": "string"
           },
           "created_at": {
@@ -60106,7 +60181,7 @@
           },
           "api_version_date": {
             "description": "The API version date for this endpoint, or `null` if unpinned. Event payloads match REST responses for that version.",
-            "example": "2026-12-16-2",
+            "example": "2026-01-01",
             "type": [
               "string",
               "null"
@@ -60684,7 +60759,7 @@
           },
           "api_version_date": {
             "description": "The API version date for this endpoint, or `null` if unpinned. Event payloads match REST responses for that version.",
-            "example": "2026-12-16-2",
+            "example": "2026-01-01",
             "type": [
               "string",
               "null"
@@ -61087,7 +61162,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-16-2"
+    "x-api-version-date": "2026-12-18"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -81029,9 +81104,10 @@
                       "2026-12-14",
                       "2026-12-15",
                       "2026-12-16-1",
-                      "2026-12-16-2"
+                      "2026-12-16-2",
+                      "2026-12-18"
                     ],
-                    "example": "2026-12-16-2",
+                    "example": "2026-12-18",
                     "type": "string"
                   },
                   "expires_at": {
@@ -81540,9 +81616,10 @@
                       "2026-12-14",
                       "2026-12-15",
                       "2026-12-16-1",
-                      "2026-12-16-2"
+                      "2026-12-16-2",
+                      "2026-12-18"
                     ],
-                    "example": "2026-12-16-2",
+                    "example": "2026-12-18",
                     "type": "string"
                   },
                   "expires_at": {
@@ -190871,7 +190948,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Omit to leave the webhook unpinned, tracking the current payload shape.",
-                    "example": "2026-12-16-2",
+                    "example": "2026-01-01",
                     "type": [
                       "string",
                       "null"
@@ -191219,7 +191296,7 @@
                 "properties": {
                   "api_version_date": {
                     "description": "The dated API version (Api-Version-Date) to pin this webhook's payloads to. Only valid for `v1` webhooks. Omit to leave the current pin unchanged, or pass `null` to unpin and track the current payload shape.",
-                    "example": "2026-12-16-2",
+                    "example": "2026-01-01",
                     "type": [
                       "string",
                       "null"
@@ -192568,7 +192645,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -192596,7 +192673,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
                   },
@@ -192684,7 +192760,6 @@
                   "payment_method_configuration": null,
                   "platform_credits": [],
                   "privacy_policy": null,
-                  "product_tax_code": null,
                   "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
@@ -192725,62 +192800,67 @@
                     "whop_affiliate_link": false
                   },
                   "target_audience": "Owners of new and enthusiast vehicles in Austin, TX",
-                  "tax_collection_enabled_states": [
-                    "AL",
-                    "AK",
-                    "AZ",
-                    "AR",
-                    "CA",
-                    "CO",
-                    "CT",
-                    "DE",
-                    "DC",
-                    "FL",
-                    "GA",
-                    "HI",
-                    "ID",
-                    "IL",
-                    "IN",
-                    "IA",
-                    "KS",
-                    "KY",
-                    "LA",
-                    "ME",
-                    "MD",
-                    "MA",
-                    "MI",
-                    "MN",
-                    "MS",
-                    "MO",
-                    "MT",
-                    "NE",
-                    "NV",
-                    "NH",
-                    "NJ",
-                    "NM",
-                    "NY",
-                    "NC",
-                    "ND",
-                    "OH",
-                    "OK",
-                    "OR",
-                    "PA",
-                    "RI",
-                    "SC",
-                    "SD",
-                    "TN",
-                    "TX",
-                    "UT",
-                    "VT",
-                    "VA",
-                    "WA",
-                    "WV",
-                    "WI",
-                    "WY"
-                  ],
-                  "tax_identifiers": [],
-                  "tax_remitted_by": "whop",
-                  "tax_type": null,
+                  "tax": {
+                    "collect_buyer_tax_id": false,
+                    "collection_enabled_states": [
+                      "AL",
+                      "AK",
+                      "AZ",
+                      "AR",
+                      "CA",
+                      "CO",
+                      "CT",
+                      "DE",
+                      "DC",
+                      "FL",
+                      "GA",
+                      "HI",
+                      "ID",
+                      "IL",
+                      "IN",
+                      "IA",
+                      "KS",
+                      "KY",
+                      "LA",
+                      "ME",
+                      "MD",
+                      "MA",
+                      "MI",
+                      "MN",
+                      "MS",
+                      "MO",
+                      "MT",
+                      "NE",
+                      "NV",
+                      "NH",
+                      "NJ",
+                      "NM",
+                      "NY",
+                      "NC",
+                      "ND",
+                      "OH",
+                      "OK",
+                      "OR",
+                      "PA",
+                      "RI",
+                      "SC",
+                      "SD",
+                      "TN",
+                      "TX",
+                      "UT",
+                      "VT",
+                      "VA",
+                      "WA",
+                      "WV",
+                      "WI",
+                      "WY"
+                    ],
+                    "default_product_tax_code": null,
+                    "identifiers": [],
+                    "price_behavior": null,
+                    "remitted_by": "whop",
+                    "vat_registration_status": "unanswered"
+                  },
                   "terms_of_service": null,
                   "three_ds_level": null,
                   "title": "Shine Time Auto Detailing",
@@ -192916,7 +192996,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -192944,7 +193024,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
                   },
@@ -193032,7 +193111,6 @@
                   "payment_method_configuration": null,
                   "platform_credits": [],
                   "privacy_policy": null,
-                  "product_tax_code": null,
                   "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
@@ -193073,62 +193151,67 @@
                     "whop_affiliate_link": false
                   },
                   "target_audience": "Owners of new and enthusiast vehicles in Austin, TX",
-                  "tax_collection_enabled_states": [
-                    "AL",
-                    "AK",
-                    "AZ",
-                    "AR",
-                    "CA",
-                    "CO",
-                    "CT",
-                    "DE",
-                    "DC",
-                    "FL",
-                    "GA",
-                    "HI",
-                    "ID",
-                    "IL",
-                    "IN",
-                    "IA",
-                    "KS",
-                    "KY",
-                    "LA",
-                    "ME",
-                    "MD",
-                    "MA",
-                    "MI",
-                    "MN",
-                    "MS",
-                    "MO",
-                    "MT",
-                    "NE",
-                    "NV",
-                    "NH",
-                    "NJ",
-                    "NM",
-                    "NY",
-                    "NC",
-                    "ND",
-                    "OH",
-                    "OK",
-                    "OR",
-                    "PA",
-                    "RI",
-                    "SC",
-                    "SD",
-                    "TN",
-                    "TX",
-                    "UT",
-                    "VT",
-                    "VA",
-                    "WA",
-                    "WV",
-                    "WI",
-                    "WY"
-                  ],
-                  "tax_identifiers": [],
-                  "tax_remitted_by": "whop",
-                  "tax_type": null,
+                  "tax": {
+                    "collect_buyer_tax_id": false,
+                    "collection_enabled_states": [
+                      "AL",
+                      "AK",
+                      "AZ",
+                      "AR",
+                      "CA",
+                      "CO",
+                      "CT",
+                      "DE",
+                      "DC",
+                      "FL",
+                      "GA",
+                      "HI",
+                      "ID",
+                      "IL",
+                      "IN",
+                      "IA",
+                      "KS",
+                      "KY",
+                      "LA",
+                      "ME",
+                      "MD",
+                      "MA",
+                      "MI",
+                      "MN",
+                      "MS",
+                      "MO",
+                      "MT",
+                      "NE",
+                      "NV",
+                      "NH",
+                      "NJ",
+                      "NM",
+                      "NY",
+                      "NC",
+                      "ND",
+                      "OH",
+                      "OK",
+                      "OR",
+                      "PA",
+                      "RI",
+                      "SC",
+                      "SD",
+                      "TN",
+                      "TX",
+                      "UT",
+                      "VT",
+                      "VA",
+                      "WA",
+                      "WV",
+                      "WI",
+                      "WY"
+                    ],
+                    "default_product_tax_code": null,
+                    "identifiers": [],
+                    "price_behavior": null,
+                    "remitted_by": "whop",
+                    "vat_registration_status": "unanswered"
+                  },
                   "terms_of_service": null,
                   "three_ds_level": null,
                   "title": "Shine Time Auto Detailing",
@@ -193264,7 +193347,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193292,7 +193375,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
                   },
@@ -193380,7 +193462,6 @@
                   "payment_method_configuration": null,
                   "platform_credits": [],
                   "privacy_policy": null,
-                  "product_tax_code": null,
                   "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
@@ -193421,62 +193502,67 @@
                     "whop_affiliate_link": false
                   },
                   "target_audience": "Owners of new and enthusiast vehicles in Austin, TX",
-                  "tax_collection_enabled_states": [
-                    "AL",
-                    "AK",
-                    "AZ",
-                    "AR",
-                    "CA",
-                    "CO",
-                    "CT",
-                    "DE",
-                    "DC",
-                    "FL",
-                    "GA",
-                    "HI",
-                    "ID",
-                    "IL",
-                    "IN",
-                    "IA",
-                    "KS",
-                    "KY",
-                    "LA",
-                    "ME",
-                    "MD",
-                    "MA",
-                    "MI",
-                    "MN",
-                    "MS",
-                    "MO",
-                    "MT",
-                    "NE",
-                    "NV",
-                    "NH",
-                    "NJ",
-                    "NM",
-                    "NY",
-                    "NC",
-                    "ND",
-                    "OH",
-                    "OK",
-                    "OR",
-                    "PA",
-                    "RI",
-                    "SC",
-                    "SD",
-                    "TN",
-                    "TX",
-                    "UT",
-                    "VT",
-                    "VA",
-                    "WA",
-                    "WV",
-                    "WI",
-                    "WY"
-                  ],
-                  "tax_identifiers": [],
-                  "tax_remitted_by": "whop",
-                  "tax_type": null,
+                  "tax": {
+                    "collect_buyer_tax_id": false,
+                    "collection_enabled_states": [
+                      "AL",
+                      "AK",
+                      "AZ",
+                      "AR",
+                      "CA",
+                      "CO",
+                      "CT",
+                      "DE",
+                      "DC",
+                      "FL",
+                      "GA",
+                      "HI",
+                      "ID",
+                      "IL",
+                      "IN",
+                      "IA",
+                      "KS",
+                      "KY",
+                      "LA",
+                      "ME",
+                      "MD",
+                      "MA",
+                      "MI",
+                      "MN",
+                      "MS",
+                      "MO",
+                      "MT",
+                      "NE",
+                      "NV",
+                      "NH",
+                      "NJ",
+                      "NM",
+                      "NY",
+                      "NC",
+                      "ND",
+                      "OH",
+                      "OK",
+                      "OR",
+                      "PA",
+                      "RI",
+                      "SC",
+                      "SD",
+                      "TN",
+                      "TX",
+                      "UT",
+                      "VT",
+                      "VA",
+                      "WA",
+                      "WV",
+                      "WI",
+                      "WY"
+                    ],
+                    "default_product_tax_code": null,
+                    "identifiers": [],
+                    "price_behavior": null,
+                    "remitted_by": "whop",
+                    "vat_registration_status": "unanswered"
+                  },
                   "terms_of_service": null,
                   "three_ds_level": null,
                   "title": "Shine Time Auto Detailing",
@@ -193612,7 +193698,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -193745,7 +193831,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193773,7 +193859,6 @@
                   },
                   "card_present_readiness": null,
                   "cards": null,
-                  "collect_vat_id": false,
                   "company_formation": {
                     "status": "draft"
                   },
@@ -193861,7 +193946,6 @@
                   "payment_method_configuration": null,
                   "platform_credits": [],
                   "privacy_policy": null,
-                  "product_tax_code": null,
                   "published_reviews_count": 0,
                   "recommended_actions": null,
                   "require_2fa": false,
@@ -193902,62 +193986,67 @@
                     "whop_affiliate_link": false
                   },
                   "target_audience": "Owners of new and enthusiast vehicles in Austin, TX",
-                  "tax_collection_enabled_states": [
-                    "AL",
-                    "AK",
-                    "AZ",
-                    "AR",
-                    "CA",
-                    "CO",
-                    "CT",
-                    "DE",
-                    "DC",
-                    "FL",
-                    "GA",
-                    "HI",
-                    "ID",
-                    "IL",
-                    "IN",
-                    "IA",
-                    "KS",
-                    "KY",
-                    "LA",
-                    "ME",
-                    "MD",
-                    "MA",
-                    "MI",
-                    "MN",
-                    "MS",
-                    "MO",
-                    "MT",
-                    "NE",
-                    "NV",
-                    "NH",
-                    "NJ",
-                    "NM",
-                    "NY",
-                    "NC",
-                    "ND",
-                    "OH",
-                    "OK",
-                    "OR",
-                    "PA",
-                    "RI",
-                    "SC",
-                    "SD",
-                    "TN",
-                    "TX",
-                    "UT",
-                    "VT",
-                    "VA",
-                    "WA",
-                    "WV",
-                    "WI",
-                    "WY"
-                  ],
-                  "tax_identifiers": [],
-                  "tax_remitted_by": "whop",
-                  "tax_type": null,
+                  "tax": {
+                    "collect_buyer_tax_id": false,
+                    "collection_enabled_states": [
+                      "AL",
+                      "AK",
+                      "AZ",
+                      "AR",
+                      "CA",
+                      "CO",
+                      "CT",
+                      "DE",
+                      "DC",
+                      "FL",
+                      "GA",
+                      "HI",
+                      "ID",
+                      "IL",
+                      "IN",
+                      "IA",
+                      "KS",
+                      "KY",
+                      "LA",
+                      "ME",
+                      "MD",
+                      "MA",
+                      "MI",
+                      "MN",
+                      "MS",
+                      "MO",
+                      "MT",
+                      "NE",
+                      "NV",
+                      "NH",
+                      "NJ",
+                      "NM",
+                      "NY",
+                      "NC",
+                      "ND",
+                      "OH",
+                      "OK",
+                      "OR",
+                      "PA",
+                      "RI",
+                      "SC",
+                      "SD",
+                      "TN",
+                      "TX",
+                      "UT",
+                      "VT",
+                      "VA",
+                      "WA",
+                      "WV",
+                      "WI",
+                      "WY"
+                    ],
+                    "default_product_tax_code": null,
+                    "identifiers": [],
+                    "price_behavior": null,
+                    "remitted_by": "whop",
+                    "vat_registration_status": "unanswered"
+                  },
                   "terms_of_service": null,
                   "three_ds_level": null,
                   "title": "Shine Time Auto Detailing",
@@ -194099,7 +194188,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -194483,7 +194572,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -194907,7 +194996,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -195337,7 +195426,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -195770,7 +195859,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -195917,7 +196006,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -196064,7 +196153,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -196487,7 +196576,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -196910,7 +196999,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197333,7 +197422,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197756,7 +197845,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -197925,7 +198014,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198094,7 +198183,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198263,7 +198352,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198432,7 +198521,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -198573,7 +198662,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -198714,7 +198803,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -198855,7 +198944,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -198996,7 +199085,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199137,7 +199226,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "attachments": [],
                   "author": {
@@ -199294,7 +199383,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -199573,7 +199662,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "completed": true,
                   "course": {
@@ -199717,7 +199806,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -199858,7 +199947,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200054,7 +200143,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200250,7 +200339,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -200391,7 +200480,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -200536,7 +200625,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -200681,7 +200770,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -200826,7 +200915,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -200971,7 +201060,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201116,7 +201205,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201261,7 +201350,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201406,7 +201495,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "events": [
                     {
@@ -201866,7 +201955,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
@@ -201996,7 +202085,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -202126,7 +202215,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -202270,7 +202359,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -202403,7 +202492,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -202587,7 +202676,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -202771,7 +202860,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -202955,7 +203044,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203139,7 +203228,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203323,7 +203412,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "balances": [
                     {
@@ -203467,7 +203556,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -203637,7 +203726,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -203807,7 +203896,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -203989,7 +204078,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204171,7 +204260,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204353,7 +204442,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -204675,7 +204764,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -204997,7 +205086,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205319,7 +205408,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205641,7 +205730,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205955,7 +206044,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206277,7 +206366,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206599,7 +206688,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -207154,7 +207243,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -207707,7 +207796,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -208254,7 +208343,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -208396,7 +208485,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -209003,7 +209092,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -209324,7 +209413,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -209645,7 +209734,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -209966,7 +210055,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210144,7 +210233,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210322,7 +210411,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210500,7 +210589,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210678,7 +210767,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210856,7 +210945,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -211026,7 +211115,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -211196,7 +211285,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211375,7 +211464,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211550,7 +211639,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211725,7 +211814,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -211876,7 +211965,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212024,7 +212113,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212216,7 +212305,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkpoints": [],
@@ -212373,7 +212462,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkpoints": [],
@@ -212530,7 +212619,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -212716,7 +212805,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212974,7 +213063,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -213364,7 +213453,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -213754,7 +213843,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -214132,7 +214221,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-16-2",
+                "api_version_date": "2026-12-18",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,
