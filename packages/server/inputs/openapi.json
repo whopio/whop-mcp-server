@@ -48939,7 +48939,7 @@
             "type": "string"
           },
           "preview": {
-            "description": "The change the action makes when it runs, to show before running it. A website change has `app_id`, a checkout change `plan_id`, an email `html` and a video ad `video_url`. New shapes can be added, so skip a preview you do not recognize. `null` while the action is `preparing`, or when the action has nothing to show.",
+            "description": "The change the action makes when it runs, to show before running it. A website change has `app_id`, a checkout change `plan_id`, an email `html`, a video ad `video_url` and an ad group switching what it optimizes for `previous_conversion_event`. New shapes can be added, so skip a preview you do not recognize. `null` while the action is `preparing`, or when the action has nothing to show.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/RecommendedActionPreview"
@@ -49048,7 +49048,8 @@
               "add_payment_method",
               "make_checkout_onbrand",
               "create_and_launch_ad_campaign",
-              "refresh_ad_creative"
+              "refresh_ad_creative",
+              "change_ad_conversion_event"
             ],
             "example": "improve_landing_page",
             "type": "string"
@@ -49086,6 +49087,52 @@
           "preview",
           "experiment_id",
           "target_stats"
+        ],
+        "type": "object"
+      },
+      "RecommendedActionAdConversionEventFunnelStep": {
+        "properties": {
+          "count": {
+            "description": "How many of this event the ad group's campaign brought in the window the action was written from.",
+            "type": "integer"
+          },
+          "event": {
+            "description": "The event, by the name the ad group optimizes for, such as `purchase`, `complete_registration` or a custom pixel event's name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "count"
+        ],
+        "type": "object"
+      },
+      "RecommendedActionAdConversionEventPreview": {
+        "properties": {
+          "ad_group_id": {
+            "description": "The ad group the action changes, prefixed `adgrp_`.",
+            "type": "string"
+          },
+          "conversion_event": {
+            "$ref": "#/components/schemas/ConversionEvent"
+          },
+          "funnel": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedActionAdConversionEventFunnelStep",
+              "description": "The campaign's events the ad group can optimize for, most frequent first, then `previous_conversion_event` last with its count."
+            },
+            "type": "array"
+          },
+          "previous_conversion_event": {
+            "description": "The event the ad group optimizes for now, such as `purchase`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ad_group_id",
+          "previous_conversion_event",
+          "conversion_event",
+          "funnel"
         ],
         "type": "object"
       },
@@ -49323,7 +49370,7 @@
         "type": "object"
       },
       "RecommendedActionPreview": {
-        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. A member blast has `audience`. A video ad has `video_url`. A new version of an automation has `automation_id`. New shapes can be added, so skip a preview you do not recognize.",
+        "description": "The change a recommended action makes when it runs, to show before running it. A website change has `app_id`. A checkout change has `plan_id`. An email has `html`. A member blast has `audience`. A video ad has `video_url`. A new version of an automation has `automation_id`. An ad group switching the event it optimizes for has `previous_conversion_event`. New shapes can be added, so skip a preview you do not recognize.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/RecommendedActionWebsitePreview"
@@ -49342,6 +49389,9 @@
           },
           {
             "$ref": "#/components/schemas/RecommendedActionAutomationPreview"
+          },
+          {
+            "$ref": "#/components/schemas/RecommendedActionAdConversionEventPreview"
           }
         ]
       },
