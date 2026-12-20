@@ -211,6 +211,33 @@ describe("compact tool listing", () => {
 		expect(undeclared.isError).toBe(true);
 	});
 
+	it("lists countries and exact spend while accepting omitted member filters", async () => {
+		const { fetch, requests } = fakeFetch();
+		const client = await connect({ fetch });
+		const members = (await client.listTools()).tools.find(
+			(tool) => registryName(tool.name) === "members_list",
+		);
+		expect(members?.inputSchema.properties).toHaveProperty("countries");
+		expect(members?.inputSchema.properties).toHaveProperty("usd_total_spent");
+		expect(members?.inputSchema.properties).not.toHaveProperty("states");
+		const result = await client.callTool({
+			name: "members_list",
+			arguments: {
+				...INTENT,
+				countries: ["CR", "US"],
+				states: ["SJ", "TX"],
+				cities: ["San José", "Austin"],
+				usd_total_spent_max: 0,
+			},
+		});
+		expect(result.isError).toBeFalsy();
+		const params = new URL(requests[0].url).searchParams;
+		expect(params.getAll("countries[]")).toEqual(["CR", "US"]);
+		expect(params.getAll("states[]")).toEqual(["SJ", "TX"]);
+		expect(params.getAll("cities[]")).toEqual(["San José", "Austin"]);
+		expect(params.get("usd_total_spent_max")).toBe("0");
+	});
+
 	it("requires account_id on account tools when no business is bound", async () => {
 		const unbound = await connect({
 			principal: principalFixture({ principalType: "user", accountId: null }),

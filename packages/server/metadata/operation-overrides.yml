@@ -197,10 +197,18 @@ overrides:
 
   "GET /members":
     description: >-
-      See your customers: everyone who has bought from an account. A
-      member is one buyer's relationship with the account, however many
-      memberships they hold.
-    listedSchemaOmit: [affiliate_id, buyer_account_ids, banned]
+      List members, including nonbuyers. Location, time zone, locale and
+      spending filters search the newest 90,000.
+    listedSchemaOmit:
+      - affiliate_id
+      - buyer_account_ids
+      - banned
+      - states
+      - cities
+      - time_zone
+      - locale
+      - usd_total_spent_min
+      - usd_total_spent_max
 
   "GET /channels":
     description: >-

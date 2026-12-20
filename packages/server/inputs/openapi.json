@@ -33471,6 +33471,14 @@
             "example": "user_xxxxxxxxxxxxxx",
             "type": "string"
           },
+          "locale": {
+            "description": "The user's saved Whop language code, such as `es`. `null` when unset. Omitted in webhooks and without `member:basic:read` on the account.",
+            "example": "en",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "description": "Display name.",
             "example": "Dana Whitfield",
@@ -33486,6 +33494,14 @@
           "state": {
             "description": "The user's state or region code, like `CA`, derived from their IP address. `null` when unknown or the user turned off location sharing.",
             "example": "TX",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "time_zone": {
+            "description": "The user's IP-based IANA time zone, such as `America/Costa_Rica`. `null` when unknown or the user hides their location. Omitted in webhooks and without `member:basic:read` on the account.",
+            "example": "America/Chicago",
             "type": [
               "string",
               "null"
@@ -119114,7 +119130,7 @@
                   },
                   "filters": {
                     "additionalProperties": true,
-                    "description": "Resource-specific filters. For a native REST resource, such as `payouts`, `transfers`, or `products`, these are the query parameters of its list endpoint. For a dashboard table, they are the table's filters. For `tax_reports`, pass `document_type`, `from`, and `to`. Pass no other filters. `document_type` is `jurisdiction_report`, `transaction_report`, or `remittance_letter`. `jurisdiction_report` is a CSV of sales and tax totals for each tax jurisdiction. `transaction_report` is a CSV with one row for each sale, refund, or lost dispute and tax jurisdiction. `remittance_letter` is a PDF of the tax Whop collected and remits for the account. `from` and `to` are ISO 8601 timestamps or dates that cover at most 366 days. A date starts at midnight in `timezone`. A period with nothing to report completes with `download_url` set to `null`.",
+                    "description": "Resource-specific filters. For a native REST resource, such as `payouts`, `transfers`, or `products`, these are the query parameters of its list endpoint. For a dashboard table, they are the table's filters. For `members`, profile and spending filters search only the account's newest 90,000 member records, including drafts, as of the export request. For `tax_reports`, pass `document_type`, `from`, and `to`. Pass no other filters. `document_type` is `jurisdiction_report`, `transaction_report`, or `remittance_letter`. `jurisdiction_report` is a CSV of sales and tax totals for each tax jurisdiction. `transaction_report` is a CSV with one row for each sale, refund, or lost dispute and tax jurisdiction. `remittance_letter` is a PDF of the tax Whop collected and remits for the account. `from` and `to` are ISO 8601 timestamps or dates that cover at most 366 days. A date starts at midnight in `timezone`. A period with nothing to report completes with `download_url` set to `null`.",
                     "example": {
                       "include_resource": false,
                       "posted_after": "2026-01-01T12:00:00.000Z",
@@ -133958,7 +133974,7 @@
     },
     "/members": {
       "get": {
-        "description": "Lists the members of an account. A member is one buyer's relationship with the account, regardless of how many memberships they hold.",
+        "description": "Lists the members of an account, including those who have never made a purchase. Members must match every supplied filter. Within each location filter, any listed value matches. Users with missing profile values do not match filters on those values. Location and time zone filters exclude users who hide their location. Profile and spending filters search only the account's newest 90,000 member records, including drafts, before filtering and sorting. With metadata, the smaller metadata limit applies. These searches return a 400 error if they take over 5 seconds.",
         "operationId": "listMembers",
         "parameters": [
           {
@@ -134008,6 +134024,109 @@
                 "type": "string"
               },
               "type": "array"
+            }
+          },
+          {
+            "description": "Match any of these ISO 3166-1 alpha-2 country codes. For example, `countries=CR&countries=MX` matches Costa Rica or Mexico.",
+            "in": "query",
+            "name": "countries",
+            "required": false,
+            "schema": {
+              "items": {
+                "example": "CR",
+                "type": "string"
+              },
+              "maxItems": 250,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          {
+            "description": "Match any of these state or region codes. Use `countries` to narrow the match.",
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "items": {
+                "example": "TX",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "maxItems": 250,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          {
+            "description": "Match any of these full city names. Repeat `cities` for multiple names. Commas are part of the name. Use `countries` and `states` to distinguish cities with the same name.",
+            "in": "query",
+            "name": "cities",
+            "required": false,
+            "schema": {
+              "items": {
+                "example": "San José",
+                "maxLength": 255,
+                "type": "string"
+              },
+              "maxItems": 250,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          {
+            "description": "Match the user's stored IANA time zone, such as `America/Costa_Rica`.",
+            "in": "query",
+            "name": "time_zone",
+            "required": false,
+            "schema": {
+              "example": "America/Costa_Rica",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Match the user's saved Whop language code, such as `es` for Spanish.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "es",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact USD total spent on this account, with up to two decimal places. Use `0` for zero spend. Omit both spending bounds.",
+            "in": "query",
+            "name": "usd_total_spent",
+            "required": false,
+            "schema": {
+              "example": 0,
+              "maximum": 99999999.99,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Minimum USD total spent on this account, inclusive, with up to two decimal places. Omit `usd_total_spent`.",
+            "in": "query",
+            "name": "usd_total_spent_min",
+            "required": false,
+            "schema": {
+              "example": 10.5,
+              "maximum": 99999999.99,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Maximum USD total spent on this account, inclusive, with up to two decimal places. Omit `usd_total_spent`.",
+            "in": "query",
+            "name": "usd_total_spent_max",
+            "required": false,
+            "schema": {
+              "example": 100,
+              "maximum": 99999999.99,
+              "minimum": 0,
+              "type": "number"
             }
           },
           {
@@ -201958,7 +202077,7 @@
                 "api_version_date": "2026-12-18",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
-                  "download_url": "https://s3.amazonaws.com/uploads/exports/members-export.csv",
+                  "download_url": null,
                   "expires_at": "2026-01-01T12:00:00.000Z",
                   "id": "exprt_xxxxxxxxxxxxxx",
                   "progress_percent": null,
