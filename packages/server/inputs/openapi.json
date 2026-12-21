@@ -176883,7 +176883,7 @@
                         "type": "string"
                       },
                       "evidence_file_ids": {
-                        "description": "Private file IDs uploaded by the caller, at most 10 MB each.",
+                        "description": "Private file IDs uploaded by the caller, at most 10 MB each. A signed-in caller must include at least one when the context returns receipts.",
                         "items": {
                           "type": "string"
                         },
@@ -176900,7 +176900,7 @@
                         "type": "array"
                       },
                       "proofs": {
-                        "description": "Optional fulfillment proofs for receipts returned by the context. May be empty.",
+                        "description": "Fulfillment proofs for receipts returned by the context. A signed-in caller must include one for every receipt. An API key caller may omit them.",
                         "items": {
                           "properties": {
                             "explanation": {
