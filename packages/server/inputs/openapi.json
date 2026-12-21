@@ -21895,12 +21895,27 @@
       },
       "DomainPixelAuditFix": {
         "properties": {
+          "action": {
+            "description": "The change in the ads dashboard that makes the whole fix in one click, while it still applies to the account's campaigns. `null` when the fix is on the site, needs more than one change, or you can't read the account's ad campaigns.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DomainPixelAuditFixAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "campaign_ids": {
             "items": {
               "description": "The campaigns to change in the ads dashboard, prefixed `adcamp_`. Empty when the fix is on the site.",
               "type": "string"
             },
             "type": "array"
+          },
+          "done": {
+            "description": "Whether the account's campaigns already have the change `action` makes: the daily budget is the recommended amount, or the ad group is paused. A done fix has no `action`. `false` when you can't read the account's ad campaigns.",
+            "type": "boolean"
           },
           "last_spend_date": {
             "description": "The last day those campaigns spent, as an ISO 8601 date. `null` when they spent nothing in the last 30 days.",
@@ -21958,7 +21973,63 @@
           "recording_id",
           "recording_seconds",
           "selector",
-          "campaign_ids"
+          "campaign_ids",
+          "action",
+          "done"
+        ],
+        "type": "object"
+      },
+      "DomainPixelAuditFixAction": {
+        "properties": {
+          "budget": {
+            "description": "The new daily budget, with `set_daily_budget`. `null` for any other change.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ids": {
+            "items": {
+              "description": "The campaigns or ad group the change applies to, prefixed `adcamp_` or `adgrp_`. One for `pause_ad_group` and `set_daily_budget`.",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "new_conversion_event": {
+            "description": "The conversion event the copies optimize for, with `relaunch_with_conversion_event`. `null` for any other change.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "old_conversion_event": {
+            "description": "The conversion event the affected ad groups optimize for now, with `relaunch_with_conversion_event`. Only copied ad groups on it switch. `null` for any other change.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "description": "The change. `pause_ad_group`: pause the ad group in `ids`. `set_daily_budget`: set the daily budget of the campaign or ad group in `ids` to `budget`. `relaunch_with_conversion_event`: a launched ad group can't change its event. Duplicate each campaign in `ids`, then set `new_conversion_event` on each copied ad group that optimizes for `old_conversion_event`.",
+            "enum": [
+              "pause_ad_group",
+              "set_daily_budget",
+              "relaunch_with_conversion_event"
+            ],
+            "example": "pause_ad_group",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "ids",
+          "budget",
+          "new_conversion_event",
+          "old_conversion_event"
         ],
         "type": "object"
       },
