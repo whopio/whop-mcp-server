@@ -14790,6 +14790,7 @@
             ]
           },
           "experience_id": {
+            "description": "Experience ID, prefixed `exp_`. Community and livestream channels have one. `null` for private and support channels, and for a livestream without an experience.",
             "example": null,
             "type": [
               "string",
@@ -14805,7 +14806,7 @@
             ]
           },
           "icon": {
-            "description": "The channel icon. Community channels show the experience logo, falling back to the app icon. Support channels show the account logo. Group private channels show their own icon. Null for one-to-one private channels or when no image is set.",
+            "description": "The channel icon. Community and livestream channels show the experience logo, falling back to the app icon. Support channels show the account logo. Group private channels show their own icon. `null` for one-to-one private channels or when the channel has no image.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/File"
@@ -14824,13 +14825,14 @@
             "enum": [
               "private",
               "community",
-              "support"
+              "support",
+              "livestream"
             ],
             "example": "private",
             "type": "string"
           },
           "last_message_at": {
-            "description": "When the channel last recorded message activity, as an ISO 8601 timestamp. Null when no message activity is recorded.",
+            "description": "When the channel last recorded message activity, as an ISO 8601 timestamp. For livestream channels, it matches the creation time of the message in `last_message_id`. `null` when the channel has no recorded message activity.",
             "example": "2026-01-01T12:00:00.000Z",
             "type": [
               "string",
@@ -14855,6 +14857,7 @@
             ]
           },
           "moderation": {
+            "description": "Moderation settings of a community or livestream channel. `null` for private and support channels.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ChannelModeration"
@@ -14865,6 +14868,7 @@
             ]
           },
           "name": {
+            "description": "Channel display name. Community channels use the experience name. For livestream channels, it matches the livestream title. `null` when the channel has no name.",
             "example": "Renamed",
             "type": [
               "string",
@@ -14872,7 +14876,7 @@
             ]
           },
           "notifications_enabled": {
-            "description": "Whether app notifications are on. Webhooks fire either way.",
+            "description": "Whether app notifications are on. In private, support, and community channels, webhooks fire either way. Always `false` for livestream channels, which send no message notifications or webhooks.",
             "example": true,
             "type": "boolean"
           },
@@ -14975,6 +14979,7 @@
             ]
           },
           "experience_id": {
+            "description": "Experience ID, prefixed `exp_`. Community and livestream channels have one. `null` for private and support channels, and for a livestream without an experience.",
             "example": "exp_xxxxxxxxxxxxxx",
             "type": [
               "string",
@@ -14990,7 +14995,7 @@
             ]
           },
           "icon": {
-            "description": "The channel icon. Community channels show the experience logo, falling back to the app icon. Support channels show the account logo. Group private channels show their own icon. Null for one-to-one private channels or when no image is set.",
+            "description": "The channel icon. Community and livestream channels show the experience logo, falling back to the app icon. Support channels show the account logo. Group private channels show their own icon. `null` for one-to-one private channels or when the channel has no image.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/File"
@@ -15026,7 +15031,7 @@
             ]
           },
           "last_message_at": {
-            "description": "When the channel last recorded message activity, as an ISO 8601 timestamp. Null when no message activity is recorded.",
+            "description": "When the channel last recorded message activity, as an ISO 8601 timestamp. For livestream channels, it matches the creation time of the message in `last_message_id`. `null` when the channel has no recorded message activity.",
             "example": "2026-01-01T12:00:00.000Z",
             "type": [
               "string",
@@ -15058,6 +15063,7 @@
             ]
           },
           "moderation": {
+            "description": "Moderation settings of a community or livestream channel. `null` for private and support channels.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ChannelModeration"
@@ -15068,6 +15074,7 @@
             ]
           },
           "name": {
+            "description": "Channel display name. Community channels use the experience name. For livestream channels, it matches the livestream title. `null` when the channel has no name.",
             "example": "Name1",
             "type": [
               "string",
@@ -15075,7 +15082,7 @@
             ]
           },
           "notifications_enabled": {
-            "description": "Whether app notifications are on. Webhooks fire either way.",
+            "description": "Whether app notifications are on. In private, support, and community channels, webhooks fire either way. Always `false` for livestream channels, which send no message notifications or webhooks.",
             "example": true,
             "type": "boolean"
           },
@@ -15360,7 +15367,7 @@
             ]
           },
           "author_is_team_member": {
-            "description": "`true` if the author is a team member of the account that owns this community channel. `false` for partners, private and support channels, and deleted messages.",
+            "description": "`true` if the author is a team member of the account that owns this community channel. `false` for partners and deleted messages, and in private, support, and livestream channels.",
             "example": false,
             "type": "boolean"
           },
@@ -15536,7 +15543,7 @@
             "type": "string"
           },
           "view_count": {
-            "description": "Experience view count. `null` for DM-backed channels.",
+            "description": "Experience view count. `null` for private, support, and livestream channels.",
             "example": 0,
             "type": [
               "integer",
@@ -94564,7 +94571,7 @@
         ]
       },
       "get": {
-        "description": "Retrieve a channel.",
+        "description": "Retrieve a channel. Pass a livestream ID, prefixed `lfeed_`, to retrieve the chat of that livestream. You can send, edit, delete, pin, and react to messages in a livestream channel. You cannot update or delete the channel itself.",
         "operationId": "retrieveChannel",
         "responses": {
           "200": {
@@ -94596,6 +94603,11 @@
           {
             "bearerAuth": [
               "support_chat:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:read"
             ]
           }
         ],
@@ -137399,7 +137411,7 @@
         "operationId": "listMessages",
         "parameters": [
           {
-            "description": "Filter by public channel ID. An experience ID is also accepted for experience chat.",
+            "description": "Filter by public channel ID. An experience ID is also accepted for experience chat. A livestream ID, prefixed `lfeed_`, returns the chat messages of that livestream.",
             "in": "query",
             "name": "channel_id",
             "required": true,
@@ -137662,6 +137674,11 @@
             "bearerAuth": [
               "support_chat:read"
             ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:read"
+            ]
           }
         ],
         "summary": "List Messages",
@@ -137718,7 +137735,7 @@
                     "type": "boolean"
                   },
                   "channel_id": {
-                    "description": "Public channel ID, or an experience ID for experience chat.",
+                    "description": "Public channel ID, or an experience ID for experience chat. A livestream ID, prefixed `lfeed_`, sends the message to the chat of that livestream.",
                     "example": "feed_xxxxxxxxxxxxxxxxxxxxxx",
                     "type": "string"
                   },
@@ -137894,6 +137911,11 @@
           {
             "bearerAuth": [
               "support_chat:message:create"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:write"
             ]
           }
         ],
@@ -138230,6 +138252,11 @@
             "bearerAuth": [
               "support_chat:message:create"
             ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:write"
+            ]
           }
         ],
         "summary": "Delete Message",
@@ -138287,6 +138314,11 @@
           {
             "bearerAuth": [
               "support_chat:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:read"
             ]
           }
         ],
@@ -138466,6 +138498,11 @@
             "bearerAuth": [
               "support_chat:message:create"
             ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:write"
+            ]
           }
         ],
         "summary": "Update Message",
@@ -138540,6 +138577,11 @@
           {
             "bearerAuth": [
               "support_chat:message:create"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:write"
             ]
           }
         ],
@@ -138632,6 +138674,11 @@
           {
             "bearerAuth": [
               "support_chat:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:read"
             ]
           }
         ],
@@ -138777,6 +138824,11 @@
             "bearerAuth": [
               "support_chat:read"
             ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:read"
+            ]
           }
         ],
         "summary": "List Message Reactions",
@@ -138867,6 +138919,11 @@
           {
             "bearerAuth": [
               "support_chat:message:create"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:write"
             ]
           }
         ],
@@ -138960,6 +139017,11 @@
             "bearerAuth": [
               "support_chat:read"
             ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:read"
+            ]
           }
         ],
         "summary": "Remove Reaction from Message",
@@ -139051,6 +139113,11 @@
           {
             "bearerAuth": [
               "support_chat:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "livestream:chat:read"
             ]
           }
         ],

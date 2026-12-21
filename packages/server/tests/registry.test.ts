@@ -316,6 +316,7 @@ describe("registry generation", () => {
 			["dms:message:manage"],
 			["chat:message:create"],
 			["support_chat:message:create"],
+			["livestream:chat:write"],
 		]);
 	});
 

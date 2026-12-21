@@ -163,7 +163,7 @@ function withIntentContext(inputSchema: JsonSchema): JsonSchema {
 				maxLength: 36,
 				pattern: UUID_PATTERN,
 				description:
-					"A UUID for the user turn that caused this call. Generate it once per user message and reuse it for every tool call made to fulfill that message. Never derive it from the intent text.",
+					"Generate one UUID per user message. Reuse it across all tool calls for that message. Never derive it from the intent text.",
 			},
 		},
 		required: [
