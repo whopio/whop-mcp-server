@@ -11283,6 +11283,10 @@
               "null"
             ]
           },
+          "hashed_file": {
+            "$ref": "#/components/schemas/AudienceHashedFile",
+            "description": "Metadata for the SHA-256 hashed customer list CSV (`email,phone,fn,ln,ct,st,zip,country`). Returned only when you hold a live claim on the campaign and have signed the Runner Agreement. Call `POST /audiences/{id}/download` to mint a short-lived download URL."
+          },
           "id": {
             "description": "Audience ID, prefixed `adaud_`.",
             "example": "adaud_xxxxxxxxxxxxxx",
@@ -11391,6 +11395,116 @@
           "last_refreshed_at",
           "created_at",
           "updated_at"
+        ],
+        "type": "object"
+      },
+      "AudienceHashedFile": {
+        "properties": {
+          "built_at": {
+            "description": "When the hashed CSV was last built, as an ISO 8601 timestamp.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts_by_country": {
+            "description": "Hashed row counts keyed by uppercase ISO 3166-1 alpha-2 country code (or `UNKNOWN` when absent).",
+            "type": "object"
+          },
+          "format": {
+            "description": "Column layout of the hashed CSV (`sha256_customer_list`: `email,phone,fn,ln,ct,st,zip,country`).",
+            "enum": [
+              "sha256_customer_list"
+            ],
+            "example": "sha256_customer_list",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "Intended use for this hashed customer list: `targeting`, `lookalike_seed`, or `exclusion`.",
+            "enum": [
+              "targeting",
+              "lookalike_seed",
+              "exclusion"
+            ],
+            "example": "targeting",
+            "type": "string"
+          },
+          "ready": {
+            "description": "Whether a downloadable SHA-256 hashed customer list CSV is built and meets the privacy floor.",
+            "type": "boolean"
+          },
+          "row_count": {
+            "description": "Hashed rows in the CSV after exact-line deduplication of the first 2,000,000 unique lines (later rows are kept as written).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ready",
+          "format",
+          "purpose",
+          "row_count",
+          "counts_by_country",
+          "built_at"
+        ],
+        "type": "object"
+      },
+      "AudienceHashedFileDownload": {
+        "properties": {
+          "counts_by_country": {
+            "description": "Hashed row counts keyed by uppercase ISO 3166-1 alpha-2 country code (or `UNKNOWN` when absent).",
+            "example": {
+              "GB": 70,
+              "US": 350
+            },
+            "type": "object"
+          },
+          "expires_at": {
+            "description": "When `url` expires, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "filename": {
+            "description": "Suggested filename for the downloaded CSV.",
+            "example": "adaud_xxxxxxxxxxxxxx.csv",
+            "type": "string"
+          },
+          "format": {
+            "description": "Column layout of the hashed CSV (`sha256_customer_list`: `email,phone,fn,ln,ct,st,zip,country`).",
+            "enum": [
+              "sha256_customer_list"
+            ],
+            "example": "sha256_customer_list",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "Intended use for this hashed customer list: `targeting`, `lookalike_seed`, or `exclusion`.",
+            "enum": [
+              "targeting",
+              "lookalike_seed",
+              "exclusion"
+            ],
+            "example": "targeting",
+            "type": "string"
+          },
+          "row_count": {
+            "description": "Deduplicated hashed rows in the CSV.",
+            "example": 420,
+            "type": "number"
+          },
+          "url": {
+            "description": "Short-lived presigned download URL for the SHA-256 hashed customer list CSV. Expires in 15 minutes.",
+            "example": "https://files.whop.com/signed/adaud_xxxxxxxxxxxxxx.csv",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at",
+          "filename",
+          "format",
+          "purpose",
+          "row_count",
+          "counts_by_country"
         ],
         "type": "object"
       },
@@ -85333,10 +85447,10 @@
         "operationId": "listAudiences",
         "parameters": [
           {
-            "description": "Account ID, prefixed `biz_`.",
+            "description": "Account ID, prefixed `biz_`. Required unless you pass `ad_campaign_ids`.",
             "in": "query",
             "name": "account_id",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -85375,6 +85489,18 @@
                 "engagement"
               ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Campaign IDs, prefixed `adcamp_`, used in place of `account_id` through the open advertising supply protocol. Lists non-PII People filters on unclaimed campaigns and hashed customer lists on campaigns you currently hold.",
+            "in": "query",
+            "name": "ad_campaign_ids",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -85840,6 +85966,93 @@
         "summary": "Add People",
         "tags": [
           "Audiences"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/audiences/{id}/download": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        },
+        {
+          "description": "Audience ID, prefixed `adaud_`.",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Mints a 15-minute presigned download URL for an audience's SHA-256 hashed customer list CSV (`sha256_customer_list` layout). Takes a Whop session or a user API key with `ad_campaign:basic:read`. You must hold a live claim on `ad_campaign_id`, have signed the Runner Agreement, and have access to the audience. Every minted download is logged.",
+        "operationId": "downloadAudience",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ad_campaign_id": {
+                    "description": "The claimed ad campaign ID, prefixed `adcamp_`.",
+                    "example": "adcamp_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ad_campaign_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudienceHashedFileDownload"
+                }
+              }
+            },
+            "description": "Short-lived download URL minted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid authentication."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Audience not eligible or caller does not hold the campaign."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "ad_campaign:basic:read"
+            ]
+          }
+        ],
+        "summary": "Download Hashed Audience CSV",
+        "tags": [
+          "Audiences"
+        ],
+        "x-whop-credentials": [
+          "user_api_key"
+        ],
+        "x-whop-docs": "gated",
+        "x-whop-docs-groups": [
+          "oasp"
         ]
       },
       "x-whop-surface": "native"
