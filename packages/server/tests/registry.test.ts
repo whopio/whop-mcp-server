@@ -555,10 +555,43 @@ describe("registry generation", () => {
 			if (op.method === "get") {
 				expect(op.annotations.readOnlyHint, op.toolName).toBe(true);
 			}
-			// Removing an emoji reaction is the one delete reviewed as non-destructive.
-			if (op.method === "delete" && op.toolName !== "reactions_delete") {
+			// These deletes are reviewed as ordinary mutations. Every other delete is destructive.
+			if (
+				op.method === "delete" &&
+				op.toolName !== "reactions_delete" &&
+				op.toolName !== "automations_delete" &&
+				op.toolName !== "automation-steps_delete"
+			) {
 				expect(op.safety.classification, op.toolName).toBe("destructive");
 			}
+		}
+	});
+
+	it("treats automation writes as ordinary mutations", () => {
+		const names = [
+			"automations_create",
+			"automations_update",
+			"automations_delete",
+			"automations_publish",
+			"automations_trigger",
+			"automation-steps_create",
+			"automation-steps_update",
+			"automation-steps_delete",
+			"automation-steps_preview",
+			"automation-enrollments_cancel",
+		];
+		const writes = registry.operations.filter(
+			(op) =>
+				["Automations", "Automation Steps", "Automation Enrollments"].includes(
+					op.tag,
+				) && op.method !== "get",
+		);
+		expect(writes.map((op) => op.toolName).sort()).toEqual([...names].sort());
+		for (const name of names) {
+			const operation = findOperation(registry, name);
+			expect(operation.safety.classification, name).toBe("mutating");
+			expect(operation.safety.confirmationRequired, name).toBe(false);
+			expect(operation.annotations.destructiveHint, name).toBe(false);
 		}
 	});
 

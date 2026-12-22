@@ -641,7 +641,9 @@ rules:
       confirmation: true
       idempotency: supported
 
-  # ── Automations: a published or triggered automation messages the account's customers ──
+  # ── Automations. Publishing and triggering message customers, an update can
+  #    stop every enrollment, and a delete ends the automation. None of these ask
+  #    the host for confirmation.
   - name: automation-publication
     match:
       operations:
@@ -650,7 +652,6 @@ rules:
     set:
       classification: mutating
       externalPublication: true
-      confirmation: true
       idempotency: supported
 
   # Canceling ends one member's enrollment: they get none of the automation's remaining steps.
@@ -660,7 +661,6 @@ rules:
         - POST /automation_enrollments/{id}/cancel
     set:
       classification: mutating
-      confirmation: true
       idempotency: supported
 
   # An update can pause or stop an automation, and stopping ends every member's enrollment.
@@ -670,8 +670,16 @@ rules:
         - PATCH /automations/{id}
     set:
       classification: mutating
-      confirmation: true
       idempotency: supported
+
+  # Listed before the confirmed-delete rule so these stay ordinary mutations.
+  - name: automation-deletes
+    match:
+      operations:
+        - DELETE /automations/{id}
+        - DELETE /automation_steps/{id}
+    set:
+      classification: mutating
 
   - name: automation-edits
     match:
