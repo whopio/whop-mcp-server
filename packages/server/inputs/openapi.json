@@ -43888,6 +43888,51 @@
         ],
         "type": "object"
       },
+      "PaymentRuleCheckShare": {
+        "properties": {
+          "count": {
+            "description": "How many payments in this sample had a result for this check. At most 1,000.",
+            "example": 50,
+            "type": "integer"
+          },
+          "unavailable_count": {
+            "description": "How many of those payments had a Not available result.",
+            "example": 0,
+            "type": "integer"
+          },
+          "unavailable_share": {
+            "description": "The fraction of this sample whose bank result is Not available. A number from 0 to 1. `null` when `count` is under 50.",
+            "example": 0.0,
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "unavailable_count",
+          "unavailable_share"
+        ],
+        "type": "object"
+      },
+      "PaymentRuleCheckShares": {
+        "properties": {
+          "avs": {
+            "$ref": "#/components/schemas/PaymentRuleCheckShare",
+            "description": "The billing address result for this sample."
+          },
+          "cvv": {
+            "$ref": "#/components/schemas/PaymentRuleCheckShare",
+            "description": "The card security code result for this sample."
+          }
+        },
+        "required": [
+          "cvv",
+          "avs"
+        ],
+        "type": "object"
+      },
       "PaymentRuleCondition": {
         "properties": {
           "field": {
@@ -147107,6 +147152,51 @@
           "Payment Rules"
         ]
       },
+      "x-whop-surface": "native"
+    },
+    "/payment_rules/check_shares": {
+      "get": {
+        "description": "Returns how often the bank did not verify the card security code and the billing address on this account's recent approved card payments.",
+        "operationId": "retrievePaymentRuleCheckShares",
+        "parameters": [
+          {
+            "description": "The account to read. Defaults to the account the request is acting for.",
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRuleCheckShares"
+                }
+              }
+            },
+            "description": "A sample large enough to estimate"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve check shares",
+        "tags": [
+          "Payment Rules"
+        ],
+        "x-whop-docs": "hidden"
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
       "x-whop-surface": "native"
     },
     "/payment_rules/fields": {
