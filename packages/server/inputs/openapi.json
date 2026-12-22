@@ -36849,7 +36849,7 @@
             "type": "string"
           },
           "lead": {
-            "description": "The business's signup answers on a lead offer. Only the partner it was offered to sees them. `null` for anyone else and for other request types.",
+            "description": "The business's signup answers and setup steps on a lead offer. Only the partner it was offered to sees them. `null` for anyone else and for other request types.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/PartnerReferralRequestLead"
@@ -36925,8 +36925,9 @@
             "type": "array"
           },
           "status": {
-            "description": "The approval state, or `null` for requests without an approval process. A lead offer that gets no answer before `expires_at` becomes `cancelled`.",
+            "description": "The approval state, or `null` for requests without an approval process. A lead offer that gets no answer before `expires_at` becomes `cancelled`. A lead a partner holds is `not_started` until its business submits a setup step, then `pending`. It becomes `accepted` once a setup step is approved and the business has made sales.",
             "enum": [
+              "not_started",
               "pending",
               "accepted",
               "denied",
@@ -37053,6 +37054,13 @@
               "null"
             ]
           },
+          "setup_steps": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerReferralRequestLeadSetupStep",
+              "description": "The setup steps a partner can help the business with, each with its status. The list has every step."
+            },
+            "type": "array"
+          },
           "signed_up_at": {
             "description": "When the business was created, as an ISO 8601 timestamp.",
             "type": "string"
@@ -37075,7 +37083,39 @@
           "revenue_band",
           "country",
           "website",
-          "signed_up_at"
+          "signed_up_at",
+          "setup_steps"
+        ],
+        "type": "object"
+      },
+      "PartnerReferralRequestLeadSetupStep": {
+        "properties": {
+          "action": {
+            "description": "The setup step. `kyc` is identity or business verification. `checkout_limit` is a higher checkout price limit.",
+            "enum": [
+              "kyc",
+              "checkout_limit",
+              "financing",
+              "card",
+              "ads"
+            ],
+            "example": "kyc",
+            "type": "string"
+          },
+          "status": {
+            "description": "`incomplete` until Whop approves the step for the business. `completed` when Whop approved it and the partner is not credited for it. `activated` when Whop approved it and the partner helped with it.",
+            "enum": [
+              "incomplete",
+              "completed",
+              "activated"
+            ],
+            "example": "incomplete",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "status"
         ],
         "type": "object"
       },
@@ -140059,6 +140099,7 @@
             "required": false,
             "schema": {
               "enum": [
+                "not_started",
                 "pending",
                 "accepted",
                 "denied",
