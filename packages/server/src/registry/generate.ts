@@ -260,6 +260,7 @@ export interface ScopeDefinition {
 	disallow_api_authorization?: boolean;
 	disallow_app_authorization?: boolean;
 	app_owned?: boolean;
+	first_party?: boolean;
 }
 
 export interface GeneratorMetadata {
@@ -300,7 +301,11 @@ function principalsForSecurity(
 			fail(`No scope definition for scope "${scope}" on ${key}.`);
 		}
 		if (principal === "user") {
-			return definition.user === true && definition.app_owned !== true;
+			return (
+				definition.user === true &&
+				definition.app_owned !== true &&
+				definition.first_party !== true
+			);
 		}
 		if (principal === "business") {
 			return (

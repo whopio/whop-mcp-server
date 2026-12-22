@@ -32,6 +32,7 @@ it.skipIf(!existsSync(new URL("../inputs/openapi.json", import.meta.url)))(
 			"disallow_api_authorization",
 			"disallow_app_authorization",
 			"app_owned",
+			"first_party",
 		]);
 		for (const definition of Object.values(definitions)) {
 			expect(

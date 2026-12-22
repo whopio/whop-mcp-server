@@ -806,6 +806,12 @@
     "user": true,
     "disallow_api_authorization": false
   },
+  "user:webhook:create": {
+    "bot": false,
+    "user": true,
+    "disallow_app_authorization": true,
+    "first_party": true
+  },
   "waitlist_entry:cancel": {
     "bot": true,
     "user": true

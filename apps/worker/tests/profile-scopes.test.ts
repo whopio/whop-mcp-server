@@ -224,6 +224,7 @@ describe("profile scopes", () => {
 		// operations stay hidden; keep search text from advertising them.
 		const NOT_USER_GRANTABLE = new Set([
 			"developer:manage_webhook",
+			"user:webhook:create",
 			"developer:manage_api_key",
 			"company:delete_child",
 			"company:suspend_child",

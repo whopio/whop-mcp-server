@@ -45202,6 +45202,7 @@
           "user:payment:charge",
           "user:profile:update",
           "user:staff:read",
+          "user:webhook:create",
           "waitlist_entry:cancel",
           "waitlist_entry:create",
           "waitlist_entry:read",
@@ -45520,6 +45521,7 @@
           "UserPaymentCharge",
           "UserProfileUpdate",
           "UserStaffRead",
+          "UserWebhookCreate",
           "WaitlistEntryCancel",
           "WaitlistEntryCreate",
           "WaitlistEntryRead",
@@ -60473,9 +60475,17 @@
             ]
           },
           "resource_id": {
-            "description": "ID of the resource (account or app) this webhook is attached to.",
+            "description": "ID of the resource (account, app or user) this webhook is attached to.",
             "example": "biz_xxxxxxxxxxxxxx",
             "type": "string"
+          },
+          "test_passed_at": {
+            "description": "When the endpoint last answered a test event with a 2xx response, as an ISO 8601 timestamp. A new `url` resets it. `null` when no passed test is recorded for the current `url`.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "testable_events": {
             "items": {
@@ -60636,6 +60646,7 @@
           "last_failure_at",
           "disabled_at",
           "disabled_reason",
+          "test_passed_at",
           "testable_events"
         ],
         "type": "object"
@@ -61051,9 +61062,17 @@
             ]
           },
           "resource_id": {
-            "description": "ID of the resource (account or app) this webhook is attached to.",
+            "description": "ID of the resource (account, app or user) this webhook is attached to.",
             "example": "biz_xxxxxxxxxxxxxx",
             "type": "string"
+          },
+          "test_passed_at": {
+            "description": "When the endpoint last answered a test event with a 2xx response, as an ISO 8601 timestamp. A new `url` resets it. `null` when no passed test is recorded for the current `url`.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "title": {
             "description": "A label for this webhook endpoint, such as `Production`, shown in the dashboard. `null` if no title was set.",
@@ -61093,7 +61112,8 @@
           "failing_since",
           "last_failure_at",
           "disabled_at",
-          "disabled_reason"
+          "disabled_reason",
+          "test_passed_at"
         ],
         "type": "object"
       },
@@ -191032,7 +191052,7 @@
         "operationId": "listWebhooks",
         "parameters": [
           {
-            "description": "The unique identifier of the account to list webhooks for.",
+            "description": "The unique identifier of the account to list webhooks for. Omit it with a user API key to list the webhooks of the user who owns the key.",
             "in": "query",
             "name": "account_id",
             "required": false,
@@ -191185,6 +191205,11 @@
             "bearerAuth": [
               "developer:manage_webhook"
             ]
+          },
+          {
+            "bearerAuth": [
+              "user:webhook:create"
+            ]
           }
         ],
         "summary": "List Webhooks",
@@ -191194,6 +191219,7 @@
         "x-whop-credentials": [
           "account_api_key",
           "app_api_key",
+          "user_api_key",
           "account_token",
           "account_user_token"
         ]
@@ -191352,7 +191378,7 @@
                     "type": "array"
                   },
                   "resource_id": {
-                    "description": "The account or app to create the webhook for. Defaults to the current account.",
+                    "description": "The account or app to create the webhook for. Defaults to the current account. With a user API key, this can only be the user who owns the key, which is also the default.",
                     "example": "biz_xxxxxxxxxxxxxx",
                     "type": [
                       "string",
@@ -191419,6 +191445,11 @@
             "bearerAuth": [
               "developer:manage_webhook"
             ]
+          },
+          {
+            "bearerAuth": [
+              "user:webhook:create"
+            ]
           }
         ],
         "summary": "Create Webhook",
@@ -191428,6 +191459,7 @@
         "x-whop-credentials": [
           "account_api_key",
           "app_api_key",
+          "user_api_key",
           "account_token",
           "account_user_token"
         ]
@@ -191528,6 +191560,11 @@
             "bearerAuth": [
               "developer:manage_webhook"
             ]
+          },
+          {
+            "bearerAuth": [
+              "user:webhook:create"
+            ]
           }
         ],
         "summary": "Retrieve Webhook",
@@ -191537,6 +191574,7 @@
         "x-whop-credentials": [
           "account_api_key",
           "app_api_key",
+          "user_api_key",
           "account_token",
           "account_user_token"
         ]
@@ -192419,6 +192457,11 @@
             "bearerAuth": [
               "developer:manage_webhook"
             ]
+          },
+          {
+            "bearerAuth": [
+              "user:webhook:create"
+            ]
           }
         ],
         "summary": "Send Test Event",
@@ -192428,6 +192471,7 @@
         "x-whop-credentials": [
           "account_api_key",
           "app_api_key",
+          "user_api_key",
           "account_token",
           "account_user_token"
         ]
