@@ -673,6 +673,14 @@
               }
             ]
           },
+          "payouts_enabled": {
+            "description": "Whether money can leave the account now. It is `true` when a payout account is set up and no hold, block, or open request stops withdrawals. It does not depend on which verification owns the default payout account. Computed on `retrieve` and `me` for callers with `payout:account:read`. `null` otherwise.",
+            "example": false,
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "platform_credits": {
             "items": {
               "$ref": "#/components/schemas/Money",
@@ -996,6 +1004,7 @@
           "volume_usd",
           "volume_l30d_usd",
           "customers_l30d",
+          "payouts_enabled",
           "ads_spend_usd",
           "dispute_rate",
           "level",
@@ -193019,6 +193028,7 @@
                     }
                   },
                   "payment_method_configuration": null,
+                  "payouts_enabled": null,
                   "platform_credits": [],
                   "privacy_policy": null,
                   "published_reviews_count": 0,
@@ -193370,6 +193380,7 @@
                     }
                   },
                   "payment_method_configuration": null,
+                  "payouts_enabled": null,
                   "platform_credits": [],
                   "privacy_policy": null,
                   "published_reviews_count": 0,
@@ -193721,6 +193732,7 @@
                     }
                   },
                   "payment_method_configuration": null,
+                  "payouts_enabled": null,
                   "platform_credits": [],
                   "privacy_policy": null,
                   "published_reviews_count": 0,
@@ -194205,6 +194217,7 @@
                     }
                   },
                   "payment_method_configuration": null,
+                  "payouts_enabled": null,
                   "platform_credits": [],
                   "privacy_policy": null,
                   "published_reviews_count": 0,
