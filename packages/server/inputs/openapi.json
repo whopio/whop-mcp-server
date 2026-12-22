@@ -7,7 +7,7 @@
         "name": "Api-Version-Date",
         "required": false,
         "schema": {
-          "example": "2026-12-19",
+          "example": "2026-12-22",
           "type": "string"
         }
       },
@@ -9404,9 +9404,10 @@
               "2026-12-16-1",
               "2026-12-16-2",
               "2026-12-18",
-              "2026-12-19"
+              "2026-12-19",
+              "2026-12-22"
             ],
-            "example": "2026-12-19",
+            "example": "2026-12-22",
             "type": "string"
           },
           "created_at": {
@@ -14962,7 +14963,7 @@
             ]
           },
           "experience_id": {
-            "description": "Experience ID, prefixed `exp_`. Community and livestream channels have one. `null` for private and support channels, and for a livestream without an experience.",
+            "description": "Experience ID, prefixed `exp_`. Experience-backed community channels have one. `null` for standalone community, private, and support channels, and for a livestream without an experience.",
             "example": null,
             "type": [
               "string",
@@ -14978,7 +14979,7 @@
             ]
           },
           "icon": {
-            "description": "The channel icon. Community and livestream channels show the experience logo, falling back to the app icon. Support channels show the account logo. Group private channels show their own icon. `null` for one-to-one private channels or when the channel has no image.",
+            "description": "The channel icon. Experience-backed community and livestream channels show the experience logo, falling back to the app icon. Support channels show the account logo. Standalone community and group private channels show their own icon. `null` for one-to-one private channels or when the channel has no image.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/File"
@@ -15040,7 +15041,7 @@
             ]
           },
           "name": {
-            "description": "Channel display name. Community channels use the experience name. For livestream channels, it matches the livestream title. `null` when the channel has no name.",
+            "description": "Channel display name. Experience-backed community channels use the experience name. For livestream channels, it matches the livestream title. `null` when the channel has no name.",
             "example": "Renamed",
             "type": [
               "string",
@@ -15151,7 +15152,7 @@
             ]
           },
           "experience_id": {
-            "description": "Experience ID, prefixed `exp_`. Community and livestream channels have one. `null` for private and support channels, and for a livestream without an experience.",
+            "description": "Experience ID, prefixed `exp_`. Experience-backed community channels have one. `null` for standalone community, private, and support channels, and for a livestream without an experience.",
             "example": "exp_xxxxxxxxxxxxxx",
             "type": [
               "string",
@@ -15167,7 +15168,7 @@
             ]
           },
           "icon": {
-            "description": "The channel icon. Community and livestream channels show the experience logo, falling back to the app icon. Support channels show the account logo. Group private channels show their own icon. `null` for one-to-one private channels or when the channel has no image.",
+            "description": "The channel icon. Experience-backed community and livestream channels show the experience logo, falling back to the app icon. Support channels show the account logo. Standalone community and group private channels show their own icon. `null` for one-to-one private channels or when the channel has no image.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/File"
@@ -15246,7 +15247,7 @@
             ]
           },
           "name": {
-            "description": "Channel display name. Community channels use the experience name. For livestream channels, it matches the livestream title. `null` when the channel has no name.",
+            "description": "Channel display name. Experience-backed community channels use the experience name. For livestream channels, it matches the livestream title. `null` when the channel has no name.",
             "example": "Name1",
             "type": [
               "string",
@@ -61591,7 +61592,7 @@
     "termsOfService": "https://whop.com/tos-developer-api/",
     "title": "Whop API",
     "version": "1.0.0",
-    "x-api-version-date": "2026-12-19"
+    "x-api-version-date": "2026-12-22"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -81539,9 +81540,10 @@
                       "2026-12-16-1",
                       "2026-12-16-2",
                       "2026-12-18",
-                      "2026-12-19"
+                      "2026-12-19",
+                      "2026-12-22"
                     ],
-                    "example": "2026-12-19",
+                    "example": "2026-12-22",
                     "type": "string"
                   },
                   "expires_at": {
@@ -82052,9 +82054,10 @@
                       "2026-12-16-1",
                       "2026-12-16-2",
                       "2026-12-18",
-                      "2026-12-19"
+                      "2026-12-19",
+                      "2026-12-22"
                     ],
-                    "example": "2026-12-19",
+                    "example": "2026-12-22",
                     "type": "string"
                   },
                   "expires_at": {
@@ -94241,7 +94244,7 @@
         }
       ],
       "post": {
-        "description": "Add a member to a direct or support channel.",
+        "description": "Add a member to a private, support, or standalone community channel.",
         "operationId": "createChannelMember",
         "parameters": [
           {
@@ -94259,7 +94262,7 @@
                     "type": "string"
                   },
                   "user_id": {
-                    "description": "The user to add.",
+                    "description": "The user to add. A community channel accepts only members of the account that owns the channel.",
                     "example": "user_xxxxxxxxxxxxxx",
                     "type": "string"
                   }
@@ -94303,6 +94306,11 @@
             "bearerAuth": [
               "support_chat:message:create"
             ]
+          },
+          {
+            "bearerAuth": [
+              "chat:moderate"
+            ]
           }
         ],
         "summary": "Add Channel Member",
@@ -94310,6 +94318,7 @@
           "Channel Members"
         ],
         "x-whop-credentials": [
+          "account_api_key",
           "app_api_key",
           "account_user_token",
           "oauth_token"
@@ -94319,7 +94328,7 @@
     },
     "/channel_members/{id}": {
       "delete": {
-        "description": "Remove a channel member, or leave the channel yourself. Requires dms:channel:manage and access to the channel. Removing someone else also requires permission to manage its members.",
+        "description": "Remove a channel member. Members can leave standalone community channels with chat:read. Removing another member requires chat:moderate on the owning account. Private and support channels require dms:channel:manage and channel access.",
         "operationId": "deleteChannelMember",
         "responses": {
           "204": {
@@ -94342,6 +94351,16 @@
               "support_chat:read",
               "dms:channel:manage"
             ]
+          },
+          {
+            "bearerAuth": [
+              "chat:moderate"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "chat:read"
+            ]
           }
         ],
         "summary": "Remove Channel Member",
@@ -94349,6 +94368,7 @@
           "Channel Members"
         ],
         "x-whop-credentials": [
+          "account_api_key",
           "app_api_key",
           "account_user_token",
           "oauth_token"
@@ -94417,7 +94437,7 @@
         }
       ],
       "patch": {
-        "description": "Update your notification preference using your stored membership ID in a private or support channel.",
+        "description": "Update your notification preference using your stored membership ID.",
         "operationId": "updateChannelMember",
         "parameters": [],
         "requestBody": {
@@ -94472,6 +94492,11 @@
             "bearerAuth": [
               "support_chat:read",
               "dms:channel:manage"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "chat:read"
             ]
           }
         ],
@@ -94882,6 +94907,10 @@
                     "pattern": "\\S",
                     "type": "string"
                   },
+                  "create_experience": {
+                    "description": "Create a Chat experience for the community channel. Defaults to false, or true when product_id is supplied.",
+                    "type": "boolean"
+                  },
                   "customer_user_id": {
                     "description": "Customer ID, prefixed `user_`. Support channels only; requires support management permission. Omit to open your own support conversation.",
                     "pattern": "\\S",
@@ -94895,7 +94924,7 @@
                   },
                   "icon": {
                     "additionalProperties": false,
-                    "description": "Channel icon as a file reference, for community channels and private channels with two or more participant IDs. Image files only. Group icons can be up to 5 MB. For community channels it sets the experience logo. Used only when a channel is created.",
+                    "description": "Image file for a new community channel or a private channel with at least two participant IDs. Group icons: up to 5 MB. Also sets its experience logo, if any.",
                     "properties": {
                       "id": {
                         "description": "File ID, prefixed `file_`.",
@@ -94909,7 +94938,7 @@
                     "type": "object"
                   },
                   "kind": {
-                    "description": "Channel kind. `private` is a one-to-one or group conversation, `community` creates a Chat experience on the account, and `support` opens a conversation between the account and a customer.",
+                    "description": "Channel kind. `private`: one-to-one or group chat. `community`: account-owned chat. `support`: account/customer conversation.",
                     "enum": [
                       "private",
                       "community",
@@ -94919,7 +94948,7 @@
                     "type": "string"
                   },
                   "name": {
-                    "description": "Channel display name, accepted for all channel kinds. Used only when a channel is created. For community channels, names the new Chat experience; defaults to the Chat app's name.",
+                    "description": "Display name for a new channel and its Chat experience, if any.",
                     "maxLength": 255,
                     "pattern": "\\S",
                     "type": "string"
@@ -94941,7 +94970,7 @@
                     "uniqueItems": true
                   },
                   "product_id": {
-                    "description": "Product ID, prefixed `prod_`, to attach the new community channel to. Accepted only for community channels. Must belong to the owning account and requires the `experience:attach` permission on it. Omit to leave the channel unattached.",
+                    "description": "Product ID, prefixed `prod_`, for a community channel. Must belong to the owning account. Requires `experience:attach`. Omit for no product attachment.",
                     "pattern": "\\S",
                     "type": "string"
                   },
@@ -95005,6 +95034,11 @@
           },
           {
             "bearerAuth": [
+              "chat:moderate"
+            ]
+          },
+          {
+            "bearerAuth": [
               "experience:create"
             ]
           },
@@ -95034,7 +95068,7 @@
     },
     "/channels/{id}": {
       "delete": {
-        "description": "Delete a channel. Deleting a support channel requires `support_chat:create` on the account. Community channels delete their backing experience and accept account API keys with the `experience:delete` permission. Private and support channels require a user identity with channel management permission; account API keys cannot act as a channel participant.",
+        "description": "Delete a channel. Standalone community channels require `chat:moderate` on the owning account. Experience-backed channels delete their backing experience and require `experience:delete`. Deleting a support channel requires `support_chat:create` on the account. Account API keys can delete community channels only. Private and support channels require a user identity with channel management permission.",
         "operationId": "deleteChannel",
         "responses": {
           "204": {
@@ -95062,6 +95096,11 @@
           {
             "bearerAuth": [
               "support_chat:create"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "chat:moderate"
             ]
           },
           {
@@ -95148,7 +95187,7 @@
         }
       ],
       "patch": {
-        "description": "Update a channel. Community icon changes update the experience logo and require `experience:update`. Group private channel icon changes set the channel's own icon and require a group member. One-to-one private and support channels reject icon changes. Support rename and notification changes require `support_chat:create`. Private and support writes require a user identity with channel management permission. Account API keys can update community channels only.",
+        "description": "Update a channel. Standalone community changes require `chat:moderate`. Experience-backed icon changes update the experience logo and require `experience:update`. Group private icon changes require a group member. One-to-one private and support channels reject icon changes. Support rename and notification changes require `support_chat:create`. Private and support writes require a user identity. Account API keys can update community channels only.",
         "operationId": "updateChannel",
         "parameters": [],
         "requestBody": {
@@ -95167,7 +95206,7 @@
                   },
                   "icon": {
                     "additionalProperties": false,
-                    "description": "Channel icon as a file reference, for community channels and group private channels. Image files only. Group icons can be up to 5 MB. For community channels it sets the experience logo, and `null` restores the app icon. For group private channels it sets the channel's own icon, and `null` clears it. Omit to keep the current icon.",
+                    "description": "Image file for community or group private channels. Group icons: up to 5 MB. Sets the experience logo, if any, or the channel icon. `null` restores the app icon for experience-backed channels. Otherwise, `null` clears the channel icon.",
                     "properties": {
                       "id": {
                         "description": "File ID, prefixed `file_`.",
@@ -95232,7 +95271,7 @@
                     "type": "object"
                   },
                   "name": {
-                    "description": "Replacement display name for any channel kind. Send `null` to clear a private or support channel name. Community channels require a name and also rename the experience.",
+                    "description": "Display name for any channel kind. Also renames the experience, if any. Use `null` to clear. Experience-backed channels require a name.",
                     "example": "Renamed",
                     "maxLength": 255,
                     "pattern": "\\S",
@@ -193273,12 +193312,12 @@
       "x-whop-summary": "Changes Whop recommends for an account, which its owner runs or dismisses."
     },
     {
-      "description": "A Channel is a conversation on Whop that holds chat messages. A `private` channel is a one-to-one or group conversation. A `community` channel is the chat in one of an account's Chat experiences. A `support` channel is a conversation between an account and one customer.\n\nUse the Channels API to [create](/api-reference/channels/create-channel) and [list](/api-reference/channels/list-channels) channels, and to [retrieve](/api-reference/channels/retrieve-channel) one by its own ID or its Chat experience's ID. You can also [accept](/api-reference/channels/accept-dm-request) or [decline](/api-reference/channels/decline-dm-request) direct-message requests, [mark a channel read](/api-reference/channels/mark-channel-read), and [resolve](/api-reference/channels/resolve-support-channel) or [reopen](/api-reference/channels/reopen-support-channel) support conversations.\n",
+      "description": "A Channel is a conversation on Whop that holds chat messages. A `private` channel is a one-to-one or group conversation. A `community` channel belongs to an account and can be standalone or attached to a Chat experience. A `support` channel is a conversation between an account and one customer.\n\nUse the Channels API to [create](/api-reference/channels/create-channel) and [list](/api-reference/channels/list-channels) channels, and to [retrieve](/api-reference/channels/retrieve-channel) one by its own ID or its Chat experience's ID. You can also [accept](/api-reference/channels/accept-dm-request) or [decline](/api-reference/channels/decline-dm-request) direct-message requests, [mark a channel read](/api-reference/channels/mark-channel-read), and [resolve](/api-reference/channels/resolve-support-channel) or [reopen](/api-reference/channels/reopen-support-channel) support conversations.\n",
       "name": "Channels",
       "x-whop-summary": "Private, community and support chat channels."
     },
     {
-      "description": "A Channel Member is a person in a channel. A person added to a private or support channel has a stored membership, with a read position and a notification preference. A person who reads a channel through their access to its experience or support inbox has no stored membership. Their `id` is `null`, and their read position is not shown.\n\nUse the Channel Members API to [list or search](/api-reference/channel-members/list-channel-members) the people in a channel and [add](/api-reference/channel-members/add-channel-member) someone to a private or support channel. You can also [change your notification preference](/api-reference/channel-members/update-channel-member). [Remove](/api-reference/channel-members/remove-channel-member) a member, or remove yourself to leave a channel.\n",
+      "description": "A Channel Member is a person in a channel. A person added to a standalone community, private or support channel has a stored membership. It holds their read position and notification preference. A person who reads a channel through their access to its experience or support inbox has no stored membership. Their `id` is `null`, and their read position is not shown.\n\nUse the Channel Members API to [list or search](/api-reference/channel-members/list-channel-members) the people in a channel. You can [add](/api-reference/channel-members/add-channel-member) someone to a standalone community, private or support channel, or [change your notification preference](/api-reference/channel-members/update-channel-member). [Remove](/api-reference/channel-members/remove-channel-member) a member, or remove yourself to leave a channel.\n",
       "name": "Channel Members",
       "x-whop-summary": "Channel participants and personal membership state."
     },
@@ -193430,7 +193469,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -193782,7 +193821,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -194134,7 +194173,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -194486,7 +194525,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "disabled_at": "2026-01-01T12:00:00.000Z",
@@ -194619,7 +194658,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "ads_spend_usd": null,
                   "average_review_rating": 0.0,
@@ -194977,7 +195016,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -195361,7 +195400,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -195785,7 +195824,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -196215,7 +196254,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "ad_campaign": {
                     "id": "adcamp_xxxxxxxxxxxxxx"
@@ -196648,7 +196687,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -196795,7 +196834,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxx2",
@@ -196942,7 +196981,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197365,7 +197404,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -197788,7 +197827,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -198211,7 +198250,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "billing": null,
                   "canceled_at": null,
@@ -198634,7 +198673,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198803,7 +198842,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -198972,7 +199011,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -199141,7 +199180,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "hosted_url": null,
                   "id": "ciac_xxxxxxxxxxxxxx",
@@ -199310,7 +199349,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199451,7 +199490,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199592,7 +199631,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199733,7 +199772,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -199874,7 +199913,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "card_id": "icrd_xxxxxxxxxxxxxx",
                   "cardholder_id": null,
@@ -200015,7 +200054,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "attachments": [],
                   "author": {
@@ -200172,7 +200211,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "audience": {
                     "type": "channel",
@@ -200451,7 +200490,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "completed": true,
                   "course": {
@@ -200595,7 +200634,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": "75000000000",
                   "available_at": null,
@@ -200736,7 +200775,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "acceptable": true,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -200932,7 +200971,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "acceptable": false,
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -201128,7 +201167,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": null,
                   "amount": 25.0,
@@ -201269,7 +201308,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201414,7 +201453,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201559,7 +201598,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "apple_pay": null,
@@ -201704,7 +201743,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201849,7 +201888,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -201994,7 +202033,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -202139,7 +202178,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "custom_field_responses": [
@@ -202284,7 +202323,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "events": [
                     {
@@ -202744,7 +202783,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -202874,7 +202913,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "created_at": "2026-01-01T12:00:00.000Z",
                   "download_url": null,
@@ -203004,7 +203043,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": "512345000000",
                   "available_at": "2026-01-01T12:00:00.000Z",
@@ -203148,7 +203187,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "id": "idpf_xxxxxxxxxxxxxx"
                 },
@@ -203281,7 +203320,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203465,7 +203504,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203649,7 +203688,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -203833,7 +203872,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -204017,7 +204056,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "automatically_finalizes_at": null,
                   "charge_buyer_fee": false,
@@ -204201,7 +204240,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "balances": [
                     {
@@ -204345,7 +204384,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -204515,7 +204554,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "access_level": "customer",
                   "account_id": "biz_xxxxxxxxxxxxxx",
@@ -204685,7 +204724,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -204867,7 +204906,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -205049,7 +205088,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "banner_image_url": null,
@@ -205231,7 +205270,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205553,7 +205592,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -205875,7 +205914,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206197,7 +206236,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206519,7 +206558,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -206833,7 +206872,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -207155,7 +207194,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "amount_after_fees": {
@@ -207477,7 +207516,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -208032,7 +208071,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -208585,7 +208624,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": "10.0",
                   "cancelable": false,
@@ -209132,7 +209171,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "address": {
                     "city": "Austin",
@@ -209274,7 +209313,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_reference": "4483",
                   "bank_verification_state": null,
@@ -209881,7 +209920,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210202,7 +210241,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210523,7 +210562,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -210844,7 +210883,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211022,7 +211061,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211200,7 +211239,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211378,7 +211417,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211556,7 +211595,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -211734,7 +211773,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -211904,7 +211943,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": 50.0,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -212074,7 +212113,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212253,7 +212292,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212428,7 +212467,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -212603,7 +212642,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212754,7 +212793,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -212902,7 +212941,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkout_configuration_id": null,
@@ -213094,7 +213133,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkpoints": [],
@@ -213251,7 +213290,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account_id": "biz_xxxxxxxxxxxxxx",
                   "checkpoints": [],
@@ -213408,7 +213447,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": {
                     "amount": "-1234.56",
@@ -213594,7 +213633,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "account": {
                     "id": "biz_xxxxxxxxxxxxxx",
@@ -213852,7 +213891,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -214242,7 +214281,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": {
                     "amount": "250.00",
@@ -214632,7 +214671,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "amount": null,
                   "created_at": "2026-01-01T12:00:00.000Z",
@@ -215010,7 +215049,7 @@
               "example": {
                 "account_id": "biz_xxxxxxxxxxxxxx",
                 "api_version": "v1",
-                "api_version_date": "2026-12-19",
+                "api_version_date": "2026-12-22",
                 "data": {
                   "id": "verf_xxxxxxxxxxxxxx",
                   "last_error_code": null,

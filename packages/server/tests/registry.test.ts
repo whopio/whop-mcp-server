@@ -311,6 +311,8 @@ describe("registry generation", () => {
 		expect(byName.get("channel-members_delete")?.scopeAlternatives).toEqual([
 			["dms:channel:manage", "dms:read"],
 			["dms:channel:manage", "support_chat:read"],
+			["chat:moderate"],
+			["chat:read"],
 		]);
 		expect(byName.get("messages_delete")?.scopeAlternatives).toEqual([
 			["dms:message:manage"],
