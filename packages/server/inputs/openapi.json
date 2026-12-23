@@ -93591,6 +93591,14 @@
                       "example": "icrd_xxxxxxxxxxxxxx",
                       "type": "string"
                     },
+                    "name_on_card": {
+                      "description": "The cardholder name on the card. It is `null` when the card issuer could not return the name.",
+                      "example": "Tanya Cole",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "object": {
                       "description": "The type of this object. Always `card_session`.",
                       "enum": [
@@ -93639,6 +93647,7 @@
                   "required": [
                     "object",
                     "card_id",
+                    "name_on_card",
                     "session"
                   ],
                   "type": "object"
