@@ -43937,7 +43937,7 @@
       "PaymentRuleCondition": {
         "properties": {
           "field": {
-            "description": "The payment attribute this condition reads.",
+            "description": "The payment attribute this condition reads. A rule that reads `user_age_hours` must also have a condition on a different field.",
             "enum": [
               "risk_score",
               "amount_in_usd",
@@ -43948,8 +43948,10 @@
               "billing_country",
               "billing_postal_code",
               "billing_city",
+              "billing_street",
               "customer_email",
               "email_domain",
+              "user_age_hours",
               "ip_address",
               "ip_country",
               "avs_check",
@@ -44039,7 +44041,7 @@
             "type": "array"
           },
           "field": {
-            "description": "The payment attribute this condition reads.",
+            "description": "The payment attribute this condition reads. A rule that reads `user_age_hours` must also have a condition on a different field.",
             "enum": [
               "risk_score",
               "amount_in_usd",
@@ -44050,8 +44052,10 @@
               "billing_country",
               "billing_postal_code",
               "billing_city",
+              "billing_street",
               "customer_email",
               "email_domain",
+              "user_age_hours",
               "ip_address",
               "ip_country",
               "avs_check",
@@ -147068,7 +147072,7 @@
                           "additionalProperties": false,
                           "properties": {
                             "field": {
-                              "description": "The payment attribute this condition reads.",
+                              "description": "The payment attribute this condition reads. A rule that reads `user_age_hours` must also have a condition on a different field.",
                               "enum": [
                                 "risk_score",
                                 "amount_in_usd",
@@ -147079,8 +147083,10 @@
                                 "billing_country",
                                 "billing_postal_code",
                                 "billing_city",
+                                "billing_street",
                                 "customer_email",
                                 "email_domain",
+                                "user_age_hours",
                                 "ip_address",
                                 "ip_country",
                                 "avs_check",
@@ -147604,7 +147610,7 @@
                           "additionalProperties": false,
                           "properties": {
                             "field": {
-                              "description": "The payment attribute this condition reads.",
+                              "description": "The payment attribute this condition reads. A rule that reads `user_age_hours` must also have a condition on a different field.",
                               "enum": [
                                 "risk_score",
                                 "amount_in_usd",
@@ -147615,8 +147621,10 @@
                                 "billing_country",
                                 "billing_postal_code",
                                 "billing_city",
+                                "billing_street",
                                 "customer_email",
                                 "email_domain",
+                                "user_age_hours",
                                 "ip_address",
                                 "ip_country",
                                 "avs_check",
