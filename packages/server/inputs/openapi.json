@@ -54397,6 +54397,15 @@
             "example": 6,
             "type": "number"
           },
+          "package_type": {
+            "description": "How the parcel is packed. A `poly_mailer` sent without a `height` is rated at the carriers' minimum height.",
+            "enum": [
+              "box",
+              "poly_mailer"
+            ],
+            "example": "box",
+            "type": "string"
+          },
           "weight": {
             "description": "The parcel's weight.",
             "example": 16,
@@ -54420,6 +54429,7 @@
           }
         },
         "required": [
+          "package_type",
           "weight",
           "weight_unit",
           "length",
@@ -171461,6 +171471,15 @@
                         "example": 6,
                         "type": "number"
                       },
+                      "package_type": {
+                        "description": "Defaults to `box`. A `poly_mailer` needs no `height`.",
+                        "enum": [
+                          "box",
+                          "poly_mailer"
+                        ],
+                        "example": "box",
+                        "type": "string"
+                      },
                       "weight": {
                         "example": 16,
                         "type": "number"
@@ -171485,7 +171504,6 @@
                       "weight_unit",
                       "length",
                       "width",
-                      "height",
                       "dimension_unit"
                     ],
                     "type": "object"
