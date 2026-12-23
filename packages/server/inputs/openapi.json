@@ -22190,6 +22190,24 @@
             "description": "Whether the account's campaigns already have the change `action` makes: the daily budget is the recommended amount, or the ad group is paused. A done fix has no `action`. `false` when you can't read the account's ad campaigns.",
             "type": "boolean"
           },
+          "kinds": {
+            "items": {
+              "description": "The parts of the site or campaign the fix changes. Empty for older fixes.",
+              "enum": [
+                "tracking",
+                "goal",
+                "landing_page",
+                "budget",
+                "settings",
+                "delivery",
+                "creative",
+                "other"
+              ],
+              "example": "tracking",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "last_spend_date": {
             "description": "The last day those campaigns spent, as an ISO 8601 date. `null` when they spent nothing in the last 30 days.",
             "type": [
@@ -22241,6 +22259,7 @@
         "required": [
           "title",
           "sentence",
+          "kinds",
           "spend",
           "last_spend_date",
           "recording_id",
