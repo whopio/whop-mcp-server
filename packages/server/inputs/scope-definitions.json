@@ -99,20 +99,19 @@
     "bot": true,
     "user": true
   },
+  "authorized_role:manage": {
+    "bot": true,
+    "user": true,
+    "disallow_app_authorization": true
+  },
   "authorized_user:create": {
     "bot": true,
-    "user": false,
+    "user": true,
     "disallow_app_authorization": true
   },
   "authorized_user:delete": {
     "bot": true,
-    "user": false,
-    "disallow_app_authorization": true
-  },
-  "authorized_user:update": {
-    "bot": true,
-    "user": false,
-    "disallow_api_authorization": true,
+    "user": true,
     "disallow_app_authorization": true
   },
   "automation:manage": {
@@ -501,13 +500,33 @@
     "bot": true,
     "user": true
   },
+  "member:payout_share:update": {
+    "bot": true,
+    "user": true,
+    "disallow_app_authorization": true
+  },
   "member:phone:read": {
     "bot": true,
     "user": true
   },
+  "member:reports_to:update": {
+    "bot": true,
+    "user": true,
+    "disallow_app_authorization": true
+  },
+  "member:role:update": {
+    "bot": true,
+    "user": true,
+    "disallow_app_authorization": true
+  },
   "member:stats:read": {
     "bot": true,
     "user": true
+  },
+  "member:team_name:update": {
+    "bot": true,
+    "user": true,
+    "disallow_app_authorization": true
   },
   "membership:cancel": {
     "bot": true,

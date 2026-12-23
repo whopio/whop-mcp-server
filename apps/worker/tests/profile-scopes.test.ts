@@ -232,6 +232,12 @@ describe("profile scopes", () => {
 			"developer:app_installation:update",
 			"authorized_user:create",
 			"authorized_user:delete",
+			// TODO: request the scopes below once the backend that declares them is live; before that they fail the whole login.
+			"member:reports_to:update",
+			"member:role:update",
+			"member:payout_share:update",
+			"member:team_name:update",
+			"authorized_role:manage",
 			"partner:email:read",
 			"partner:commission_advance:update",
 			"partner:commission_advance:accept",

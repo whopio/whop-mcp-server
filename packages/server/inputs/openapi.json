@@ -11609,6 +11609,80 @@
         ],
         "type": "object"
       },
+      "AuthorizedRole": {
+        "properties": {
+          "account_id": {
+            "description": "The account that owns the role, prefixed `biz_`.",
+            "example": "biz_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When the role was created, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "id": {
+            "description": "Custom role ID, prefixed `aurl_`.",
+            "example": "aurl_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "name": {
+            "description": "Custom role name.",
+            "example": "escalations",
+            "type": "string"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/AuthorizedRolePermissions",
+            "description": "The role's permissions."
+          },
+          "updated_at": {
+            "description": "When the role was last updated, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "name",
+          "permissions",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "AuthorizedRolePermissions": {
+        "properties": {
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionStatement",
+              "description": "The role's permission statements. Empty when the role only has `system_role`."
+            },
+            "type": "array"
+          },
+          "system_role": {
+            "description": "System role whose permissions the role also has, on top of `statements`, or `null`.",
+            "enum": [
+              "owner",
+              "admin",
+              "moderator",
+              "sales_manager",
+              "advertiser",
+              null
+            ],
+            "example": "owner",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "statements",
+          "system_role"
+        ],
+        "type": "object"
+      },
       "AuthorizedUser": {
         "description": "A user who belongs to a company's team with access determined by their assigned role.",
         "properties": {
@@ -45379,6 +45453,7 @@
           "authorized_role:create",
           "authorized_role:delete",
           "authorized_role:detach",
+          "authorized_role:manage",
           "authorized_role:update",
           "authorized_user:create",
           "authorized_user:delete",
@@ -45508,10 +45583,14 @@
           "member:payment_methods:manage",
           "member:payment_methods:read",
           "member:payment_methods:use",
+          "member:payout_share:update",
           "member:phone:read",
           "member:reporting_line:update",
+          "member:reports_to:update",
+          "member:role:update",
           "member:stats:export",
           "member:stats:read",
+          "member:team_name:update",
           "membership:cancel",
           "membership:create",
           "membership:resync_access",
@@ -45698,6 +45777,7 @@
           "AuthorizedRoleCreate",
           "AuthorizedRoleDelete",
           "AuthorizedRoleDetach",
+          "AuthorizedRoleManage",
           "AuthorizedRoleUpdate",
           "AuthorizedUserCreate",
           "AuthorizedUserDelete",
@@ -45827,10 +45907,14 @@
           "MemberPaymentMethodsManage",
           "MemberPaymentMethodsRead",
           "MemberPaymentMethodsUse",
+          "MemberPayoutShareUpdate",
           "MemberPhoneRead",
           "MemberReportingLineUpdate",
+          "MemberReportsToUpdate",
+          "MemberRoleUpdate",
           "MemberStatsExport",
           "MemberStatsRead",
+          "MemberTeamNameUpdate",
           "MembershipCancel",
           "MembershipCreate",
           "MembershipResyncAccess",
@@ -45987,6 +46071,37 @@
         "required": [
           "action",
           "granted"
+        ],
+        "type": "object"
+      },
+      "PermissionStatement": {
+        "properties": {
+          "actions": {
+            "items": {
+              "description": "Permission actions covered by this statement, for example `company:basic:read`.",
+              "example": "*",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "grant": {
+            "description": "Whether the actions are granted (`true`) or denied (`false`).",
+            "example": true,
+            "type": "boolean"
+          },
+          "resources": {
+            "items": {
+              "description": "Resources the statement applies to: the account (`biz_` ID), or a product (`biz_…|prod_…`), app (`biz_…|app_…`), or experience (`biz_…|prod_…|exp_…`) in it. Use `*` for the product, app, or experience ID to match all of them.",
+              "example": "biz_xxxxxxxxxxxxxx",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "grant",
+          "actions",
+          "resources"
         ],
         "type": "object"
       },
@@ -56409,6 +56524,14 @@
               "null"
             ]
           },
+          "partner_org_payout_percentage": {
+            "description": "The member's share of the business's partner payouts, as a percent from 0 to 100. `null` until it is set, for invites, and for callers who cannot read shares. An OAuth token needs the `member:payout_share:update` scope.",
+            "example": 10.0,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "reports": {
             "description": "How many team members report to this member, directly and at every level. `null` for invites.",
             "oneOf": [
@@ -56502,6 +56625,7 @@
           "updated_at",
           "authorized_role",
           "reports_to_id",
+          "partner_org_payout_percentage",
           "reports",
           "team_name",
           "reports_to_chain",
@@ -86264,6 +86388,529 @@
         "x-whop-docs": "gated",
         "x-whop-docs-groups": [
           "oasp"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/authorized_roles": {
+      "get": {
+        "description": "Lists custom roles, oldest first.",
+        "operationId": "listAuthorizedRoles",
+        "parameters": [
+          {
+            "description": "Only roles on this account, prefixed `biz_`. Without it, lists the roles of every account whose team the caller can see.",
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the start of the range.",
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the end of the range.",
+            "in": "query",
+            "name": "last",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results before this cursor. Use `page_info.start_cursor` from the previous response to fetch the previous page.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/AuthorizedRole"
+                      },
+                      "type": "array"
+                    },
+                    "page_info": {
+                      "properties": {
+                        "end_cursor": {
+                          "example": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "has_next_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "start_cursor": {
+                          "example": "WyJjdXJzb3IiLDFd",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "end_cursor",
+                        "start_cursor",
+                        "has_next_page",
+                        "has_previous_page"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page_info"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "roles listed"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "account_id is blank"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user can't see the account's team"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such account"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "company:authorized_user:read"
+            ]
+          }
+        ],
+        "summary": "List custom roles",
+        "tags": [
+          "Team Members"
+        ],
+        "x-whop-credentials": [
+          "oauth_token"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Creates a custom role. The caller must hold every permission the role grants. An OAuth token needs the `authorized_role:manage` scope. Account API keys cannot create roles.",
+        "operationId": "createAuthorizedRole",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account that owns the role, prefixed `biz_`.",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Custom role name. Lowercase letters, numbers, underscores, and hyphens, at most 100 characters, unique within the account. Uppercase letters are saved in lowercase, and a deleted role's name stays taken.",
+                    "example": "Support-Lead",
+                    "type": "string"
+                  },
+                  "permissions": {
+                    "description": "The role's permissions.",
+                    "properties": {
+                      "statements": {
+                        "description": "The role's permission statements, at most 100. Required unless `system_role` is set.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "actions": {
+                              "description": "Permission actions covered by this statement, for example `company:basic:read`. A role can hold the actions `GET /api_keys/permissions` marks `allowed_on_role`.",
+                              "items": {
+                                "example": "member:basic:read",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "grant": {
+                              "description": "Whether the actions are granted (`true`) or denied (`false`).",
+                              "example": true,
+                              "type": "boolean"
+                            },
+                            "resources": {
+                              "description": "Resources the statement applies to: the account (`biz_` ID), or a product (`biz_…|prod_…`), app (`biz_…|app_…`), or experience (`biz_…|prod_…|exp_…`) in it. Use `*` for the product, app, or experience ID to match all of them. Defaults to the role's account.",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "grant",
+                            "actions"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "system_role": {
+                        "description": "System role whose permissions the role also has, on top of `statements`.",
+                        "enum": [
+                          "owner",
+                          "admin",
+                          "moderator",
+                          "sales_manager",
+                          "advertiser"
+                        ],
+                        "example": "owner",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "name",
+                  "permissions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizedRole"
+                }
+              }
+            },
+            "description": "the role was created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "a statement is missing its grant"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks authorized_role:create on the account, or a permission the role grants"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such account"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "another role on the account has the name"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "authorized_role:manage"
+            ]
+          }
+        ],
+        "summary": "Create a custom role",
+        "tags": [
+          "Team Members"
+        ],
+        "x-whop-credentials": [
+          "oauth_token"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/authorized_roles/{id}": {
+      "delete": {
+        "description": "Deletes a custom role and cancels the pending invites that would grant it. A role a team member still has, or an OIDC trust uses, can't be deleted. An OAuth token needs the `authorized_role:manage` scope.",
+        "operationId": "deleteAuthorizedRole",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "description": "Always `true`: the role was deleted.",
+                      "example": true,
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "description": "The ID of the deleted role, prefixed `aurl_`.",
+                      "example": "aurl_xxxxxxxxxxxxxx",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "deleted",
+                    "id"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "the role was deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks authorized_role:delete on the role's account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such role"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "a team member still has the role, or an OIDC trust uses it"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "authorized_role:manage"
+            ]
+          }
+        ],
+        "summary": "Delete a custom role",
+        "tags": [
+          "Team Members"
+        ],
+        "x-whop-credentials": [
+          "oauth_token"
+        ]
+      },
+      "get": {
+        "description": "Retrieves a custom role.",
+        "operationId": "retrieveAuthorizedRole",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizedRole"
+                }
+              }
+            },
+            "description": "the role"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user can't see the account's team"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such role"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "company:authorized_user:read"
+            ]
+          }
+        ],
+        "summary": "Retrieve a custom role",
+        "tags": [
+          "Team Members"
+        ],
+        "x-whop-credentials": [
+          "oauth_token"
+        ]
+      },
+      "parameters": [
+        {
+          "description": "The custom role ID, prefixed `aurl_`.",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "patch": {
+        "description": "Renames a custom role or replaces its permissions. The caller must hold every permission the role grants, before and after the change. Changing a role an OIDC trust uses also needs `developer:manage_oidc_trust`, and changing its permissions requires a user session. An OAuth token needs the `authorized_role:manage` scope.",
+        "operationId": "updateAuthorizedRole",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "description": "Custom role name. Lowercase letters, numbers, underscores, and hyphens, at most 100 characters, unique within the account. Uppercase letters are saved in lowercase, and a deleted role's name stays taken.",
+                    "example": "Escalations",
+                    "type": "string"
+                  },
+                  "permissions": {
+                    "description": "The role's permissions, replacing its current ones.",
+                    "properties": {
+                      "statements": {
+                        "description": "The role's permission statements, at most 100. Required unless `system_role` is set.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "actions": {
+                              "description": "Permission actions covered by this statement, for example `company:basic:read`. A role can hold the actions `GET /api_keys/permissions` marks `allowed_on_role`.",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "grant": {
+                              "description": "Whether the actions are granted (`true`) or denied (`false`).",
+                              "type": "boolean"
+                            },
+                            "resources": {
+                              "description": "Resources the statement applies to: the account (`biz_` ID), or a product (`biz_…|prod_…`), app (`biz_…|app_…`), or experience (`biz_…|prod_…|exp_…`) in it. Use `*` for the product, app, or experience ID to match all of them. Defaults to the role's account.",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "grant",
+                            "actions"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "system_role": {
+                        "description": "System role whose permissions the role also has, on top of `statements`.",
+                        "enum": [
+                          "owner",
+                          "admin",
+                          "moderator",
+                          "sales_manager",
+                          "advertiser"
+                        ],
+                        "example": "owner",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizedRole"
+                }
+              }
+            },
+            "description": "the role was updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "no updatable fields provided"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks authorized_role:update on the role's account, or a permission the role grants before or after the change"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such role"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "another role on the account has the name"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "authorized_role:manage"
+            ]
+          }
+        ],
+        "summary": "Update a custom role",
+        "tags": [
+          "Team Members"
+        ],
+        "x-whop-credentials": [
+          "oauth_token"
         ]
       },
       "x-whop-surface": "native"
@@ -179106,7 +179753,8 @@
           "Team Members"
         ],
         "x-whop-credentials": [
-          "account_api_key"
+          "account_api_key",
+          "oauth_token"
         ]
       },
       "x-whop-surface": "native"
@@ -179217,7 +179865,7 @@
         }
       ],
       "patch": {
-        "description": "Changes a team member's system role. Requires a user session — account API keys cannot change member roles. The account owner's role cannot be changed, and you cannot change your own role.",
+        "description": "Changes a team member's role, who they report to, their payout share, or the name of the team they lead. Account API keys cannot change member roles. The account owner's role cannot be changed, and you cannot change your own role. An OAuth token needs the scope for each field it sends: `member:role:update`, `member:reports_to:update`, `member:payout_share:update` or `member:team_name:update`.",
         "operationId": "updateTeamMember",
         "parameters": [],
         "requestBody": {
@@ -179225,8 +179873,23 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "authorized_role_id": {
+                    "description": "The custom role to grant, prefixed `aurl_`. Mutually exclusive with `role`. The caller must be allowed to assign custom roles on the account. An OAuth token needs the `member:role:update` scope. Account API keys cannot send it.",
+                    "example": "aurl_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "partner_org_payout_percentage": {
+                    "description": "The member's share of the business's partner payouts, as a percent from 0 to 100. Cannot exceed the share of the member they report to or fall below any of their direct reports. A member with no manager can hold up to 100. May be sent without `role`. An OAuth token needs the `member:payout_share:update` scope. Account API keys cannot send it.",
+                    "example": 30,
+                    "type": "number"
+                  },
+                  "reports_to_id": {
+                    "description": "The ID of the team member this member reports to, starting with `ausr_` or `mber_`. Treat it as opaque. The caller must be allowed to edit every reporting line on the account, or be above the member. An OAuth token needs the `member:reports_to:update` scope. Account API keys cannot send it. May be sent without `role`.",
+                    "example": "ausr_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
                   "role": {
-                    "description": "The system role to grant. Custom roles cannot be granted through the API. The Partner role provides view-only access.",
+                    "description": "The system role to grant. Send `authorized_role_id` instead to grant a custom role. The Partner role provides view-only access. An OAuth token needs the `member:role:update` scope.",
                     "enum": [
                       "owner",
                       "admin",
@@ -179238,6 +179901,13 @@
                     ],
                     "example": "partner",
                     "type": "string"
+                  },
+                  "team_name": {
+                    "description": "The name of the team this member leads, up to 64 characters. Blank or `null` removes it. The caller must be the account owner, the member, or above the member. May be sent without `role`. An OAuth token needs the `member:team_name:update` scope. Account API keys cannot send it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -179269,7 +179939,22 @@
         "security": [
           {
             "bearerAuth": [
-              "authorized_user:update"
+              "member:role:update"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "member:reports_to:update"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "member:payout_share:update"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "member:team_name:update"
             ]
           }
         ],
@@ -179277,7 +179962,9 @@
         "tags": [
           "Team Members"
         ],
-        "x-whop-credentials": []
+        "x-whop-credentials": [
+          "oauth_token"
+        ]
       },
       "x-whop-surface": "native"
     },

@@ -55,6 +55,12 @@ const OP_ID_OVERRIDES: Record<string, string> = {
 	// Root-collection GET infers "list", which GET /cards already claims in the Cards tag.
 	"GET /card_transactions": "transactions",
 	"GET /card_transactions/{id}": "get-transaction",
+	// Custom roles share the Team Members tag with /team_members, which already claims "list", "create", "get", "update" and "delete".
+	"GET /authorized_roles": "roles",
+	"POST /authorized_roles": "create-role",
+	"GET /authorized_roles/{id}": "get-role",
+	"PATCH /authorized_roles/{id}": "update-role",
+	"DELETE /authorized_roles/{id}": "delete-role",
 	// GET and PATCH both infer "preferences" from the static path segment.
 	"GET /accounts/{account_id}/preferences": "preferences",
 	"PATCH /accounts/{account_id}/preferences": "update-preferences",
