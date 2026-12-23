@@ -34,3 +34,6 @@ exclusions:
   - operation: "POST /members/{id}/unsubscribe"
     reason: Called from a member's own inbox or the whop.com unsubscribe page with the token from that member's unsubscribe link; an agent acting for a business never holds one.
     owner: g-delmo
+  - operation: "POST /cards/{id}/session"
+    reason: Needs the nonce of a Basis Theory session that the caller's own Elements client created, and returns a token that reveals the card number, CVC and PIN in that client; an agent holds no such client, and this server redacts card secrets.
+    owner: timofeyobraz
