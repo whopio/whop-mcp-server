@@ -32652,7 +32652,7 @@
           },
           "recap": {
             "$ref": "#/components/schemas/LivestreamRecap",
-            "description": "Top moments AI picked from chat, and chat activity. Only `retrieve` returns it, and only to callers with the `livestream:moderate` permission."
+            "description": "Top moments AI picked from chat, and chat activity. Only `retrieve` returns it."
           },
           "recording_started_at": {
             "description": "When the recording's first frame was captured, as an ISO 8601 timestamp. Offsets into the recording count from here, not from `started_at`. `null` until recording starts.",
@@ -32724,7 +32724,7 @@
       "LivestreamRecap": {
         "properties": {
           "chat": {
-            "description": "Chat activity during the livestream. `null` while `status` is `pending`, before the livestream ends, or when the recap could not be started.",
+            "description": "Chat activity during the livestream. Only callers with the `livestream:moderate` permission get it. `null` for other callers, while `status` is `pending`, before the livestream ends, or when the recap could not be started.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LivestreamRecapChat"
@@ -32836,6 +32836,14 @@
             "example": 1412,
             "type": "integer"
           },
+          "thumbnail_url": {
+            "description": "A temporary link to an image from the livestream, captured near the moment. Retrieve the livestream again for a fresh link. `null` when no image was saved, or when the recording was deleted.",
+            "example": "https://img.whop.com/livestream-moment.jpeg",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "title": {
             "description": "What happened on stream, in at most 60 characters.",
             "example": "Marcus demonstrates the ceramic coating process",
@@ -32847,6 +32855,7 @@
           "end_offset_seconds",
           "title",
           "description",
+          "thumbnail_url",
           "message"
         ],
         "type": "object"
@@ -135084,7 +135093,7 @@
     },
     "/livestreams/{id}": {
       "get": {
-        "description": "Retrieves a livestream by ID. Callers with the `livestream:moderate` permission also get its `recap`: the top moments AI picked from chat, and chat activity.",
+        "description": "Retrieves a livestream by ID, with a `recap` of the top moments AI picked from chat. Callers with the `livestream:moderate` permission also get the chat activity in its `recap`.",
         "operationId": "retrieveLivestream",
         "responses": {
           "200": {
