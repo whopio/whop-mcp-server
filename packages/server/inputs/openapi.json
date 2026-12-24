@@ -9330,6 +9330,50 @@
         ],
         "type": "object"
       },
+      "AiChatMessage": {
+        "properties": {
+          "ai_chat_id": {
+            "description": "ID of the AI chat that the message belongs to, prefixed `aich_`.",
+            "example": "aich_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When the message was sent, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID of the message, prefixed `msg_`.",
+            "example": "msg_1",
+            "type": "string"
+          },
+          "role": {
+            "description": "Who sent the message.",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "example": "user",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text of the message. `null` when the message has no text.",
+            "example": "Cancel both my subscriptions",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ai_chat_id",
+          "role",
+          "created_at",
+          "text"
+        ],
+        "type": "object"
+      },
       "AiChatMessageSourceTypes": {
         "description": "The source of an AI chat message",
         "enum": [
@@ -79685,6 +79729,199 @@
         ],
         "x-group-title": "CRM"
       }
+    },
+    "/ai_chat_messages": {
+      "get": {
+        "description": "Lists every message of one Whop AI chat, oldest first, in one page.",
+        "operationId": "listAiChatMessages",
+        "parameters": [
+          {
+            "description": "The AI chat to list messages for, prefixed `aich_`.",
+            "in": "query",
+            "name": "ai_chat_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/AiChatMessage"
+                      },
+                      "type": "array"
+                    },
+                    "page_info": {
+                      "properties": {
+                        "end_cursor": {
+                          "example": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "has_next_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "start_cursor": {
+                          "example": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "end_cursor",
+                        "start_cursor",
+                        "has_next_page",
+                        "has_previous_page"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page_info"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AI chat messages listed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the account cannot read AI chat messages"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "an unknown AI chat"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "ai_chat:read"
+            ]
+          }
+        ],
+        "summary": "List AI Chat Messages",
+        "tags": [
+          "AI Chat Messages"
+        ],
+        "x-whop-credentials": [
+          "account_user_token",
+          "oauth_token",
+          "user_api_key"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Sends a user message to one of the authenticated user's Whop AI chats and starts an agent reply.",
+        "operationId": "createAiChatMessage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ai_chat_id": {
+                    "description": "The AI chat to send a message to, prefixed `aich_`.",
+                    "example": "aich_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "Text of the message to send to the AI agent.",
+                    "example": "Can you check my payout status?",
+                    "maxLength": 30000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ai_chat_id",
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiChatMessage"
+                }
+              }
+            },
+            "description": "AI chat message created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "invalid parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the credential cannot send AI chat messages"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "an unknown or unowned AI chat"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "ai_chat:update"
+            ]
+          }
+        ],
+        "summary": "Create AI Chat Message",
+        "tags": [
+          "AI Chat Messages"
+        ],
+        "x-whop-credentials": [
+          "account_user_token",
+          "oauth_token",
+          "user_api_key"
+        ]
+      },
+      "x-whop-surface": "native"
     },
     "/ai_chats": {
       "get": {
@@ -194368,6 +194605,11 @@
       "x-whop-summary": "Chat messages, attachments, reactions and polls."
     },
     {
+      "description": "An AI Chat Message is one user or assistant message in a Whop AI chat. Each message includes its sender role, timestamp, and text content.\n\nUse the AI Chat Messages API to [list messages](/api-reference/ai-chat-messages/list-ai-chat-messages) in a chat and [send a message](/api-reference/ai-chat-messages/create-ai-chat-message) to start an agent reply.\n",
+      "name": "AI Chat Messages",
+      "x-whop-summary": "Messages in a user's Whop AI chat threads."
+    },
+    {
       "description": "A Livestream represents a live video broadcast in an experience. After a recorded livestream ends, members can watch the replay, and moderators can pin the best recordings to feature them.\n\nUse the Livestreams API to [list an experience's livestreams](/api-reference/livestreams/list-livestreams), [retrieve one](/api-reference/livestreams/retrieve-livestream) with its recording, and [pin](/api-reference/livestreams/pin-livestream) or [unpin](/api-reference/livestreams/unpin-livestream) recordings.\n",
       "name": "Livestreams",
       "x-whop-summary": "Live video broadcasts in an experience, and their recordings."
@@ -216124,6 +216366,7 @@
         "Channels",
         "Channel Members",
         "Messages",
+        "AI Chat Messages",
         "Livestreams",
         "Articles",
         "Notifications",
