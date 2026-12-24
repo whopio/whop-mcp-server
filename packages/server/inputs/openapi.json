@@ -167115,11 +167115,11 @@
     },
     "/recommended_actions": {
       "get": {
-        "description": "Lists the actions Whop recommends for accounts with Economic Intelligence, newest first.",
+        "description": "Lists recommended actions, newest first.",
         "operationId": "listRecommendedActions",
         "parameters": [
           {
-            "description": "Only this account's actions, prefixed `biz_`. Without it, a user gets the actions of every account they can read that has Economic Intelligence. An account credential gets its own account.",
+            "description": "Only this account's actions, prefixed `biz_`. Without it, a user gets the actions of every account they can read. An account credential gets its own account.",
             "in": "query",
             "name": "account_id",
             "required": false,
@@ -167421,10 +167421,6 @@
             "$ref": "#/components/responses/Unauthorized",
             "description": "unauthenticated"
           },
-          "403": {
-            "$ref": "#/components/responses/Forbidden",
-            "description": "the account does not have Economic Intelligence"
-          },
           "404": {
             "$ref": "#/components/responses/NotFound",
             "description": "an account the caller cannot read"
@@ -167667,10 +167663,6 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized",
             "description": "unauthenticated"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden",
-            "description": "the account does not have Economic Intelligence"
           },
           "404": {
             "$ref": "#/components/responses/NotFound",
