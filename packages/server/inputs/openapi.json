@@ -50174,6 +50174,64 @@
           }
         ]
       },
+      "RecommendedActionSeoChange": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/RecommendedActionSeoPage",
+            "description": "What search engines read on the drafted page."
+          },
+          "before": {
+            "$ref": "#/components/schemas/RecommendedActionSeoPage",
+            "description": "What search engines read on the live page."
+          },
+          "path": {
+            "description": "Path of the page, such as `/pricing`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "before",
+          "after"
+        ],
+        "type": "object"
+      },
+      "RecommendedActionSeoPage": {
+        "properties": {
+          "description": {
+            "description": "Description of the page in search results. `null` when the page has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heading": {
+            "description": "Main heading of the page. `null` when the page has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "images_missing_alt": {
+            "description": "Number of images on the page with no alt text.",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Title of the page in search results. `null` when the page has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "heading",
+          "images_missing_alt"
+        ],
+        "type": "object"
+      },
       "RecommendedActionStat": {
         "properties": {
           "direction": {
@@ -50267,6 +50325,13 @@
             },
             "type": "array"
           },
+          "seo_changes": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedActionSeoChange",
+              "description": "What search engines read on each page the draft changes, before and after. Empty when the action does not change it, or if the caller lacks the `developer:basic:read` permission on the account."
+            },
+            "type": "array"
+          },
           "traffic_percent": {
             "description": "Percentage of visitors who see the drafted build during the test, such as `50`. `null` when running the action publishes the drafted build to every visitor.",
             "example": 50,
@@ -50284,7 +50349,8 @@
           "arm",
           "page_paths",
           "traffic_percent",
-          "changed_resources"
+          "changed_resources",
+          "seo_changes"
         ],
         "type": "object"
       },
@@ -166932,6 +166998,7 @@
                             "page_paths": [
                               "/"
                             ],
+                            "seo_changes": [],
                             "traffic_percent": 50
                           },
                           "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
@@ -167235,6 +167302,7 @@
                         "page_paths": [
                           "/"
                         ],
+                        "seo_changes": [],
                         "traffic_percent": 50
                       },
                       "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
@@ -167561,6 +167629,7 @@
                         "page_paths": [
                           "/"
                         ],
+                        "seo_changes": [],
                         "traffic_percent": 50
                       },
                       "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
@@ -167757,6 +167826,7 @@
                         "page_paths": [
                           "/"
                         ],
+                        "seo_changes": [],
                         "traffic_percent": 50
                       },
                       "reasoning": "Visitors who reach your pricing section buy at 4.1%, but 62% leave the home page before they scroll to it. Showing before and after detailing photos first helps drivers see the finish.",
