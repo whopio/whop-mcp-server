@@ -93742,6 +93742,10 @@
           "409": {
             "$ref": "#/components/responses/Conflict",
             "description": "the account's card application is not approved"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests",
+            "description": "too many cards created for the account or its owner"
           }
         },
         "security": [
