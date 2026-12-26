@@ -49844,7 +49844,7 @@
             "type": "string"
           },
           "workflow": {
-            "description": "The API calls the action makes when it runs. `null` while the action is `preparing`, or when it has no steps.",
+            "description": "The API calls the action makes when it runs. `null` while the action is `preparing`, when it was retired before that finished, or when it has no steps.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/RecommendedActionWorkflow"
