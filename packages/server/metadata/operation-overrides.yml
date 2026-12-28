@@ -132,7 +132,9 @@ overrides:
       product categories make the most money and grow fastest. Public, no
       account needed: never pass account_id or mode. Set breakdown_by
       (industry_type, product_category) and windows such as "30d,prev:30d" to
-      compare growth.
+      compare growth. Checkout columns (checkouts, payment_started,
+      completed_checkouts, checkout_conversion) take only business_type and
+      industry_type, as a filter or breakdown_by; anything else returns 400.
     listedSchemaOnly:
       - breakdown_by
       - first
