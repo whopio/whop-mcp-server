@@ -155689,7 +155689,7 @@
                             "type": "string"
                           },
                           "payer_name": {
-                            "description": "Name of the entity processing the payout.",
+                            "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. It can differ from the saved payout method's rail when a US bank account is paid at its other speed.",
                             "example": "ACH Bank Deposit",
                             "type": [
                               "string",
@@ -156064,7 +156064,7 @@
                   },
                   "speed": {
                     "default": "standard",
-                    "description": "How fast the funds should arrive. `instant` is only accepted when the account and payout method are eligible; otherwise the payout is rejected.",
+                    "description": "How fast the funds should arrive. `instant` is only accepted when the account and payout method are eligible. Otherwise, the payout is rejected. A US bank account saved once can be paid at either speed: `standard` goes over ACH and `instant` over RTP, which the bank must support.",
                     "enum": [
                       "standard",
                       "instant"
@@ -156320,7 +156320,7 @@
                       "type": "string"
                     },
                     "payer_name": {
-                      "description": "Name of the entity processing the payout. Null until the payout settles.",
+                      "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. Null until the payout settles.",
                       "example": "MassPay",
                       "type": [
                         "string",
@@ -156771,7 +156771,7 @@
                             "type": "string"
                           },
                           "instant_unavailable_reason": {
-                            "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method is within its initial instant delivery hold. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
+                            "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method was added less than 48 hours ago. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
                             "enum": [
                               "minimum_crypto_sales_not_met",
                               "new_payout_method_hold",
@@ -156889,7 +156889,7 @@
                                 ]
                               },
                               "instant_unavailable_reason": {
-                                "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method is within its initial instant delivery hold. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
+                                "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method was added less than 48 hours ago. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
                                 "enum": [
                                   "minimum_crypto_sales_not_met",
                                   "new_payout_method_hold",
@@ -157609,7 +157609,7 @@
                       "type": "string"
                     },
                     "instant_unavailable_reason": {
-                      "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method is within its initial instant delivery hold. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
+                      "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method was added less than 48 hours ago. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
                       "enum": [
                         "minimum_crypto_sales_not_met",
                         "new_payout_method_hold",
@@ -158096,7 +158096,7 @@
                       "type": "string"
                     },
                     "instant_unavailable_reason": {
-                      "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method is within its initial instant delivery hold. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
+                      "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method was added less than 48 hours ago. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
                       "enum": [
                         "minimum_crypto_sales_not_met",
                         "new_payout_method_hold",
@@ -158587,7 +158587,7 @@
                   },
                   "speed": {
                     "default": "standard",
-                    "description": "How fast the funds should arrive.",
+                    "description": "How fast the funds should arrive. A US bank account saved once can be paid at either speed: `standard` goes over ACH and `instant` over RTP, which the bank must support.",
                     "enum": [
                       "standard",
                       "instant"
@@ -159668,7 +159668,7 @@
                       "type": "string"
                     },
                     "payer_name": {
-                      "description": "Name of the entity processing the payout.",
+                      "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. It can differ from the saved payout method's rail when a US bank account is paid at its other speed.",
                       "example": "ACH Bank Deposit",
                       "type": [
                         "string",
@@ -160227,7 +160227,7 @@
                       "type": "string"
                     },
                     "payer_name": {
-                      "description": "Name of the entity processing the payout.",
+                      "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. It can differ from the saved payout method's rail when a US bank account is paid at its other speed.",
                       "example": "ACH Bank Deposit",
                       "type": [
                         "string",
@@ -160660,7 +160660,7 @@
                       "type": "string"
                     },
                     "payer_name": {
-                      "description": "Name of the entity processing the payout.",
+                      "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. It can differ from the saved payout method's rail when a US bank account is paid at its other speed.",
                       "example": "ACH Bank Deposit",
                       "type": [
                         "string",
@@ -209832,7 +209832,7 @@
                         "type": "string"
                       },
                       "payer_name": {
-                        "description": "Name of the entity processing the payout.",
+                        "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. It can differ from the saved payout method's rail when a US bank account is paid at its other speed.",
                         "example": "ACH Bank Deposit",
                         "type": [
                           "string",
@@ -210385,7 +210385,7 @@
                         "type": "string"
                       },
                       "payer_name": {
-                        "description": "Name of the entity processing the payout.",
+                        "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. It can differ from the saved payout method's rail when a US bank account is paid at its other speed.",
                         "example": "ACH Bank Deposit",
                         "type": [
                           "string",
@@ -210932,7 +210932,7 @@
                         "type": "string"
                       },
                       "payer_name": {
-                        "description": "Name of the entity processing the payout.",
+                        "description": "Display name of the payout rail this payout used, such as `ACH Bank Deposit`. It can differ from the saved payout method's rail when a US bank account is paid at its other speed.",
                         "example": "ACH Bank Deposit",
                         "type": [
                           "string",
@@ -211514,7 +211514,7 @@
                         "type": "string"
                       },
                       "instant_unavailable_reason": {
-                        "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method is within its initial instant delivery hold. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
+                        "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method was added less than 48 hours ago. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
                         "enum": [
                           "minimum_crypto_sales_not_met",
                           "new_payout_method_hold",
@@ -211632,7 +211632,7 @@
                             ]
                           },
                           "instant_unavailable_reason": {
-                            "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method is within its initial instant delivery hold. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
+                            "description": "Why instant delivery is unavailable. `new_payout_method_hold` means the payout method was added less than 48 hours ago. `minimum_crypto_sales_not_met` means the account has not reached the sales requirement for instant cryptocurrency payouts. `null` means neither restriction applies.",
                             "enum": [
                               "minimum_crypto_sales_not_met",
                               "new_payout_method_hold",
