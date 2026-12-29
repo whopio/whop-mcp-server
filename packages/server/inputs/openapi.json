@@ -82469,7 +82469,7 @@
                         "type": "array"
                       },
                       "system_role": {
-                        "description": "A system role to inherit permissions from. Only Account API keys can use a system role.",
+                        "description": "A system role to inherit permissions from. Only Account API keys can use a system role. A key never inherits `authorized_role:manage`: to grant it, list the key's permissions in `statements`.",
                         "enum": [
                           "owner",
                           "admin",
@@ -82988,7 +82988,7 @@
                         "type": "array"
                       },
                       "system_role": {
-                        "description": "A system role to inherit permissions from. Only Account API keys can use a system role.",
+                        "description": "A system role to inherit permissions from. Only Account API keys can use a system role. A key never inherits `authorized_role:manage`: to grant it, list the key's permissions in `statements`.",
                         "enum": [
                           "owner",
                           "admin",
@@ -86974,7 +86974,7 @@
         "operationId": "listAuthorizedRoles",
         "parameters": [
           {
-            "description": "Only roles on this account, prefixed `biz_`. Without it, lists the roles of every account whose team the caller can see.",
+            "description": "Only roles on this account, prefixed `biz_`. Without it, lists the roles of every account whose team the caller can see. An account API key lists its own account's.",
             "in": "query",
             "name": "account_id",
             "required": false,
@@ -87107,6 +87107,7 @@
           "Team Members"
         ],
         "x-whop-credentials": [
+          "account_api_key",
           "oauth_token"
         ]
       },
@@ -87116,7 +87117,7 @@
         }
       ],
       "post": {
-        "description": "Creates a custom role. The caller must hold every permission the role grants. An OAuth token needs the `authorized_role:manage` scope. Account API keys cannot create roles.",
+        "description": "Creates a custom role. The caller must hold every permission the role grants. An OAuth token needs the `authorized_role:manage` scope. An API key or a token from an OIDC trust needs `authorized_role:manage` named in its own permissions, because full access does not include it.",
         "operationId": "createAuthorizedRole",
         "parameters": [
           {
@@ -87246,6 +87247,7 @@
           "Team Members"
         ],
         "x-whop-credentials": [
+          "account_api_key",
           "oauth_token"
         ]
       },
@@ -87253,7 +87255,7 @@
     },
     "/authorized_roles/{id}": {
       "delete": {
-        "description": "Deletes a custom role and cancels the pending invites that would grant it. A role a team member still has, or an OIDC trust uses, can't be deleted. An OAuth token needs the `authorized_role:manage` scope.",
+        "description": "Deletes a custom role and cancels the pending invites that would grant it. A role a team member still has, or an OIDC trust uses, can't be deleted. An OAuth token needs the `authorized_role:manage` scope. An API key or a token from an OIDC trust needs `authorized_role:manage` named in its own permissions, because full access does not include it.",
         "operationId": "deleteAuthorizedRole",
         "responses": {
           "200": {
@@ -87311,6 +87313,7 @@
           "Team Members"
         ],
         "x-whop-credentials": [
+          "account_api_key",
           "oauth_token"
         ]
       },
@@ -87353,6 +87356,7 @@
           "Team Members"
         ],
         "x-whop-credentials": [
+          "account_api_key",
           "oauth_token"
         ]
       },
@@ -87371,7 +87375,7 @@
         }
       ],
       "patch": {
-        "description": "Renames a custom role or replaces its permissions. The caller must hold every permission the role grants, before and after the change. Changing a role an OIDC trust uses also needs `developer:manage_oidc_trust`, and changing its permissions requires a user session. An OAuth token needs the `authorized_role:manage` scope.",
+        "description": "Renames a custom role or replaces its permissions. The caller must hold every permission the role grants, before and after the change. Changing a role an OIDC trust uses also needs `developer:manage_oidc_trust`, and an OAuth token can't change its permissions. An OAuth token needs the `authorized_role:manage` scope. An API key or a token from an OIDC trust needs `authorized_role:manage` named in its own permissions, because full access does not include it.",
         "operationId": "updateAuthorizedRole",
         "parameters": [],
         "requestBody": {
@@ -87486,6 +87490,7 @@
           "Team Members"
         ],
         "x-whop-credentials": [
+          "account_api_key",
           "oauth_token"
         ]
       },
