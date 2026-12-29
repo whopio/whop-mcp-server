@@ -95657,6 +95657,10 @@
             },
             "description": "operation completed"
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "the account has banned the user"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized",
             "description": "authentication required"
