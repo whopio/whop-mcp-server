@@ -59644,6 +59644,14 @@
             "example": false,
             "type": "boolean"
           },
+          "partner_lead_message": {
+            "description": "First message that each new lead receives from the user as a Whop partner. `null` when Whop sends its standard message.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "show_joined_whops": {
             "description": "Whether to show the whops the user joined on their profile.",
             "example": true,
@@ -59692,7 +59700,8 @@
           "show_location",
           "show_owned_whops",
           "show_user_ranking",
-          "show_level"
+          "show_level",
+          "partner_lead_message"
         ],
         "type": "object"
       },
@@ -185192,6 +185201,15 @@
                   "cards_auto_top_up": {
                     "description": "Whether incoming funds, including pending balance, are automatically moved to the user's personal cards balance. Requires a cards balance and the `payout:account:update` permission.",
                     "type": "boolean"
+                  },
+                  "partner_lead_message": {
+                    "description": "First message that each new lead receives from the user as a Whop partner. Use `null` to send Whop's standard message.",
+                    "maxLength": 5000,
+                    "pattern": "\\S",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "show_joined_whops": {
                     "description": "Whether to show the whops the user joined on their profile.",
