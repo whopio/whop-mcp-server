@@ -4574,6 +4574,10 @@
             "$ref": "#/components/schemas/AccountAffiliateProgram",
             "description": "The account's affiliate program: its instructions, its application and the product it features for affiliates. `GET /accounts/{account_id}/affiliate_program` returns the same object without authentication."
           },
+          "allow_disabled_card_brands_on_rebills": {
+            "description": "Whether off-session charges, such as renewals, can use a saved card of a brand the account turned off. `false` by default. Checkouts still refuse that brand. Brands that Whop restricted for the account are always refused.",
+            "type": "boolean"
+          },
           "apple_iap_fee_payer": {
             "description": "Who pays Apple's 30% fee on one-time purchases made in the Whop iOS app. `buyer` (the default) adds about 43% to the iOS price, so the buyer pays the fee. `company` keeps the product's own price, and the fee comes out of the sale.",
             "enum": [
@@ -4837,6 +4841,7 @@
           "subscription_failure_behavior",
           "customer_tracking",
           "off_session_payment_rules",
+          "allow_disabled_card_brands_on_rebills",
           "card_surcharge",
           "card_present_enabled",
           "apple_iap_fee_payer",
@@ -66417,6 +66422,11 @@
                       "$ref": "#/components/schemas/AccountAffiliateProgram",
                       "description": "The account's affiliate program: its instructions, its application and the product it features for affiliates. `GET /accounts/{account_id}/affiliate_program` returns the same object without authentication."
                     },
+                    "allow_disabled_card_brands_on_rebills": {
+                      "description": "Whether off-session charges, such as renewals, can use a saved card of a brand the account turned off. `false` by default. Checkouts still refuse that brand. Brands that Whop restricted for the account are always refused.",
+                      "example": false,
+                      "type": "boolean"
+                    },
                     "apple_iap_fee_payer": {
                       "description": "Who pays Apple's 30% fee on one-time purchases made in the Whop iOS app. `buyer` (the default) adds about 43% to the iOS price, so the buyer pays the fee. `company` keeps the product's own price, and the fee comes out of the sale.",
                       "enum": [
@@ -66806,6 +66816,7 @@
                     "subscription_failure_behavior",
                     "customer_tracking",
                     "off_session_payment_rules",
+                    "allow_disabled_card_brands_on_rebills",
                     "apple_iap_fee_payer",
                     "pos_receipt"
                   ],
@@ -66868,7 +66879,7 @@
         }
       ],
       "patch": {
-        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`, `ads_certifications`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `card_application_image`, `covers_subaccount_negative_balances`, `merchant_of_record`, `card_present_enabled`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`, `dispute_insurance`, `dispute_alert_auto_refund_threshold_usd`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `invoice_reminder_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `customer_tracking`, `pos_receipt`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
+        "description": "Updates the account's preferences. Keys left out keep their current values. In `affiliate_program` and `ads_triple_whale_integration`, only the fields you send change. `customer_tracking`, `card_surcharge` and `ads_payment_methods` replace their stored value as a whole.\n\nThe required scope depends on which preferences you update.\n\n- `ad_campaign:create`: `ads_payment_methods`, `ads_reporting_currency`, `ads_scheduling_timezone`, `ads_triple_whale_integration`, `ads_certifications`.\n- `payout:account:update`: `cards_auto_top_up`, `cards_notifications`, `card_application_image`, `covers_subaccount_negative_balances`, `merchant_of_record`, `card_present_enabled`.\n- `payment:manage`: `off_session_payment_rules`.\n- `payment:dispute`: `dispute_fighter_enabled`, `dispute_insurance`, `dispute_alert_auto_refund_threshold_usd`.\n- `company:update`: `economic_intelligence_duration_key`, `economic_intelligence_auto_renew`, `review_request_emails`, `cancellation_emails`, `renewal_reminder_emails`, `failed_payment_emails`, `invoice_reminder_emails`, `subaccount_notifications`, `subaccount_team_view_only`, `card_surcharge`, `apple_iap_fee_payer`.\n- `company:manage_checkout`: `feedback_options`, `allow_disabled_card_brands_on_rebills`, `customer_tracking`, `pos_receipt`.\n- `affiliate:update`: `affiliate_program`.\n\nTo update keys under more than one scope, the API key needs all of those scopes.\n",
         "operationId": "updateAccountPreferences",
         "parameters": [
           {
@@ -67055,6 +67066,11 @@
                       }
                     },
                     "type": "object"
+                  },
+                  "allow_disabled_card_brands_on_rebills": {
+                    "description": "Whether off-session charges, such as renewals, can use a saved card of a brand the account turned off. `false` by default. Checkouts still refuse that brand. Brands that Whop restricted for the account are always refused. Requires the `company:manage_checkout` scope on your API key.",
+                    "example": true,
+                    "type": "boolean"
                   },
                   "apple_iap_fee_payer": {
                     "description": "Who pays Apple's 30% fee on one-time purchases made in the Whop iOS app. Set it to `company` to sell at the product's own price and pay the fee from the sale. Set it to `buyer` to add about 43% to the iOS price, so the buyer pays the fee. Requires the `company:update` scope on your API key.",
@@ -67824,6 +67840,11 @@
                       "$ref": "#/components/schemas/AccountAffiliateProgram",
                       "description": "The account's affiliate program: its instructions, its application and the product it features for affiliates. `GET /accounts/{account_id}/affiliate_program` returns the same object without authentication."
                     },
+                    "allow_disabled_card_brands_on_rebills": {
+                      "description": "Whether off-session charges, such as renewals, can use a saved card of a brand the account turned off. `false` by default. Checkouts still refuse that brand. Brands that Whop restricted for the account are always refused.",
+                      "example": false,
+                      "type": "boolean"
+                    },
                     "apple_iap_fee_payer": {
                       "description": "Who pays Apple's 30% fee on one-time purchases made in the Whop iOS app. `buyer` (the default) adds about 43% to the iOS price, so the buyer pays the fee. `company` keeps the product's own price, and the fee comes out of the sale.",
                       "enum": [
@@ -68211,6 +68232,7 @@
                     "subscription_failure_behavior",
                     "customer_tracking",
                     "off_session_payment_rules",
+                    "allow_disabled_card_brands_on_rebills",
                     "apple_iap_fee_payer",
                     "pos_receipt"
                   ],
