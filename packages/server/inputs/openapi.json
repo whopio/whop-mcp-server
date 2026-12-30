@@ -14565,10 +14565,53 @@
       },
       "CardTransaction": {
         "properties": {
+          "authorization_method": {
+            "description": "How the card was used. `presentment` is a normal purchase at a staffed terminal. `ecommerce` is online and `moto` is by mail or phone. Null for other methods.",
+            "enum": [
+              "ecommerce",
+              "presentment",
+              "moto",
+              "unattended_terminal",
+              "verification",
+              null
+            ],
+            "example": "ecommerce",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authorized_amount": {
+            "description": "Amount the card network authorized, in USD. It can differ from `usd_amount`, which is the amount that settled. Null when the network sent no authorized amount.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "card_id": {
             "description": "The card this transaction was charged to, prefixed `icrd_`.",
             "example": "icrd_xxxxxxxxxxxxxx",
             "type": "string"
+          },
+          "card_last4": {
+            "description": "Last four digits of the card this transaction was charged to.",
+            "example": "4242",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "card_name": {
+            "description": "Name of the card this transaction was charged to. Null when the card has no name.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "cardholder_id": {
             "description": "The user the card is assigned to, prefixed `user_`. Null when the card has no assigned cardholder.",
@@ -14649,6 +14692,30 @@
               "null"
             ]
           },
+          "merchant_city": {
+            "description": "City of the merchant as the card network reported it. Null when the network sent a phone number, website or email address in its place.",
+            "example": "Austin",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "merchant_country": {
+            "description": "Country of the merchant, as an ISO 3166-1 alpha-2 code. Null when the card network sent no valid country.",
+            "example": "US",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "merchant_external_id": {
+            "description": "The card issuer's identifier for the merchant. It is the same for every transaction at that merchant. Null when the card issuer sent none.",
+            "example": "mer_lonestar_atx",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "merchant_icon_url": {
             "description": "URL of the enriched merchant logo. Null when no logo was matched.",
             "example": "https://shinetime.example/icons/lone-star-detail-supply.png",
@@ -14668,6 +14735,14 @@
           "posted_at": {
             "description": "When the card network settled the transaction, as an ISO 8601 timestamp. Null until it settles.",
             "example": "2026-01-01T12:00:00.000Z",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statement_descriptor": {
+            "description": "Merchant name exactly as the card network reported it, before enrichment. Bank statements usually show this text.",
+            "example": "LONE STAR DETAIL SUPPLY",
             "type": [
               "string",
               "null"
@@ -14699,22 +14774,39 @@
               "number",
               "null"
             ]
+          },
+          "wallet_name": {
+            "description": "Digital wallet used for the purchase, as the card network reported it. Null when the network reported no wallet.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
           "card_id",
+          "card_last4",
+          "card_name",
           "cardholder_id",
           "status",
           "transaction_type",
           "usd_amount",
+          "authorized_amount",
           "local_amount",
           "currency",
           "international",
           "merchant_name",
+          "statement_descriptor",
           "merchant_icon_url",
           "merchant_category",
           "merchant_category_code",
+          "merchant_city",
+          "merchant_country",
+          "merchant_external_id",
+          "authorization_method",
+          "wallet_name",
           "declined_reason",
           "cashback_usd_amount",
           "levels_points",
@@ -31544,6 +31636,33 @@
               },
               {
                 "properties": {
+                  "authorization_method": {
+                    "description": "How the card was used. `presentment` is a normal purchase at a staffed terminal. `ecommerce` is online and `moto` is by mail or phone. Null for other methods. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "enum": [
+                      "ecommerce",
+                      "presentment",
+                      "moto",
+                      "unattended_terminal",
+                      "verification",
+                      null
+                    ],
+                    "example": "presentment",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "authorized_amount": {
+                    "description": "Amount the card network authorized, in USD. It can differ from `usd_amount`, which is the amount that settled. Null when the network sent no authorized amount. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/Money"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "authorized_at": {
                     "description": "ISO 8601 timestamp the transaction was authorized.",
                     "example": "2026-01-01T12:00:00.000Z",
@@ -31556,6 +31675,22 @@
                   "card_id": {
                     "description": "Identifier of the card that the transaction was charged to.",
                     "example": "icrd_xxxxxxxxxxxxxx",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "card_last4": {
+                    "description": "Last four digits of the card this transaction was charged to. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": "4242",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "card_name": {
+                    "description": "Name of the card this transaction was charged to. Null when the card has no name, or when `card_last4` is null.",
+                    "example": null,
                     "type": [
                       "string",
                       "null"
@@ -31581,6 +31716,14 @@
                     "description": "Card transaction ID.",
                     "example": "citx_xxxxxxxxxxxxxx",
                     "type": "string"
+                  },
+                  "international": {
+                    "description": "True when the merchant is outside the card's home country. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": false,
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   },
                   "levels_points": {
                     "description": "Whop Levels points this transaction earned for the business, as a decimal string. Negative for a refund that takes them back. Null when it earns none: a transaction that hasn't settled, was declined, or was made on a personal card.",
@@ -31609,6 +31752,38 @@
                   "merchant_category": {
                     "description": "Merchant category.",
                     "example": "Car Care Supplies",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "merchant_category_code": {
+                    "description": "Four-digit ISO 18245 merchant category code (MCC). Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": "5533",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "merchant_city": {
+                    "description": "City of the merchant as the card network reported it. Null when the network sent a phone number, website or email address in its place. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": "Austin",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "merchant_country": {
+                    "description": "Country of the merchant, as an ISO 3166-1 alpha-2 code. Null when the card network sent no valid country. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": "US",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "merchant_external_id": {
+                    "description": "The card issuer's identifier for the merchant. It is the same for every transaction at that merchant. Null when the card issuer sent none. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": "mer_lonestar_atx",
                     "type": [
                       "string",
                       "null"
@@ -31646,6 +31821,14 @@
                       "null"
                     ]
                   },
+                  "statement_descriptor": {
+                    "description": "Merchant name exactly as the card network reported it, before enrichment. Bank statements usually show this text. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": "LONE STAR DETAIL SUP",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "status": {
                     "description": "Current card transaction status.",
                     "example": "completed",
@@ -31661,24 +31844,43 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "wallet_name": {
+                    "description": "Digital wallet used for the purchase, as the card network reported it. Null when the network reported no wallet. Null when the caller cannot read this card. Reading it needs the payout:account:read scope, and a caller limited to their own cards cannot read other cards.",
+                    "example": null,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
                   "object",
                   "id",
                   "card_id",
+                  "card_last4",
+                  "card_name",
                   "merchant_name",
+                  "statement_descriptor",
                   "merchant_icon_url",
                   "merchant_category",
+                  "merchant_category_code",
+                  "merchant_city",
+                  "merchant_country",
+                  "merchant_external_id",
                   "status",
                   "usd_amount",
+                  "authorized_amount",
                   "local_amount",
                   "local_currency",
                   "cashback_usd",
                   "levels_points",
                   "authorized_at",
                   "posted_at",
-                  "declined_reason"
+                  "declined_reason",
+                  "authorization_method",
+                  "wallet_name",
+                  "international"
                 ],
                 "type": "object"
               },
@@ -92944,6 +93146,15 @@
             "description": "Return only transactions authorized at or before this ISO 8601 timestamp.",
             "in": "query",
             "name": "created_before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Return only transactions at this merchant, matched on the transaction's `merchant_external_id`. Requires `created_after` and `created_before`, no more than 92 days apart.",
+            "in": "query",
+            "name": "merchant_external_id",
             "required": false,
             "schema": {
               "type": "string"
@@ -201800,7 +202011,164 @@
                     ]
                   },
                   "data": {
-                    "$ref": "#/components/schemas/CardTransaction"
+                    "properties": {
+                      "card_id": {
+                        "description": "The card this transaction was charged to, prefixed `icrd_`.",
+                        "example": "icrd_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "cardholder_id": {
+                        "description": "The user the card is assigned to, prefixed `user_`. Null when the card has no assigned cardholder.",
+                        "example": "user_xxxxxxxxxxxxxx",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cashback_usd_amount": {
+                        "description": "Cashback earned on this transaction as a USD amount. Zero for declined or ineligible transactions, and null when cashback has not been computed yet.",
+                        "example": 0.25,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "created_at": {
+                        "description": "When the transaction was authorized, as an ISO 8601 timestamp.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": "string"
+                      },
+                      "currency": {
+                        "description": "ISO 4217 currency code the merchant charged in.",
+                        "example": "EUR",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "declined_reason": {
+                        "description": "Why the transaction was declined. Null unless `status` is `declined`.",
+                        "example": "account_credit_limit_exceeded",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "id": {
+                        "description": "Card transaction ID, prefixed `citx_`.",
+                        "example": "citx_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "international": {
+                        "description": "True when the merchant is outside the card's home country.",
+                        "example": true,
+                        "type": "boolean"
+                      },
+                      "levels_points": {
+                        "description": "Whop Levels points this transaction earned for the business. Negative for a refund that takes them back. For a pending transaction, the points it will earn once it settles. Null when it earns none, such as a declined transaction.",
+                        "example": null,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "local_amount": {
+                        "description": "Amount the merchant charged in their own currency. Pair with `currency`.",
+                        "example": 22.5,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "merchant_category": {
+                        "description": "Merchant category label, enriched where available and otherwise as the card network reported it.",
+                        "example": "Car Care Supplies",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_category_code": {
+                        "description": "Four-digit ISO 18245 merchant category code (MCC).",
+                        "example": "5533",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_icon_url": {
+                        "description": "URL of the enriched merchant logo. Null when no logo was matched.",
+                        "example": "https://shinetime.example/icons/lone-star-detail-supply.png",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_name": {
+                        "description": "Merchant name, enriched where available and otherwise as the card network reported it.",
+                        "example": "Lone Star Detail Supply",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "posted_at": {
+                        "description": "When the card network settled the transaction, as an ISO 8601 timestamp. Null until it settles.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "description": "Current status of the transaction.",
+                        "enum": [
+                          "pending",
+                          "completed",
+                          "reversed",
+                          "declined"
+                        ],
+                        "example": "completed",
+                        "type": "string"
+                      },
+                      "transaction_type": {
+                        "description": "The kind of card transaction. Always `spend` today.",
+                        "enum": [
+                          "spend"
+                        ],
+                        "example": "spend",
+                        "type": "string"
+                      },
+                      "usd_amount": {
+                        "description": "Amount charged in USD. Negative when the merchant refunded the card.",
+                        "example": 24.99,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "card_id",
+                      "cardholder_id",
+                      "status",
+                      "transaction_type",
+                      "usd_amount",
+                      "local_amount",
+                      "currency",
+                      "international",
+                      "merchant_name",
+                      "merchant_icon_url",
+                      "merchant_category",
+                      "merchant_category_code",
+                      "declined_reason",
+                      "cashback_usd_amount",
+                      "levels_points",
+                      "created_at",
+                      "posted_at"
+                    ],
+                    "type": "object"
                   },
                   "id": {
                     "description": "A unique ID for every single webhook request",
@@ -201941,7 +202309,164 @@
                     ]
                   },
                   "data": {
-                    "$ref": "#/components/schemas/CardTransaction"
+                    "properties": {
+                      "card_id": {
+                        "description": "The card this transaction was charged to, prefixed `icrd_`.",
+                        "example": "icrd_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "cardholder_id": {
+                        "description": "The user the card is assigned to, prefixed `user_`. Null when the card has no assigned cardholder.",
+                        "example": "user_xxxxxxxxxxxxxx",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cashback_usd_amount": {
+                        "description": "Cashback earned on this transaction as a USD amount. Zero for declined or ineligible transactions, and null when cashback has not been computed yet.",
+                        "example": 0.25,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "created_at": {
+                        "description": "When the transaction was authorized, as an ISO 8601 timestamp.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": "string"
+                      },
+                      "currency": {
+                        "description": "ISO 4217 currency code the merchant charged in.",
+                        "example": "EUR",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "declined_reason": {
+                        "description": "Why the transaction was declined. Null unless `status` is `declined`.",
+                        "example": "account_credit_limit_exceeded",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "id": {
+                        "description": "Card transaction ID, prefixed `citx_`.",
+                        "example": "citx_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "international": {
+                        "description": "True when the merchant is outside the card's home country.",
+                        "example": true,
+                        "type": "boolean"
+                      },
+                      "levels_points": {
+                        "description": "Whop Levels points this transaction earned for the business. Negative for a refund that takes them back. For a pending transaction, the points it will earn once it settles. Null when it earns none, such as a declined transaction.",
+                        "example": null,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "local_amount": {
+                        "description": "Amount the merchant charged in their own currency. Pair with `currency`.",
+                        "example": 22.5,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "merchant_category": {
+                        "description": "Merchant category label, enriched where available and otherwise as the card network reported it.",
+                        "example": "Car Care Supplies",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_category_code": {
+                        "description": "Four-digit ISO 18245 merchant category code (MCC).",
+                        "example": "5533",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_icon_url": {
+                        "description": "URL of the enriched merchant logo. Null when no logo was matched.",
+                        "example": "https://shinetime.example/icons/lone-star-detail-supply.png",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_name": {
+                        "description": "Merchant name, enriched where available and otherwise as the card network reported it.",
+                        "example": "Lone Star Detail Supply",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "posted_at": {
+                        "description": "When the card network settled the transaction, as an ISO 8601 timestamp. Null until it settles.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "description": "Current status of the transaction.",
+                        "enum": [
+                          "pending",
+                          "completed",
+                          "reversed",
+                          "declined"
+                        ],
+                        "example": "completed",
+                        "type": "string"
+                      },
+                      "transaction_type": {
+                        "description": "The kind of card transaction. Always `spend` today.",
+                        "enum": [
+                          "spend"
+                        ],
+                        "example": "spend",
+                        "type": "string"
+                      },
+                      "usd_amount": {
+                        "description": "Amount charged in USD. Negative when the merchant refunded the card.",
+                        "example": 24.99,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "card_id",
+                      "cardholder_id",
+                      "status",
+                      "transaction_type",
+                      "usd_amount",
+                      "local_amount",
+                      "currency",
+                      "international",
+                      "merchant_name",
+                      "merchant_icon_url",
+                      "merchant_category",
+                      "merchant_category_code",
+                      "declined_reason",
+                      "cashback_usd_amount",
+                      "levels_points",
+                      "created_at",
+                      "posted_at"
+                    ],
+                    "type": "object"
                   },
                   "id": {
                     "description": "A unique ID for every single webhook request",
@@ -202082,7 +202607,164 @@
                     ]
                   },
                   "data": {
-                    "$ref": "#/components/schemas/CardTransaction"
+                    "properties": {
+                      "card_id": {
+                        "description": "The card this transaction was charged to, prefixed `icrd_`.",
+                        "example": "icrd_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "cardholder_id": {
+                        "description": "The user the card is assigned to, prefixed `user_`. Null when the card has no assigned cardholder.",
+                        "example": "user_xxxxxxxxxxxxxx",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cashback_usd_amount": {
+                        "description": "Cashback earned on this transaction as a USD amount. Zero for declined or ineligible transactions, and null when cashback has not been computed yet.",
+                        "example": 0.25,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "created_at": {
+                        "description": "When the transaction was authorized, as an ISO 8601 timestamp.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": "string"
+                      },
+                      "currency": {
+                        "description": "ISO 4217 currency code the merchant charged in.",
+                        "example": "EUR",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "declined_reason": {
+                        "description": "Why the transaction was declined. Null unless `status` is `declined`.",
+                        "example": "account_credit_limit_exceeded",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "id": {
+                        "description": "Card transaction ID, prefixed `citx_`.",
+                        "example": "citx_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "international": {
+                        "description": "True when the merchant is outside the card's home country.",
+                        "example": true,
+                        "type": "boolean"
+                      },
+                      "levels_points": {
+                        "description": "Whop Levels points this transaction earned for the business. Negative for a refund that takes them back. For a pending transaction, the points it will earn once it settles. Null when it earns none, such as a declined transaction.",
+                        "example": null,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "local_amount": {
+                        "description": "Amount the merchant charged in their own currency. Pair with `currency`.",
+                        "example": 22.5,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "merchant_category": {
+                        "description": "Merchant category label, enriched where available and otherwise as the card network reported it.",
+                        "example": "Car Care Supplies",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_category_code": {
+                        "description": "Four-digit ISO 18245 merchant category code (MCC).",
+                        "example": "5533",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_icon_url": {
+                        "description": "URL of the enriched merchant logo. Null when no logo was matched.",
+                        "example": "https://shinetime.example/icons/lone-star-detail-supply.png",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_name": {
+                        "description": "Merchant name, enriched where available and otherwise as the card network reported it.",
+                        "example": "Lone Star Detail Supply",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "posted_at": {
+                        "description": "When the card network settled the transaction, as an ISO 8601 timestamp. Null until it settles.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "description": "Current status of the transaction.",
+                        "enum": [
+                          "pending",
+                          "completed",
+                          "reversed",
+                          "declined"
+                        ],
+                        "example": "completed",
+                        "type": "string"
+                      },
+                      "transaction_type": {
+                        "description": "The kind of card transaction. Always `spend` today.",
+                        "enum": [
+                          "spend"
+                        ],
+                        "example": "spend",
+                        "type": "string"
+                      },
+                      "usd_amount": {
+                        "description": "Amount charged in USD. Negative when the merchant refunded the card.",
+                        "example": 24.99,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "card_id",
+                      "cardholder_id",
+                      "status",
+                      "transaction_type",
+                      "usd_amount",
+                      "local_amount",
+                      "currency",
+                      "international",
+                      "merchant_name",
+                      "merchant_icon_url",
+                      "merchant_category",
+                      "merchant_category_code",
+                      "declined_reason",
+                      "cashback_usd_amount",
+                      "levels_points",
+                      "created_at",
+                      "posted_at"
+                    ],
+                    "type": "object"
                   },
                   "id": {
                     "description": "A unique ID for every single webhook request",
@@ -202223,7 +202905,164 @@
                     ]
                   },
                   "data": {
-                    "$ref": "#/components/schemas/CardTransaction"
+                    "properties": {
+                      "card_id": {
+                        "description": "The card this transaction was charged to, prefixed `icrd_`.",
+                        "example": "icrd_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "cardholder_id": {
+                        "description": "The user the card is assigned to, prefixed `user_`. Null when the card has no assigned cardholder.",
+                        "example": "user_xxxxxxxxxxxxxx",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cashback_usd_amount": {
+                        "description": "Cashback earned on this transaction as a USD amount. Zero for declined or ineligible transactions, and null when cashback has not been computed yet.",
+                        "example": 0.25,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "created_at": {
+                        "description": "When the transaction was authorized, as an ISO 8601 timestamp.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": "string"
+                      },
+                      "currency": {
+                        "description": "ISO 4217 currency code the merchant charged in.",
+                        "example": "EUR",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "declined_reason": {
+                        "description": "Why the transaction was declined. Null unless `status` is `declined`.",
+                        "example": "account_credit_limit_exceeded",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "id": {
+                        "description": "Card transaction ID, prefixed `citx_`.",
+                        "example": "citx_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "international": {
+                        "description": "True when the merchant is outside the card's home country.",
+                        "example": true,
+                        "type": "boolean"
+                      },
+                      "levels_points": {
+                        "description": "Whop Levels points this transaction earned for the business. Negative for a refund that takes them back. For a pending transaction, the points it will earn once it settles. Null when it earns none, such as a declined transaction.",
+                        "example": null,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "local_amount": {
+                        "description": "Amount the merchant charged in their own currency. Pair with `currency`.",
+                        "example": 22.5,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "merchant_category": {
+                        "description": "Merchant category label, enriched where available and otherwise as the card network reported it.",
+                        "example": "Car Care Supplies",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_category_code": {
+                        "description": "Four-digit ISO 18245 merchant category code (MCC).",
+                        "example": "5533",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_icon_url": {
+                        "description": "URL of the enriched merchant logo. Null when no logo was matched.",
+                        "example": "https://shinetime.example/icons/lone-star-detail-supply.png",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_name": {
+                        "description": "Merchant name, enriched where available and otherwise as the card network reported it.",
+                        "example": "Lone Star Detail Supply",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "posted_at": {
+                        "description": "When the card network settled the transaction, as an ISO 8601 timestamp. Null until it settles.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "description": "Current status of the transaction.",
+                        "enum": [
+                          "pending",
+                          "completed",
+                          "reversed",
+                          "declined"
+                        ],
+                        "example": "completed",
+                        "type": "string"
+                      },
+                      "transaction_type": {
+                        "description": "The kind of card transaction. Always `spend` today.",
+                        "enum": [
+                          "spend"
+                        ],
+                        "example": "spend",
+                        "type": "string"
+                      },
+                      "usd_amount": {
+                        "description": "Amount charged in USD. Negative when the merchant refunded the card.",
+                        "example": 24.99,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "card_id",
+                      "cardholder_id",
+                      "status",
+                      "transaction_type",
+                      "usd_amount",
+                      "local_amount",
+                      "currency",
+                      "international",
+                      "merchant_name",
+                      "merchant_icon_url",
+                      "merchant_category",
+                      "merchant_category_code",
+                      "declined_reason",
+                      "cashback_usd_amount",
+                      "levels_points",
+                      "created_at",
+                      "posted_at"
+                    ],
+                    "type": "object"
                   },
                   "id": {
                     "description": "A unique ID for every single webhook request",
@@ -202364,7 +203203,164 @@
                     ]
                   },
                   "data": {
-                    "$ref": "#/components/schemas/CardTransaction"
+                    "properties": {
+                      "card_id": {
+                        "description": "The card this transaction was charged to, prefixed `icrd_`.",
+                        "example": "icrd_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "cardholder_id": {
+                        "description": "The user the card is assigned to, prefixed `user_`. Null when the card has no assigned cardholder.",
+                        "example": "user_xxxxxxxxxxxxxx",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cashback_usd_amount": {
+                        "description": "Cashback earned on this transaction as a USD amount. Zero for declined or ineligible transactions, and null when cashback has not been computed yet.",
+                        "example": 0.25,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "created_at": {
+                        "description": "When the transaction was authorized, as an ISO 8601 timestamp.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": "string"
+                      },
+                      "currency": {
+                        "description": "ISO 4217 currency code the merchant charged in.",
+                        "example": "EUR",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "declined_reason": {
+                        "description": "Why the transaction was declined. Null unless `status` is `declined`.",
+                        "example": "account_credit_limit_exceeded",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "id": {
+                        "description": "Card transaction ID, prefixed `citx_`.",
+                        "example": "citx_xxxxxxxxxxxxxx",
+                        "type": "string"
+                      },
+                      "international": {
+                        "description": "True when the merchant is outside the card's home country.",
+                        "example": true,
+                        "type": "boolean"
+                      },
+                      "levels_points": {
+                        "description": "Whop Levels points this transaction earned for the business. Negative for a refund that takes them back. For a pending transaction, the points it will earn once it settles. Null when it earns none, such as a declined transaction.",
+                        "example": null,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "local_amount": {
+                        "description": "Amount the merchant charged in their own currency. Pair with `currency`.",
+                        "example": 22.5,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "merchant_category": {
+                        "description": "Merchant category label, enriched where available and otherwise as the card network reported it.",
+                        "example": "Car Care Supplies",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_category_code": {
+                        "description": "Four-digit ISO 18245 merchant category code (MCC).",
+                        "example": "5533",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_icon_url": {
+                        "description": "URL of the enriched merchant logo. Null when no logo was matched.",
+                        "example": "https://shinetime.example/icons/lone-star-detail-supply.png",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "merchant_name": {
+                        "description": "Merchant name, enriched where available and otherwise as the card network reported it.",
+                        "example": "Lone Star Detail Supply",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "posted_at": {
+                        "description": "When the card network settled the transaction, as an ISO 8601 timestamp. Null until it settles.",
+                        "example": "2026-01-01T12:00:00.000Z",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "description": "Current status of the transaction.",
+                        "enum": [
+                          "pending",
+                          "completed",
+                          "reversed",
+                          "declined"
+                        ],
+                        "example": "completed",
+                        "type": "string"
+                      },
+                      "transaction_type": {
+                        "description": "The kind of card transaction. Always `spend` today.",
+                        "enum": [
+                          "spend"
+                        ],
+                        "example": "spend",
+                        "type": "string"
+                      },
+                      "usd_amount": {
+                        "description": "Amount charged in USD. Negative when the merchant refunded the card.",
+                        "example": 24.99,
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "card_id",
+                      "cardholder_id",
+                      "status",
+                      "transaction_type",
+                      "usd_amount",
+                      "local_amount",
+                      "currency",
+                      "international",
+                      "merchant_name",
+                      "merchant_icon_url",
+                      "merchant_category",
+                      "merchant_category_code",
+                      "declined_reason",
+                      "cashback_usd_amount",
+                      "levels_points",
+                      "created_at",
+                      "posted_at"
+                    ],
+                    "type": "object"
                   },
                   "id": {
                     "description": "A unique ID for every single webhook request",
