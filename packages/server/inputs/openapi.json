@@ -9830,6 +9830,11 @@
               }
             ]
           },
+          "created_at": {
+            "description": "When the app was created, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
           "creator": {
             "$ref": "#/components/schemas/AppCreator",
             "description": "The user who owns the publishing account."
@@ -10198,6 +10203,7 @@
         },
         "required": [
           "id",
+          "created_at",
           "name",
           "description",
           "localized_name",
@@ -10816,6 +10822,11 @@
               }
             ]
           },
+          "created_at": {
+            "description": "When the app was created, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
           "creator": {
             "$ref": "#/components/schemas/AppCreator",
             "description": "The user who owns the publishing account."
@@ -10980,6 +10991,7 @@
         },
         "required": [
           "id",
+          "created_at",
           "name",
           "description",
           "localized_name",
