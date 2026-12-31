@@ -4171,7 +4171,7 @@
             "type": "array"
           },
           "email": {
-            "description": "Email address for contacting the partner. Null when the partner has not added their own email address.",
+            "description": "Email address for contacting the partner. Null when the partner has not added their own email address. Also null for a subaccount whose partner came from an `affiliate_code`.",
             "type": [
               "string",
               "null"
@@ -4193,7 +4193,7 @@
             "description": "Avatar wrapper. Its `url` is always present, and is a generated placeholder when the user set no picture."
           },
           "referring_account": {
-            "description": "Business the partner referred this account on behalf of, when the referral belongs to their team. `null` for a personal referral.",
+            "description": "Business the partner referred this account on behalf of, when the referral belongs to their team. `null` for a personal referral. Also `null` for a subaccount whose partner came from an `affiliate_code`.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AccountSummary"
@@ -63781,7 +63781,7 @@
         }
       ],
       "post": {
-        "description": "Creates an account. User tokens create business accounts; Account API keys create subaccounts. Tax fields (`tax_remitted_by`, `tax_type`, `product_tax_code_id`, `business_address`, `tax_identifiers`) are configured with Update Account, not at creation.",
+        "description": "Creates an account. User tokens create business accounts. Account API keys create subaccounts. Tax fields (`tax_remitted_by`, `tax_type`, `product_tax_code_id`, `business_address`, `tax_identifiers`) are configured with Update Account, not at creation. Partner codes for subaccounts are not available to all accounts yet.",
         "operationId": "createAccount",
         "parameters": [
           {
@@ -63794,8 +63794,8 @@
               "schema": {
                 "properties": {
                   "affiliate_code": {
-                    "description": "A saved partner referral link code for this new business account. An existing primary user referral takes priority. Used with user tokens creating top-level accounts.",
-                    "example": "account-partner-link",
+                    "description": "Code of a partner referral link. The link's partner becomes the new account's partner. The code cannot pay anyone on your platform's team. A code that cannot be used returns a 400 for a new subaccount and has no effect for other accounts. A request that returns an existing subaccount does not change its partner.",
+                    "example": "subaccount-partner-link",
                     "type": [
                       "string",
                       "null"
