@@ -136975,6 +136975,129 @@
           "$ref": "#/components/parameters/ApiVersionDate"
         }
       ],
+      "post": {
+        "description": "Adds a mailing address for a member of an account. The address is separate from the ones the member saved, which do not change. It comes first in the member's mailing addresses. If the same address was already added and the caller can list the member's addresses, that address is returned.",
+        "operationId": "createMailingAddress",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "description": "City name.",
+                    "example": "San Francisco",
+                    "type": "string"
+                  },
+                  "country": {
+                    "description": "ISO 3166-1 alpha-2 country code, such as `US`.",
+                    "example": "US",
+                    "type": "string"
+                  },
+                  "line1": {
+                    "description": "First line of the street address.",
+                    "example": "500 Howard St",
+                    "type": "string"
+                  },
+                  "line2": {
+                    "description": "Second line of the street address, such as an apartment or suite.",
+                    "example": "Apt 4B",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "member_id": {
+                    "description": "The member the address is for, prefixed `mber_`.",
+                    "example": "mber_xxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "The recipient's full name.",
+                    "example": "Dana Whitfield",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "postal_code": {
+                    "description": "Postal or ZIP code. Required in countries that use one.",
+                    "example": "94105",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "description": "State, province, or region code, such as `CA`.",
+                    "example": "CA",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "member_id",
+                  "line1",
+                  "city",
+                  "country"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailingAddress"
+                }
+              }
+            },
+            "description": "mailing address created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "address is incomplete"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "no credential"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "credential does not carry `member:manage` on the member's account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "member not found"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "member:manage"
+            ]
+          }
+        ],
+        "summary": "Create mailing address",
+        "tags": [
+          "Members"
+        ],
+        "x-whop-docs-subgroup": "Mailing addresses"
+      },
       "x-whop-surface": "native"
     },
     "/media/generate": {
