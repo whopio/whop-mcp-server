@@ -4516,7 +4516,7 @@
           },
           "withdrawal_schedule": {
             "$ref": "#/components/schemas/AccountWithdrawalScheduleControl",
-            "description": "How the account's balance automatically withdraws."
+            "description": "How the account's balance automatically withdraws. You can change it with `PATCH /accounts/{id}`."
           }
         },
         "required": [
@@ -5838,12 +5838,21 @@
               "string",
               "null"
             ]
+          },
+          "payout_method_id": {
+            "description": "Payout method ID, prefixed `potk_`, that automatic withdrawals pay out to. `null` without the `payout:destination:read` scope, when no payout method is set, or when it can no longer receive payouts.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "frequency",
           "day",
-          "next_payout_date"
+          "next_payout_date",
+          "payout_method_id"
         ],
         "type": "object"
       },
@@ -69339,7 +69348,7 @@
                   },
                   "payment_controls": {
                     "additionalProperties": false,
-                    "description": "Payment controls to change. Only `resolution_center_auto_refund` and `reserve` can change. Whop ignores the other fields, so you can send back the object from `GET`. `resolution_center_auto_refund` requires the `payment:resolution_center` and `company:balance:read` scopes. `reserve` requires `company:balance:read`.",
+                    "description": "Payment controls to change. Only `resolution_center_auto_refund`, `reserve` and `withdrawal_schedule` can change. Whop ignores the other fields, so you can send back the object from `GET`. `resolution_center_auto_refund` requires the `payment:resolution_center` and `company:balance:read` scopes. `reserve` requires `company:balance:read`. `withdrawal_schedule` requires `company:balance:read`, and `payout:account:update` to change it. Turning automatic withdrawals on, or changing them while on, also requires `payout:withdraw_funds`.",
                     "properties": {
                       "reserve": {
                         "description": "Who sets the subaccount's reserve, and the reserve itself. Send `set_by` `platform` with `percentage` to take the reserve, or `set_by` `whop` to hand it back to Whop. Only the platform that covers this subaccount's negative balances can change it, with its API key. Sending back the object from `GET` unchanged, or without `set_by`, changes nothing. A reserve applies to payments from now on and doesn't release funds already in reserve.",
@@ -69438,6 +69447,45 @@
                             "example": 0,
                             "type": [
                               "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "withdrawal_schedule": {
+                        "additionalProperties": false,
+                        "description": "How often the account's balance withdraws automatically, and to which payout method. A platform can set it on its subaccounts. Sending back the object from `GET` unchanged changes nothing.",
+                        "properties": {
+                          "day": {
+                            "description": "Day the automatic withdrawal runs on. Required for `weekly`, from `0` (Sunday) to `6` (Saturday). Required for `monthly`, from `1` to `31`. Send it again when you change `frequency`. Whop ignores it for `daily` and `manual`.",
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "frequency": {
+                            "description": "How often the balance withdraws automatically. `manual` turns automatic withdrawals off.",
+                            "enum": [
+                              "manual",
+                              "weekly",
+                              "monthly",
+                              "daily"
+                            ],
+                            "example": "manual",
+                            "type": "string"
+                          },
+                          "next_payout_date": {
+                            "description": "Read only. Whop ignores it when you send it.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "payout_method_id": {
+                            "description": "Payout method ID, prefixed `potk_`, that automatic withdrawals pay out to. It must be one of the account's own payout methods. Required to turn automatic withdrawals on when the account has no payout method set for them. `null` keeps the current payout method.",
+                            "type": [
+                              "string",
                               "null"
                             ]
                           }
@@ -196481,7 +196529,8 @@
                     "withdrawal_schedule": {
                       "day": null,
                       "frequency": "manual",
-                      "next_payout_date": null
+                      "next_payout_date": null,
+                      "payout_method_id": null
                     }
                   },
                   "payment_method_configuration": null,
@@ -196833,7 +196882,8 @@
                     "withdrawal_schedule": {
                       "day": null,
                       "frequency": "manual",
-                      "next_payout_date": null
+                      "next_payout_date": null,
+                      "payout_method_id": null
                     }
                   },
                   "payment_method_configuration": null,
@@ -197185,7 +197235,8 @@
                     "withdrawal_schedule": {
                       "day": null,
                       "frequency": "manual",
-                      "next_payout_date": null
+                      "next_payout_date": null,
+                      "payout_method_id": null
                     }
                   },
                   "payment_method_configuration": null,
@@ -197670,7 +197721,8 @@
                     "withdrawal_schedule": {
                       "day": null,
                       "frequency": "manual",
-                      "next_payout_date": null
+                      "next_payout_date": null,
+                      "payout_method_id": null
                     }
                   },
                   "payment_method_configuration": null,
