@@ -137523,6 +137523,22 @@
             }
           },
           {
+            "description": "Only return members with at least one invoice in one of these statuses. A quote is a `draft` invoice. An overdue invoice is `open`. Legacy invoices do not count. A search that takes over 5 seconds returns a 400. Requires `payment:basic:read`.",
+            "in": "query",
+            "name": "invoice_statuses",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "draft",
+                  "open"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "`active` returns members holding at least one membership that currently grants access; `inactive` returns members holding at least one membership that does not. Combined with `product_ids`, `variant_ids`, or `promo_code_ids`, one membership must match all of them.",
             "in": "query",
             "name": "membership_status",
