@@ -26444,8 +26444,7 @@
               "oney",
               "alma",
               "splitit",
-              "claritypay",
-              "flex_pay"
+              "claritypay"
             ],
             "example": "zip",
             "type": "string"
