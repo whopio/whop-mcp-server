@@ -44121,13 +44121,17 @@
             "type": "string"
           },
           "qr_code": {
-            "description": "The QR code's contents, ready to render as a scannable image. `qr_format` says how it is encoded.",
+            "description": "The QR code to show the buyer. `qr_format` says how to show it.",
             "example": "pix.shinetime.example/qr/dana-4417",
             "type": "string"
           },
           "qr_format": {
-            "description": "How `qr_code` is encoded.",
-            "example": "url",
+            "description": "How to show `qr_code`. `text` means draw a QR code from it. `png_base64` means it is a base64-encoded PNG image. Show it as it is. Present whenever `qr_code` is.",
+            "enum": [
+              "text",
+              "png_base64"
+            ],
+            "example": "text",
             "type": "string"
           }
         },
