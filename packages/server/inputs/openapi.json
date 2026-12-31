@@ -137700,7 +137700,7 @@
             }
           },
           {
-            "description": "Search members by name or username. An exact email address also matches when the credential holds the member:email:read scope.",
+            "description": "Search members by name or username. An exact email address also matches when the credential holds the member:email:read scope. A phone number that matches returns only those members when the credential holds the member:phone:read scope. Numbers collected at checkout or imported into member metadata are searched on the account's newest 50,000 members. A phone search that takes over 5 seconds returns a 400, and more than 120 phone searches a minute return a 429.",
             "in": "query",
             "name": "query",
             "required": false,
@@ -137888,6 +137888,9 @@
           "403": {
             "$ref": "#/components/responses/Forbidden",
             "description": "credential lacks the member-read scope"
+          },
+          "429": {
+            "description": "too many phone searches"
           }
         },
         "security": [
