@@ -5939,6 +5939,11 @@
             "example": 1337,
             "type": "number"
           },
+          "comments": {
+            "description": "Comments on the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
+            "type": "number"
+          },
           "completed_registration_value": {
             "description": "USD value attributed to complete-registration events. Sums the value sent with each event, normalized to USD; events without a value contribute 0.",
             "example": 95.0,
@@ -6179,10 +6184,23 @@
             "example": 121,
             "type": "number"
           },
+          "likes": {
+            "description": "Likes on the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
+            "type": "number"
+          },
           "link_clicks": {
             "description": "Page views on your destination from people who clicked the ad, recorded by the Whop pixel. Counted the same way on every ad platform.",
             "example": 1071,
             "type": "number"
+          },
+          "post_url": {
+            "description": "An optional link to the live social post. Whop stores it and does not fetch the post. The ad still needs its uploaded creative.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "primary_texts": {
             "items": {
@@ -6264,6 +6282,11 @@
           "schedules": {
             "description": "Whop pixel-attributed schedule events, last-click.",
             "example": 46,
+            "type": "number"
+          },
+          "shares": {
+            "description": "Shares of the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
             "type": "number"
           },
           "spend": {
@@ -6369,6 +6392,9 @@
           "cost_per_result",
           "frequency",
           "impressions",
+          "likes",
+          "comments",
+          "shares",
           "leads",
           "link_clicks",
           "purchase_value",
@@ -6407,6 +6433,7 @@
           "descriptions",
           "call_to_action",
           "url",
+          "post_url",
           "url_parameters",
           "ad_group",
           "ad_campaign",
@@ -6536,6 +6563,11 @@
           "clicks": {
             "description": "The number of clicks.",
             "example": 5500,
+            "type": "number"
+          },
+          "comments": {
+            "description": "Comments on the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
             "type": "number"
           },
           "completed_registration_value": {
@@ -6764,6 +6796,11 @@
             "example": 132,
             "type": "number"
           },
+          "likes": {
+            "description": "Likes on the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
+            "type": "number"
+          },
           "link_clicks": {
             "description": "Page views on your destination from people who clicked the ad, recorded by the Whop pixel. Counted the same way on every ad platform.",
             "example": 4400,
@@ -6859,6 +6896,11 @@
           "schedules": {
             "description": "Whop pixel-attributed schedule events, last-click.",
             "example": 60,
+            "type": "number"
+          },
+          "shares": {
+            "description": "Shares of the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
             "type": "number"
           },
           "special_ad_categories": {
@@ -6986,6 +7028,9 @@
           "cost_per_result",
           "frequency",
           "impressions",
+          "likes",
+          "comments",
+          "shares",
           "leads",
           "link_clicks",
           "purchase_value",
@@ -7310,6 +7355,11 @@
             "example": 5500,
             "type": "number"
           },
+          "comments": {
+            "description": "Comments on the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
+            "type": "number"
+          },
           "completed_registration_value": {
             "description": "USD value attributed to complete-registration events. Sums the value sent with each event, normalized to USD; events without a value contribute 0.",
             "example": 1650.0,
@@ -7564,6 +7614,11 @@
               }
             ]
           },
+          "likes": {
+            "description": "Likes on the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
+            "type": "number"
+          },
           "link_clicks": {
             "description": "Page views on your destination from people who clicked the ad, recorded by the Whop pixel. Counted the same way on every ad platform.",
             "example": 4400,
@@ -7666,6 +7721,11 @@
             "example": 60,
             "type": "number"
           },
+          "shares": {
+            "description": "Shares of the ad in this period, as reported. Zero when none were reported.",
+            "example": 0,
+            "type": "number"
+          },
           "spend": {
             "description": "The amount charged, in spend_currency.",
             "example": 1320.0,
@@ -7762,6 +7822,9 @@
           "cost_per_result",
           "frequency",
           "impressions",
+          "likes",
+          "comments",
+          "shares",
           "leads",
           "link_clicks",
           "purchase_value",
@@ -8703,6 +8766,11 @@
             "example": 0,
             "type": "integer"
           },
+          "comments": {
+            "description": "Comments on the ad in the hour. Zero when left out, which replaces comments already recorded for the hour.",
+            "example": 0,
+            "type": "integer"
+          },
           "cost_cap": {
             "description": "The cost cap the runner last reported for the ad. `null` when it reported none.",
             "oneOf": [
@@ -8724,6 +8792,16 @@
             "example": 6000,
             "type": "integer"
           },
+          "likes": {
+            "description": "Likes on the ad in the hour. Zero when left out, which replaces likes already recorded for the hour.",
+            "example": 0,
+            "type": "integer"
+          },
+          "shares": {
+            "description": "Shares of the ad in the hour. Zero when left out, which replaces shares already recorded for the hour.",
+            "example": 0,
+            "type": "integer"
+          },
           "spend": {
             "$ref": "#/components/schemas/Money",
             "description": "The spend recorded for the ad in the hour, exactly as reported."
@@ -8737,6 +8815,9 @@
           "spend",
           "impressions",
           "clicks",
+          "likes",
+          "comments",
+          "shares",
           "cost_cap",
           "bid_cap",
           "breakdowns"
@@ -74193,7 +74274,7 @@
         }
       ],
       "post": {
-        "description": "Records hourly stats for a claimed ad and credits the caller for the reported spend. Send the ad's totals so far for an hour that has started. They replace what the ad held for that hour. Its ad group's and campaign's hours are rebuilt from their ads. The spend can go up but never down. Hours before the caller's first report on the campaign can be reported too. Only an ad with its own image or video can be reported, except on a search campaign. An ad the caller added can be reported once the business approves it. `breakdowns` can split the hour by audience or placement. They show how the hour spent and are never credited on their own. Whop credits the spend you report. Reserve your margin within the budget before you spend on ads. The API allows up to 25% above the daily budget for unexpected overages. That budget is the ad group's daily budget, or the campaign's when the campaign sets it. On a split campaign, it is the caller's held daily share. A report that would go past it is refused, and the error names the most the ad's hour can hold. Requires a user API key or a user OAuth token with `ad_campaign:update`. A token without that scope gets a 403. Anyone not holding the ad's campaign gets a 404.",
+        "description": "Records hourly stats for a claimed ad and credits the caller for the reported spend. Send the ad's totals so far for an hour that has started. They replace what the ad held for that hour. Its ad group's and campaign's hours are rebuilt from their ads. The spend can go up but never down. After the campaign is completed, send impressions, likes, comments, and shares without raising spend. Leave spend out then and Whop keeps the spend already recorded for the hour. A higher spend on a completed campaign is refused. Likes, comments, and shares are zero when left out, which replaces what the hour held. Hours before the caller's first report on the campaign can be reported too. Only an ad with its own image or video can be reported, except on a search campaign. An ad the caller added can be reported once the business approves it. `breakdowns` can split the hour by audience or placement. They show how the hour spent and are never credited on their own. Whop credits the spend you report. Reserve your margin within the budget before you spend on ads. The API allows up to 25% above the daily budget for unexpected overages. That budget is the ad group's daily budget, or the campaign's when the campaign sets it. On a split campaign, it is the caller's held daily share. A report that would go past it is refused, and the error names the most the ad's hour can hold. Requires a user API key or a user OAuth token with `ad_campaign:update`. A token without that scope gets a 403. Anyone not holding the ad's campaign gets a 404.",
         "operationId": "createAdStats",
         "parameters": [
           {
@@ -74267,6 +74348,13 @@
                     "maxItems": 300,
                     "type": "array"
                   },
+                  "comments": {
+                    "description": "Comments on the ad in the hour so far. Zero when left out, which replaces comments already recorded for the hour.",
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
                   "cost_cap": {
                     "description": "The cost cap the ad runs under on your network now, in USD to the cent. It's the average cost per result the network keeps the ad to. Omit or send `null` when it runs without one.",
                     "example": 40,
@@ -74290,8 +74378,22 @@
                       "string"
                     ]
                   },
+                  "likes": {
+                    "description": "Likes on the ad in the hour so far. Zero when left out, which replaces likes already recorded for the hour.",
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
+                  "shares": {
+                    "description": "Shares of the ad in the hour so far. Zero when left out, which replaces shares already recorded for the hour.",
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
                   "spend": {
-                    "description": "Total in USD for this ad so far this hour, to the cent, including your margin. For a 5% margin on a 100.00 daily budget, spend 95.00 on ads and report 100.00 across the day.",
+                    "description": "Total in USD for this ad so far this hour, to the cent, including your margin. Required while the campaign is still running. For a 5% margin on a 100.00 daily budget, spend 95.00 on ads and report 100.00 across the day. After the campaign is completed, leave it out to keep the spend already recorded, or send that same spend. A higher spend is refused.",
                     "example": 75.5,
                     "type": [
                       "number",
@@ -74301,8 +74403,7 @@
                 },
                 "required": [
                   "ad_id",
-                  "hour_started_at",
-                  "spend"
+                  "hour_started_at"
                 ],
                 "type": "object"
               }
@@ -74849,6 +74950,11 @@
                     },
                     "type": "array"
                   },
+                  "post_url": {
+                    "description": "An optional link to the live social post. Whop stores it and does not fetch the post. Send an empty string to clear it. The ad still needs its uploaded creative.",
+                    "nullable": true,
+                    "type": "string"
+                  },
                   "primary_texts": {
                     "description": "The primary text shown in the ad body. Several entries make text variations.",
                     "items": {
@@ -75210,6 +75316,11 @@
                       "type": "object"
                     },
                     "type": "array"
+                  },
+                  "post_url": {
+                    "description": "An optional link to the live social post. Whop stores it and does not fetch the post. Send an empty string to clear it. The ad still needs its uploaded creative.",
+                    "nullable": true,
+                    "type": "string"
                   },
                   "primary_texts": {
                     "description": "The primary text shown in the ad body. Several entries make text variations.",
@@ -198002,6 +198113,7 @@
                   "headlines": [],
                   "id": "ad_xxxxxxxxxxxxxx",
                   "issues": [],
+                  "post_url": null,
                   "primary_texts": [],
                   "reference_files": [],
                   "status": "rejected",
@@ -198192,6 +198304,14 @@
                         },
                         "type": "array"
                       },
+                      "post_url": {
+                        "description": "An optional link to the live social post. Whop stores it and does not fetch the post. The ad still needs its uploaded creative.",
+                        "example": null,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "primary_texts": {
                         "items": {
                           "$ref": "#/components/schemas/AdText",
@@ -198256,6 +198376,7 @@
                       "descriptions",
                       "call_to_action",
                       "url",
+                      "post_url",
                       "url_parameters",
                       "ad_group",
                       "ad_campaign",
