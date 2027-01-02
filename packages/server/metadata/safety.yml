@@ -404,6 +404,24 @@ rules:
       credential: true
       confirmation: true
 
+  - name: oidc-trust-writes
+    match:
+      tags: [OIDC Trusts]
+      methods: [post, patch]
+    set:
+      classification: mutating
+      credential: true
+      confirmation: true
+
+  - name: oidc-trust-delete
+    match:
+      tags: [OIDC Trusts]
+      methods: [delete]
+    set:
+      classification: destructive
+      credential: true
+      confirmation: true
+
   - name: webhook-endpoint-writes
     match:
       tags: [Webhooks]

@@ -37276,6 +37276,175 @@
         ],
         "type": "object"
       },
+      "OidcTrust": {
+        "properties": {
+          "account_id": {
+            "description": "The account that owns the trust, prefixed `biz_`.",
+            "example": "biz_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "assumable_role_ids": {
+            "items": {
+              "description": "Roles an exchanged token may assume, prefixed `aurl_`. Each exchange names one, and the token carries that role's current permissions.",
+              "example": "aurl_xxxxxxxxxxxxxx",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "audience": {
+            "description": "The `aud` an exchanged token must carry, matched exactly.",
+            "example": "https://api.whop.com",
+            "type": "string"
+          },
+          "claim_conditions": {
+            "items": {
+              "$ref": "#/components/schemas/OidcTrustClaimCondition",
+              "description": "Other claims the token must carry. Every condition must match. Empty when only the subject is checked."
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "description": "When the trust was created, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          },
+          "id": {
+            "description": "OIDC trust ID, prefixed `oidct_`.",
+            "example": "oidct_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "ip_allowlist": {
+            "items": {
+              "description": "IPv4/IPv6 CIDR ranges a token exchange must come from, for example `[\"203.0.113.0/24\"]`. `null` accepts any IP.",
+              "example": "198.51.100.0/24",
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "issuer": {
+            "description": "The identity provider's OIDC issuer URL, for example `https://token.actions.githubusercontent.com`. Exchanged tokens must carry exactly this `iss`.",
+            "example": "https://token.actions.githubusercontent.com",
+            "type": "string"
+          },
+          "name": {
+            "description": "Human-readable name identifying the trust. `null` when none was set.",
+            "example": "Renamed CI",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject_patterns": {
+            "items": {
+              "$ref": "#/components/schemas/OidcTrustSubjectPattern",
+              "description": "Subjects a token may carry. The token's `sub` must match at least one."
+            },
+            "type": "array"
+          },
+          "updated_at": {
+            "description": "When the trust was last updated, as an ISO 8601 timestamp.",
+            "example": "2026-01-01T12:00:00.000Z",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "name",
+          "issuer",
+          "audience",
+          "subject_patterns",
+          "claim_conditions",
+          "ip_allowlist",
+          "assumable_role_ids",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "OidcTrustAssumableRole": {
+        "properties": {
+          "grantable": {
+            "description": "`true` when you can grant the role's permissions, so you can link it to a trust. `false` for a role listed only because a trust already links it.",
+            "example": true,
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Role ID, prefixed `aurl_`. Pass it in a trust's `assumable_role_ids`, and as `role_id` when exchanging a token.",
+            "example": "aurl_xxxxxxxxxxxxxx",
+            "type": "string"
+          },
+          "name": {
+            "description": "The role's name.",
+            "example": "deployer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "grantable"
+        ],
+        "type": "object"
+      },
+      "OidcTrustClaimCondition": {
+        "properties": {
+          "claim": {
+            "description": "The name of the token claim to check, for example `repository_owner`.",
+            "example": "environment",
+            "type": "string"
+          },
+          "match": {
+            "description": "How each value is compared with the claim. `exact` requires the same string. `wildcard` lets `*` match any run of characters and `?` one character, and `\\` escapes the next character.",
+            "enum": [
+              "exact",
+              "wildcard"
+            ],
+            "example": "exact",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "description": "Values the claim may have. The claim matches when it matches any one of them.",
+              "example": "staging",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim",
+          "values",
+          "match"
+        ],
+        "type": "object"
+      },
+      "OidcTrustSubjectPattern": {
+        "properties": {
+          "match": {
+            "description": "How `value` is compared with the token's `sub`. `exact` requires the same string. `wildcard` lets `*` match any run of characters and `?` one character, and `\\` escapes the next character.",
+            "enum": [
+              "exact",
+              "wildcard"
+            ],
+            "example": "exact",
+            "type": "string"
+          },
+          "value": {
+            "description": "The subject to accept, for example `repo:shinetime/deploy:ref:refs/heads/main`.",
+            "example": "repo:shinetime/deploy:ref:refs/heads/main",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "match"
+        ],
+        "type": "object"
+      },
       "OwnerLevel": {
         "properties": {
           "current": {
@@ -143342,6 +143511,809 @@
       ],
       "x-whop-surface": "native"
     },
+    "/oidc_trusts": {
+      "get": {
+        "description": "Lists OIDC trusts, newest first. An API key that omits `account_id` lists its own account's trusts. An API key or a token from an OIDC trust needs `developer:manage_oidc_trust` named in its own permissions, because full access does not include it.",
+        "operationId": "listOidcTrusts",
+        "parameters": [
+          {
+            "description": "Only trusts owned by this account, prefixed `biz_`.",
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the start of the range.",
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the end of the range.",
+            "in": "query",
+            "name": "last",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results before this cursor. Use `page_info.start_cursor` from the previous response to fetch the previous page.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The field to sort by.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "created_at",
+              "enum": [
+                "created_at"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "The sort direction.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/OidcTrust"
+                      },
+                      "type": "array"
+                    },
+                    "page_info": {
+                      "properties": {
+                        "end_cursor": {
+                          "example": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "has_next_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "start_cursor": {
+                          "example": "WyJjdXJzb3IiLDFd",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "end_cursor",
+                        "start_cursor",
+                        "has_next_page",
+                        "has_previous_page"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page_info"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "trusts listed"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "account_id is blank"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks developer:manage_oidc_trust on the account, or OIDC federation is not enabled for the account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such account"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "developer:manage_oidc_trust"
+            ]
+          }
+        ],
+        "summary": "List OIDC trusts",
+        "tags": [
+          "OIDC Trusts"
+        ],
+        "x-whop-credentials": [
+          "account_api_key"
+        ],
+        "x-whop-docs": "gated",
+        "x-whop-docs-groups": [
+          "oidc-federation"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "post": {
+        "description": "Creates an OIDC trust on an account, linking the roles a matching workload may assume when it exchanges a provider token. You need permission to grant every role you link. An API key or a token from an OIDC trust needs `developer:manage_oidc_trust` named in its own permissions, because full access does not include it.",
+        "operationId": "createOidcTrust",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "account_id": {
+                    "description": "The account that owns the trust, prefixed `biz_`.",
+                    "example": "biz_xxxxxxxxxxxxxx",
+                    "type": "string"
+                  },
+                  "assumable_role_ids": {
+                    "description": "Roles an exchanged token may assume, prefixed `aurl_`. You need permission to grant every role you link.",
+                    "items": {
+                      "example": "aurl_xxxxxxxxxxxxxx",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "audience": {
+                    "description": "The `aud` an exchanged token must carry, matched exactly.",
+                    "example": "https://api.whop.com",
+                    "type": "string"
+                  },
+                  "claim_conditions": {
+                    "description": "Other claims the token must carry. Every condition must match. Each claim can appear once.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "claim": {
+                          "description": "The name of the token claim to check, for example `repository_owner`.",
+                          "example": "environment",
+                          "type": "string"
+                        },
+                        "match": {
+                          "description": "How each value is compared with the claim. `exact` requires the same string. `wildcard` lets `*` match any run of characters and `?` one character, and `\\` escapes the next character.",
+                          "enum": [
+                            "exact",
+                            "wildcard"
+                          ],
+                          "example": "exact",
+                          "type": "string"
+                        },
+                        "values": {
+                          "description": "Values the claim may have. The claim matches when it matches any one of them.",
+                          "items": {
+                            "example": "staging",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "claim",
+                        "values",
+                        "match"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "ip_allowlist": {
+                    "description": "IPv4/IPv6 CIDR ranges a token exchange must come from, for example `[\"203.0.113.0/24\"]`. Empty or `null` accepts any IP.",
+                    "items": {
+                      "example": "203.0.113.0/24",
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "issuer": {
+                    "description": "The identity provider's OIDC issuer URL, for example `https://token.actions.githubusercontent.com`. Exchanged tokens must carry exactly this `iss`.",
+                    "example": "https://token.actions.githubusercontent.com",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Human-readable name identifying the trust.",
+                    "example": "Prod deploy CI",
+                    "type": "string"
+                  },
+                  "subject_patterns": {
+                    "description": "Subjects a token may carry. The token's `sub` must match at least one. A wildcard pattern must hold at least one literal character, so `*` alone is refused. Scope it to the workload you mean to trust.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "match": {
+                          "description": "How `value` is compared with the token's `sub`. `exact` requires the same string. `wildcard` lets `*` match any run of characters and `?` one character, and `\\` escapes the next character.",
+                          "enum": [
+                            "exact",
+                            "wildcard"
+                          ],
+                          "example": "wildcard",
+                          "type": "string"
+                        },
+                        "value": {
+                          "description": "The subject to accept, for example `repo:shinetime/deploy:ref:refs/heads/main`.",
+                          "example": "repo:shinetime/deploy:ref:refs/tags/v?*",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "match"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "issuer",
+                  "audience",
+                  "subject_patterns",
+                  "assumable_role_ids"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcTrust"
+                }
+              }
+            },
+            "description": "the trust was created"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "the request body is invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks developer:manage_oidc_trust on the account, or OIDC federation is not enabled for the account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such account"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "developer:manage_oidc_trust"
+            ]
+          }
+        ],
+        "summary": "Create an OIDC trust",
+        "tags": [
+          "OIDC Trusts"
+        ],
+        "x-whop-credentials": [
+          "account_api_key"
+        ],
+        "x-whop-docs": "gated",
+        "x-whop-docs-groups": [
+          "oidc-federation"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
+    "/oidc_trusts/assumable_roles": {
+      "get": {
+        "description": "Lists the account's roles you can grant, plus any role its trusts already link, oldest first. The `grantable` field tells them apart. Link a role to a trust through `assumable_role_ids`, and name it as `role_id` when exchanging a token. Linking a role requires permission to grant it. An API key or a token from an OIDC trust needs `developer:manage_oidc_trust` named in its own permissions, because full access does not include it.",
+        "operationId": "listOidcTrustAssumableRoles",
+        "parameters": [
+          {
+            "description": "The account whose roles to list, prefixed `biz_`.",
+            "in": "query",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the start of the range.",
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results after this cursor. Use `page_info.end_cursor` from the previous response to fetch the next page.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of results to return from the end of the range.",
+            "in": "query",
+            "name": "last",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return results before this cursor. Use `page_info.start_cursor` from the previous response to fetch the previous page.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/OidcTrustAssumableRole"
+                      },
+                      "type": "array"
+                    },
+                    "page_info": {
+                      "properties": {
+                        "end_cursor": {
+                          "example": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "has_next_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "example": false,
+                          "type": "boolean"
+                        },
+                        "start_cursor": {
+                          "example": "WyJjdXJzb3IiLDFd",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "end_cursor",
+                        "start_cursor",
+                        "has_next_page",
+                        "has_previous_page"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page_info"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "roles listed"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "account_id is missing"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks developer:manage_oidc_trust on the account, or OIDC federation is not enabled for the account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such account"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "developer:manage_oidc_trust"
+            ]
+          }
+        ],
+        "summary": "List the roles an OIDC trust can assume",
+        "tags": [
+          "OIDC Trusts"
+        ],
+        "x-whop-credentials": [
+          "account_api_key"
+        ],
+        "x-whop-docs": "gated",
+        "x-whop-docs-groups": [
+          "oidc-federation"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "x-whop-surface": "native"
+    },
+    "/oidc_trusts/{id}": {
+      "delete": {
+        "description": "Deletes an OIDC trust. Access tokens it issued stop authenticating immediately. An API key or a token from an OIDC trust needs `developer:manage_oidc_trust` named in its own permissions, because full access does not include it.",
+        "operationId": "deleteOidcTrust",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "description": "Always `true`: the trust was deleted.",
+                      "example": true,
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "description": "The ID of the deleted trust.",
+                      "example": "oidct_xxxxxxxxxxxxxx",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "deleted",
+                    "id"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "the trust was deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks developer:manage_oidc_trust on the trust's account, or OIDC federation is not enabled for the account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such trust"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "developer:manage_oidc_trust"
+            ]
+          }
+        ],
+        "summary": "Delete an OIDC trust",
+        "tags": [
+          "OIDC Trusts"
+        ],
+        "x-whop-credentials": [
+          "account_api_key"
+        ],
+        "x-whop-docs": "gated",
+        "x-whop-docs-groups": [
+          "oidc-federation"
+        ]
+      },
+      "get": {
+        "description": "Retrieves an OIDC trust. An API key or a token from an OIDC trust needs `developer:manage_oidc_trust` named in its own permissions, because full access does not include it.",
+        "operationId": "retrieveOidcTrust",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcTrust"
+                }
+              }
+            },
+            "description": "the trust"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks developer:manage_oidc_trust on the trust's account, or OIDC federation is not enabled for the account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such trust"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "developer:manage_oidc_trust"
+            ]
+          }
+        ],
+        "summary": "Retrieve an OIDC trust",
+        "tags": [
+          "OIDC Trusts"
+        ],
+        "x-whop-credentials": [
+          "account_api_key"
+        ],
+        "x-whop-docs": "gated",
+        "x-whop-docs-groups": [
+          "oidc-federation"
+        ]
+      },
+      "parameters": [
+        {
+          "description": "The trust ID, prefixed `oidct_`.",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/ApiVersionDate"
+        }
+      ],
+      "patch": {
+        "description": "Updates the fields you send and leaves the rest unchanged. Changing `assumable_role_ids` replaces the linked roles, and you need permission to grant any role you add. Changing `issuer`, `audience`, `subject_patterns`, `claim_conditions`, or `ip_allowlist` requires permission to grant every linked role. Changing any of those fields, or removing a role, revokes every access token the trust issued. An API key or a token from an OIDC trust needs `developer:manage_oidc_trust` named in its own permissions, because full access does not include it.",
+        "operationId": "updateOidcTrust",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "assumable_role_ids": {
+                    "description": "Roles an exchanged token may assume, prefixed `aurl_`. You need permission to grant every role you link.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "audience": {
+                    "description": "The `aud` an exchanged token must carry, matched exactly.",
+                    "type": "string"
+                  },
+                  "claim_conditions": {
+                    "description": "Other claims the token must carry. Every condition must match. Each claim can appear once.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "claim": {
+                          "description": "The name of the token claim to check, for example `repository_owner`.",
+                          "type": "string"
+                        },
+                        "match": {
+                          "description": "How each value is compared with the claim. `exact` requires the same string. `wildcard` lets `*` match any run of characters and `?` one character, and `\\` escapes the next character.",
+                          "enum": [
+                            "exact",
+                            "wildcard"
+                          ],
+                          "example": "exact",
+                          "type": "string"
+                        },
+                        "values": {
+                          "description": "Values the claim may have. The claim matches when it matches any one of them.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "claim",
+                        "values",
+                        "match"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "ip_allowlist": {
+                    "description": "IPv4/IPv6 CIDR ranges a token exchange must come from, for example `[\"203.0.113.0/24\"]`. Empty or `null` accepts any IP.",
+                    "items": {
+                      "example": "198.51.100.0/24",
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "issuer": {
+                    "description": "The identity provider's OIDC issuer URL, for example `https://token.actions.githubusercontent.com`. Exchanged tokens must carry exactly this `iss`.",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Human-readable name identifying the trust.",
+                    "example": "Renamed CI",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "subject_patterns": {
+                    "description": "Subjects a token may carry. The token's `sub` must match at least one. A wildcard pattern must hold at least one literal character, so `*` alone is refused. Scope it to the workload you mean to trust.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "match": {
+                          "description": "How `value` is compared with the token's `sub`. `exact` requires the same string. `wildcard` lets `*` match any run of characters and `?` one character, and `\\` escapes the next character.",
+                          "enum": [
+                            "exact",
+                            "wildcard"
+                          ],
+                          "example": "exact",
+                          "type": "string"
+                        },
+                        "value": {
+                          "description": "The subject to accept, for example `repo:shinetime/deploy:ref:refs/heads/main`.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "match"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcTrust"
+                }
+              }
+            },
+            "description": "the updated trust"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParameters",
+            "description": "the request body is invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "missing or invalid authentication"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "the user lacks developer:manage_oidc_trust on the trust's account, or OIDC federation is not enabled for the account"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "no such trust"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "the trust or one of its roles changed while the update was being saved"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "developer:manage_oidc_trust"
+            ]
+          }
+        ],
+        "summary": "Update an OIDC trust",
+        "tags": [
+          "OIDC Trusts"
+        ],
+        "x-whop-credentials": [
+          "account_api_key"
+        ],
+        "x-whop-docs": "gated",
+        "x-whop-docs-groups": [
+          "oidc-federation"
+        ]
+      },
+      "x-whop-surface": "native"
+    },
     "/partner_referral_requests": {
       "get": {
         "description": "Lists your referral links and attribution requests, including incoming requests for businesses you own, with filters for business, partner, type, and status.",
@@ -143376,7 +144348,7 @@
             }
           },
           {
-            "description": "Only the referral links created for memberships on this business's team, prefixed `biz_`. Needs read access to the business: its owner sees every member's links, a manager the links of the people reporting to them, and other members only their own. With `request_type=lead`, it lists your lead offers that count toward this team, plus your personal lead offers.",
+            "description": "Only the referral links created for memberships on this business's team, prefixed `biz_`. Needs read access to the business. Its owner sees every member's links. A manager sees the links of the people who report to them, and other members see only their own. With `request_type=lead`, it lists your lead offers that count toward this team, plus your personal lead offers.",
             "in": "query",
             "name": "referring_account_id",
             "required": false,
@@ -196466,6 +197438,11 @@
       "x-whop-summary": "Programmatic credentials for an account or app."
     },
     {
+      "description": "An OIDC Trust lets a CI job or cloud workload call the Whop API with an identity token from its provider. You have no API key to store. The trust names the issuer, the subjects it accepts, and the roles a matching workload can assume. The dashboard calls it a federated credential.\n\nUse the OIDC Trusts API to create, update, and delete trusts, and to list the roles a trust can assume. Deleting a trust stops its tokens immediately. See [Authenticate Cloud Workloads with OIDC](/developer/guides/oidc-federation) to set up a provider.\n",
+      "name": "OIDC Trusts",
+      "x-whop-summary": "Let CI jobs and cloud workloads call Whop with no stored API key."
+    },
+    {
       "description": "An Identity Token is a short-lived OIDC token that Whop signs for the app, account, or user behind your credential. A service outside Whop verifies it against Whop's public keys, so you need no shared secret with that service.\n\nUse the Identity Tokens API to [create an identity token](/api-reference/identity-tokens/create-identity-token) for one audience. The service finds the signing keys through the discovery document at `https://api.whop.com/.well-known/openid-configuration`.\n",
       "name": "Identity Tokens",
       "x-whop-summary": "Signed proof of who you are, for services outside Whop."
@@ -219015,6 +219992,7 @@
       "name": "Developer",
       "tags": [
         "API Keys",
+        "OIDC Trusts",
         "Identity Tokens",
         "Webhooks",
         "Permissions",

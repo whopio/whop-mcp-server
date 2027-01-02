@@ -243,6 +243,7 @@ const NON_ADMIN_SCOPE_DENYLIST = new Set([
 	"company:update_child_fees",
 	"partner:handoff",
 	"developer:manage_api_key",
+	"developer:manage_oidc_trust",
 	"developer:manage_webhook",
 	"identity_token:create",
 	"ad_pixel:manage",

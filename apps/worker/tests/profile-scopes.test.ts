@@ -226,6 +226,7 @@ describe("profile scopes", () => {
 			"developer:manage_webhook",
 			"user:webhook:create",
 			"developer:manage_api_key",
+			"developer:manage_oidc_trust",
 			"company:delete_child",
 			"company:suspend_child",
 			"company:update_child_fees",
